@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-11-28 — Claude · Gestor 46: migración que se puede retomar
+- Hecho: el usuario intentó respaldar `E:\RetroBat` en `C:\Sistemas Retrobat` y, tras mucho rato, no quedó nada copiado. Causa: el Gestor 45 copiaba los 535 GB (23.949 archivos) a una carpeta temporal y solo publicaba al final; un solo archivo con problema deshacía todo. El mensaje exacto se perdió. Descarté rutas largas, archivos ilegibles y choques en el plan; hoy no hubo errores de disco.
+- Hecho: Gestor 46. La copia publica cada archivo al terminarlo. Un error se anota y la copia sigue. Se detiene sola si el disco se llena, se desconecta o fallan 10 archivos seguidos. Hay bitácora por migración y un diario de copiados en `user/tecnotics-gestor/migraciones` del destino. Se agregaron los botones «Detener copia» y «Ver bitácoras» y un informe final con los errores y cómo retomar. Al volver a comparar, lo ya copiado no se relee. Pasaron 88 pruebas y se omitieron 4. También se probó con NES y SNES reales: se detuvo al 40 %, se retomó y terminó todo «Igual».
+- Pendiente: que el usuario repita el respaldo grande con el Gestor 46.
+- Notas para el otro agente: el código está en codex/gestor-arcade-33, commit 554c3e1. También está en la rama claude/migracion-reanudable. El portable 46 está en `dist/`, con acceso en el Escritorio. Ojo: el disco E: (RetroTic) registró errores de disco y de NTFS el 26-11 a las 23:13. Conviene revisarlo con chkdsk si vuelven los fallos.
+
 ## 2026-11-28 — Codex · Gestor 45 y consolidación de ROMs
 - Hecho: publicado el Gestor 45 con selección múltiple, detección de sistemas en carpetas externas y comparación por contenido. El acceso directo del Escritorio apunta al portable verificado.
 - Pendiente: probar con la colección real en varios discos. Si hay varias carpetas del mismo sistema, se verifican por separado.
