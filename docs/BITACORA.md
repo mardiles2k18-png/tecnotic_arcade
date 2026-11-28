@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-11-28 — Claude · Gestor 47: destino en la raíz del disco
+- Hecho: al verificar `E:/RetroBat` contra `C:/` salió «La migración no puede usar un enlace o archivo especial: C:\ProgramData\Microsoft\Windows\Start Menu\Programas». Causa: con la raíz del disco como destino, el Gestor buscaba sistemas en todo C:, tomaba la carpeta `Windows` como el sistema «windows» y chocaba con una unión de Windows. Gestor 47: rechaza la raíz de un disco como destino con un mensaje claro (sugiere `C:\Sistemas Retrobat`) y salta las uniones o enlaces dentro de un sistema en vez de detener todo. Pasaron 90 pruebas y se omitieron 4. Arranque del portable comprobado.
+- Pendiente: que el usuario repita el respaldo con destino `C:\Sistemas Retrobat`.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/migracion-reanudable, commit 3380af5. Portable 47 en `dist/` con acceso en el Escritorio.
+
 ## 2026-11-28 — Claude · Gestor 46: migración que se puede retomar
 - Hecho: el usuario intentó respaldar `E:\RetroBat` en `C:\Sistemas Retrobat` y, tras mucho rato, no quedó nada copiado. Causa: el Gestor 45 copiaba los 535 GB (23.949 archivos) a una carpeta temporal y solo publicaba al final; un solo archivo con problema deshacía todo. El mensaje exacto se perdió. Descarté rutas largas, archivos ilegibles y choques en el plan; hoy no hubo errores de disco.
 - Hecho: Gestor 46. La copia publica cada archivo al terminarlo. Un error se anota y la copia sigue. Se detiene sola si el disco se llena, se desconecta o fallan 10 archivos seguidos. Hay bitácora por migración y un diario de copiados en `user/tecnotics-gestor/migraciones` del destino. Se agregaron los botones «Detener copia» y «Ver bitácoras» y un informe final con los errores y cómo retomar. Al volver a comparar, lo ya copiado no se relee. Pasaron 88 pruebas y se omitieron 4. También se probó con NES y SNES reales: se detuvo al 40 %, se retomó y terminó todo «Igual».

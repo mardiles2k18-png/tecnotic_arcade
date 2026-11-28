@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 47:** publicado y en el Escritorio. Corrige el error «enlace o archivo especial» al elegir la raíz de un disco (por ejemplo C:/) como destino: ahora pide una carpeta (como C:\Sistemas Retrobat) y salta las uniones de Windows. Código en codex/gestor-arcade-33, commit 3380af5. Pasaron 90 pruebas y se omitieron 4.
+
 - **Gestor 46:** publicado y en el Escritorio. Migrar RetroBat ahora copia archivo por archivo: si algo falla, lo copiado se conserva, el error queda en una bitácora del destino (`user/tecnotics-gestor/migraciones`) y se puede retomar con «Verificar migración» sin volver a copiar. Tiene botón «Detener copia». Código en codex/gestor-arcade-33, commit 554c3e1. Pasaron 88 pruebas y se omitieron 4.
 
 - **Gestor 45:** publicado y disponible en el Escritorio. Verificar migración compara instalaciones, respaldos y carpetas de juegos, reconoce sistemas y detecta ROMs de un archivo renombradas. Versión en codex/gestor-arcade-33, commit 0603d6a. Pasaron 69 pruebas y se omitieron 4.
@@ -24,7 +26,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 46 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.
+1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 47 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.
 2. Verificar con el portable actualizado la carga de uno o varios juegos de TeknoParrot y el aviso de acceso denegado. Probar también el Gestor en el arcade, incluida una consolidación con el Gestor 45 desde discos reales y una migración entre instalaciones y la importación y retiro de un tema de prueba.
 3. Probar las cuatro adaptaciones en RetroBat y revisar visualmente los logos, las pantallas de carga y cualquier marca que aparezca en pantalla.
 4. Validar el arranque, el PIN y la restauración de Modo arcade en el equipo dedicado. Confirmar la edición de Windows y si TeknoParrot admite palanca y cruceta simultáneas.
