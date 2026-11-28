@@ -112,6 +112,24 @@ class MigracionTest(TestCase):
         repetida = comparar_instalaciones(origen, destino)
         self.assertFalse(preparar_migracion(repetida, {"naomi": None, "snes": None}).archivos)
 
+    def test_rechaza_la_raiz_de_un_disco_como_destino(self):
+        raiz = Path(self.origen.anchor)
+        with self.assertRaisesRegex(ValueError, "no el disco completo"):
+            comparar_instalaciones(self.origen, raiz)
+
+    def test_ignora_uniones_de_windows_dentro_de_un_sistema(self):
+        import _winapi
+        origen = self.origen.parent / "Disco antiguo"
+        destino = self.destino.parent / "Respaldo nuevo"
+        self.escribir(origen, "Naomi/Juego.zip", b"rom Naomi")
+        self.escribir(destino, "Naomi/Ya guardado.zip", b"rom Naomi")
+        otra = self.escribir(self.destino.parent, "Otra/Cosa.zip", b"fuera").parent
+        _winapi.CreateJunction(str(otra), str(destino / "Naomi" / "Programas"))
+
+        comparacion = comparar_instalaciones(origen, destino)
+        plan = preparar_migracion(comparacion, {"naomi": None})
+        self.assertFalse(plan.archivos)
+
     def test_distingue_sistema_incompatible_de_sistema_solo_en_destino(self):
         sin_megadrive = SISTEMAS[:SISTEMAS.index('<system><name>megadrive')] + "</systemList>"
         self.escribir(self.destino, "emulationstation/.emulationstation/es_systems.cfg", sin_megadrive)

@@ -190,6 +190,11 @@ def _clave(ruta):
 def _rutas_instalaciones(origen, destino):
     origen = Path(origen).resolve(strict=True)
     destino = Path(os.path.abspath(destino))
+    if destino == Path(destino.anchor) and not (destino / "retrobat.exe").is_file():
+        # La raíz de un disco contiene Windows, programas y enlaces del sistema: no es una carpeta de respaldo.
+        raise ValueError(
+            f"Elige una carpeta dentro del disco como destino, no el disco completo {destino.anchor} "
+            f"(por ejemplo {destino.anchor}Sistemas Retrobat).")
     _local(Path(destino.anchor), destino)
     destino = destino.resolve()
     if origen.is_relative_to(destino) or destino.is_relative_to(origen):
@@ -289,6 +294,11 @@ def _inventario(sistema):
         elegibles = []
         for nombre in dirs:
             if nombre.startswith(".") or nombre.casefold() in CARPETAS_MULTIMEDIA:
+                continue
+            try:
+                if es_enlace_respaldo((carpeta / nombre).lstat()):
+                    continue  # Una unión o enlace de Windows no se recorre ni se copia.
+            except OSError:
                 continue
             ruta = _local(sistema.carpeta, carpeta / nombre)
             if ruta.suffix.casefold() in sistema.extensiones:
