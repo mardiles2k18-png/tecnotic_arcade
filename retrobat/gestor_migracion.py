@@ -2,12 +2,16 @@
 from copy import deepcopy
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
+from datetime import datetime
+import json
 import os
 from pathlib import Path
 import re
 import shutil
 import stat
 import tempfile
+import time
+import traceback
 import unicodedata
 import xml.etree.ElementTree as ET
 
@@ -135,10 +139,29 @@ class PlanMigracion:
 
 
 @dataclass(frozen=True)
+class FalloMigracion:
+    archivo: Path
+    motivo: str
+
+
+@dataclass(frozen=True)
 class ResultadoMigracion:
     archivos: int
     catalogos: int
     respaldo: Path | None
+    fallos: tuple = ()
+    pendientes: int = 0
+    detenida: str | None = None  # "usuario" o "errores" cuando la copia no llegó al final.
+    bitacora: Path | None = None
+
+
+class CopiaDetenida(Exception):
+    """El usuario pidió detener la copia; lo ya copiado se conserva."""
+
+
+PARCIAL = ".tecnotics-parcial"
+DIARIO = "copiados.jsonl"
+ERRORES_SEGUIDOS = 10
 
 
 def _local(base, ruta):
@@ -191,6 +214,45 @@ def _espacio_disponible(destino):
         if carpeta.is_dir():
             return shutil.disk_usage(carpeta).free
     raise ValueError(f"No se puede acceder a la unidad de destino: {destino.anchor}")
+
+
+def carpeta_migraciones(destino):
+    """Carpeta del destino donde quedan las bitácoras y el diario de archivos copiados."""
+    return _local(destino, destino / "user" / "tecnotics-gestor" / "migraciones")
+
+
+def _huella_rapida(ruta):
+    info = ruta.stat()
+    return [info.st_size, info.st_mtime_ns]
+
+
+def _leer_diario(destino):
+    """Archivos que una migración anterior copió completos, aunque luego se haya detenido."""
+    try:
+        lineas = (carpeta_migraciones(destino) / DIARIO).read_text(encoding="utf-8").splitlines()
+    except (OSError, ValueError):
+        return {}
+    diario = {}
+    for linea in lineas:
+        try:
+            dato = json.loads(linea)
+            diario[dato["destino"].casefold()] = (dato["origen"], dato["copia"])
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue  # Una línea cortada por un apagón no invalida las anteriores.
+    return diario
+
+
+def _comparador(raiz_destino, diario):
+    """Evita releer los archivos que el diario registra como copiados y sin cambios desde entonces."""
+    def iguales(origen, destino):
+        try:
+            registro = diario.get(_clave(destino.relative_to(raiz_destino)))
+            if registro and destino.is_file() and registro == (_huella_rapida(origen), _huella_rapida(destino)):
+                return True
+        except (OSError, ValueError):
+            pass
+        return mismo_archivo(origen, destino)
+    return iguales
 
 
 def _entrada(carpeta, referencia):
@@ -319,7 +381,7 @@ def _candidato(origen, destino):
     return ArchivoMigracion(origen, destino, marca_archivo(origen), marca_destino)
 
 
-def _bios(origen, destino, sistema, datos, avisos):
+def _bios(origen, destino, sistema, datos, avisos, iguales=mismo_archivo):
     archivos = []
     for entrada in datos.get(sistema.identificador, {}).get("biosFiles", ()):
         ruta = str(entrada.get("file", "")).replace("\\", "/")
@@ -332,7 +394,7 @@ def _bios(origen, destino, sistema, datos, avisos):
         if local.is_file():
             if not hacia.exists():
                 archivos.append(_candidato(local, hacia))
-            elif hacia.is_file() and not mismo_archivo(local, hacia):
+            elif hacia.is_file() and not iguales(local, hacia):
                 avisos.append(f"BIOS conservada en el destino: {relativa.as_posix()}")
     return tuple(archivos)
 
@@ -390,7 +452,7 @@ def _ficha(sistema, destino, ruta, nodos, existentes, archivos, avisos, ruta_des
     return nuevo if ET.tostring(nuevo) != ET.tostring(anterior) else None
 
 
-def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos):
+def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos, iguales=mismo_archivo):
     nodos = fichas.get(clave, ())
     titulo = (nodos[0].findtext("name") or ruta.stem) if nodos else ruta.stem
     if ruta.suffix.casefold() in {".lnk", ".url"}:
@@ -413,7 +475,7 @@ def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos):
         elif otra is not None and ruta.is_dir() and archivo.is_relative_to(ruta):
             hacia = otra / archivo.relative_to(ruta)
         _local(destino.carpeta, hacia)
-        if not hacia.is_file() or not mismo_archivo(archivo, hacia):
+        if not hacia.is_file() or not iguales(archivo, hacia):
             registro = _candidato(archivo, hacia)
             conflicto |= registro.marca_destino is not None
             incompleto |= registro.marca_destino is None
@@ -426,7 +488,7 @@ def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos):
     return JuegoMigracion(clave_destino, titulo, estado, tuple(archivos + medios), ficha, en_destino=otra is not None)
 
 
-def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d, avisos):
+def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales=mismo_archivo):
     por_tamano = defaultdict(list)
     huellas = {}
     for clave, ruta in archivos_d.items():
@@ -448,7 +510,7 @@ def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d
                     otra = candidata
                     usados.add(clave_d)
                     break
-        juegos.append(_juego(origen, destino, clave, ruta, otra, fichas_o, fichas_d, avisos))
+        juegos.append(_juego(origen, destino, clave, ruta, otra, fichas_o, fichas_d, avisos, iguales))
     juegos.extend(JuegoMigracion(k, ruta.stem, "solo_destino", en_destino=True)
                   for k, ruta in archivos_d.items() if k not in usados)
     return juegos
@@ -555,6 +617,7 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
             for clave, sistema in sistemas_o.items()
         }
     datos_bios = catalogo_bios(origen) if origen_retrobat else {}
+    iguales = _comparador(destino, _leer_diario(destino))
     resultados = []
     vistos = set()
     for i, (clave, clave_d) in enumerate(_correspondencias(sistemas_o, sistemas_d)):
@@ -576,8 +639,8 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
         archivos_d = _inventario(d)
         _, _, _, fichas_o = _leer_catalogo(s)
         _, catalogo_d, _, fichas_d = _leer_catalogo(d)
-        bios = _bios(origen, destino, s, datos_bios, avisos) if origen_retrobat else ()
-        juegos = _comparar_juegos(s, d, archivos_o, archivos_d, fichas_o, fichas_d, avisos)
+        bios = _bios(origen, destino, s, datos_bios, avisos, iguales) if origen_retrobat else ()
+        juegos = _comparar_juegos(s, d, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales)
         extras = list(_medios_sistema(s, d))
         cargas = Path("system") / "loadingscreens"
         extras.extend(_carpeta_faltante(origen, destino, cargas / s.identificador))
@@ -672,7 +735,93 @@ def preparar_migracion(comparacion, seleccion, reemplazos=(), *, incluir_bios_co
                          comparacion.carpeta_respaldo)
 
 
-def aplicar_migracion(plan, informar=None):
+
+
+def _describir(error):
+    if isinstance(error, PermissionError):
+        return f"Acceso denegado (otro programa o el antivirus puede estar usando el archivo): {error}"
+    if isinstance(error, FileNotFoundError):
+        return f"El archivo ya no está disponible: {error}"
+    if _sin_espacio(error):
+        return f"El destino se quedó sin espacio: {error}"
+    if isinstance(error, OSError) and getattr(error, "winerror", None) in {23, 483, 1117}:
+        return f"Error de lectura o escritura en el disco: {error}"
+    return str(error) or type(error).__name__
+
+
+def _sin_espacio(error):
+    return isinstance(error, OSError) and (error.errno == 28 or getattr(error, "winerror", None) in {39, 112})
+
+
+def _reintentar(accion, intentos=5):
+    for intento in range(intentos):
+        try:
+            return accion()
+        except PermissionError:
+            # El antivirus suele revisar el archivo recién escrito y lo bloquea unos instantes.
+            if intento == intentos - 1:
+                raise
+            time.sleep(0.5 * (intento + 1))
+
+
+def _borrar(ruta):
+    try:
+        ruta.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+class _Bitacora:
+    """Registro legible de la copia y diario de archivos terminados, escritos a medida que avanza."""
+
+    def __init__(self, carpeta):
+        self.ruta = carpeta / f"migracion-{datetime.now():%Y-%m-%d_%H-%M-%S}.txt"
+        self._texto = self._abrir(self.ruta)
+        self._diario = self._abrir(carpeta / DIARIO)
+        if self._texto is None:
+            self.ruta = None
+
+    @staticmethod
+    def _abrir(ruta):
+        try:
+            return open(ruta, "a", encoding="utf-8")
+        except OSError:
+            return None
+
+    @staticmethod
+    def _guardar(archivo, texto):
+        if archivo is not None:
+            try:
+                archivo.write(texto + "\n")
+                archivo.flush()
+            except OSError:
+                pass
+
+    def anotar(self, texto):
+        self._guardar(self._texto, f"{datetime.now():%Y-%m-%d %H:%M:%S}  {texto}")
+
+    def copiado(self, relativa, origen, destino):
+        try:
+            dato = {"destino": relativa, "origen": _huella_rapida(origen), "copia": _huella_rapida(destino)}
+        except OSError:
+            return
+        self._guardar(self._diario, json.dumps(dato, ensure_ascii=False))
+
+    def cerrar(self):
+        for archivo in (self._texto, self._diario):
+            if archivo is not None:
+                try:
+                    archivo.close()
+                except OSError:
+                    pass
+
+
+def aplicar_migracion(plan, informar=None, *, detener=None):
+    """Copia archivo por archivo: lo terminado se conserva aunque la copia falle o se detenga.
+
+    Un error en un archivo se anota en la bitácora y la copia sigue con el siguiente. Al volver
+    a comparar, el diario evita releer lo ya copiado y solo quedan pendientes los que faltan.
+    """
     origen, destino, carpeta_respaldo, _ = _rutas_instalaciones(plan.origen, plan.destino)
     if carpeta_respaldo != plan.carpeta_respaldo:
         raise ValueError("Cambió el tipo de destino. Vuelve a comparar antes de copiar.")
@@ -685,62 +834,129 @@ def aplicar_migracion(plan, informar=None):
         actual = _local(destino, archivo.destino)
         if ((marca_archivo(actual) if actual.exists() else None) != archivo.marca_destino
                 or marca_archivo(_local(origen, archivo.origen)) != archivo.marca_origen):
-            raise ValueError(f"Un archivo cambió después de comparar: {archivo.destino}. Vuelve a comparar.")
+            raise ValueError(f"El archivo cambió después de comparar; se dejó sin tocar: {archivo.destino}")
 
     def comprobar_catalogo(catalogo):
         ruta = _local(destino, catalogo.destino)
         actual = ruta.read_bytes() if ruta.exists() else None
         if actual != catalogo.original:
-            raise ValueError(f"El catálogo cambió después de preparar la copia: {ruta}. Vuelve a comparar.")
+            raise ValueError(f"El catálogo cambió después de preparar la copia; se dejó sin tocar: {ruta}")
 
     hechos = 0
 
-    def avanzar(n):
-        nonlocal hechos
-        hechos += n
+    def mostrar():
         if informar:
             informar(hechos, plan.bytes_totales, "Copiando archivos de RetroBat…")
 
+    def avanzar(n):
+        nonlocal hechos
+        if detener is not None and detener():
+            raise CopiaDetenida
+        hechos += n
+        mostrar()
+
     respaldo = None
-    publicados = []
+
+    def instalar(nuevo, actual, reemplazar, validar, dato):
+        nonlocal respaldo
+        validar(dato)
+        if reemplazar:
+            if respaldo is None:
+                base = _local(destino, destino / "user" / "tecnotics-gestor" / "respaldos-migracion")
+                base.mkdir(parents=True, exist_ok=True)
+                respaldo = Path(tempfile.mkdtemp(prefix="migracion-", dir=base))
+            copia = respaldo / actual.relative_to(destino)
+            copia.parent.mkdir(parents=True, exist_ok=True)
+            copiar_archivo(actual, copia, avanzar)
+            validar(dato)
+            _reintentar(lambda: nuevo.replace(actual))
+        else:
+            _reintentar(lambda: publicar(nuevo, actual))
+
     destino.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".migracion-", dir=destino) as temporal:
-        preparados = []
-        for archivo in plan.archivos:
-            comprobar(archivo)
-            ruta = Path(temporal) / str(len(preparados))
-            copiar_archivo(archivo.origen, ruta, avanzar)
-            comprobar(archivo)
-            preparados.append((archivo.destino, ruta, archivo.marca_destino is not None, comprobar, archivo))
-        for catalogo in plan.catalogos:
-            comprobar_catalogo(catalogo)
-            ruta = Path(temporal) / str(len(preparados))
-            ruta.write_bytes(catalogo.contenido)
-            avanzar(len(catalogo.contenido))
-            preparados.append((catalogo.destino, ruta, catalogo.original is not None, comprobar_catalogo, catalogo))
-        try:
-            for actual, nuevo, reemplazar, validar, dato in preparados:
-                validar(dato)
-                actual.parent.mkdir(parents=True, exist_ok=True)
-                copia = None
-                if reemplazar:
-                    if respaldo is None:
-                        carpeta = _local(destino, destino / "user" / "tecnotics-gestor" / "respaldos-migracion")
-                        carpeta.mkdir(parents=True, exist_ok=True)
-                        respaldo = Path(tempfile.mkdtemp(prefix="migracion-", dir=carpeta))
-                    copia = respaldo / actual.relative_to(destino)
-                    copia.parent.mkdir(parents=True, exist_ok=True)
-                    copiar_archivo(actual, copia, avanzar)
-                    validar(dato)
-                    nuevo.replace(actual)
-                else:
-                    publicar(nuevo, actual)
-                publicados.append((actual, copia))
-        except (OSError, ValueError):
-            for actual, copia in reversed(publicados):
-                if copia:
-                    copia.replace(actual)
-                else:
-                    actual.unlink()
-            raise
-    return ResultadoMigracion(len(plan.archivos), len(plan.catalogos), respaldo)
+    carpeta = carpeta_migraciones(destino)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    bitacora = _Bitacora(carpeta)
+    total = len(plan.archivos)
+    copiados = catalogos = con_error = 0
+    fallos = []
+    detenida = None
+    seguidos = 0
+    bitacora.anotar(f"Inicio: de {origen} a {destino} · {total} archivos y {len(plan.catalogos)} catálogos "
+                    f"· {plan.bytes_totales / 2 ** 30:,.1f} GiB.")
+
+    def fallar(etiqueta, ruta, error, inicio, tamano):
+        nonlocal hechos
+        motivo = _describir(error)
+        fallos.append(FalloMigracion(ruta, motivo))
+        bitacora.anotar(f"ERROR {etiqueta} {ruta.relative_to(destino).as_posix()}: {motivo}")
+        if not isinstance(error, (OSError, ValueError)):
+            bitacora.anotar(traceback.format_exc().rstrip())
+        hechos = inicio + tamano
+        mostrar()
+
+    try:
+        for numero, archivo in enumerate(plan.archivos, 1):
+            relativa = archivo.destino.relative_to(destino).as_posix()
+            parcial = archivo.destino.with_name(archivo.destino.name + PARCIAL)
+            inicio = hechos
+            try:
+                if detener is not None and detener():
+                    raise CopiaDetenida
+                comprobar(archivo)
+                _local(destino, parcial)
+                archivo.destino.parent.mkdir(parents=True, exist_ok=True)
+                copiar_archivo(archivo.origen, parcial, avanzar)
+                comprobar(archivo)
+                instalar(parcial, archivo.destino, archivo.marca_destino is not None, comprobar, archivo)
+            except CopiaDetenida:
+                _borrar(parcial)
+                detenida = "usuario"
+                bitacora.anotar(f"Detenida por el usuario en {numero}/{total}: {relativa} quedó pendiente.")
+                break
+            except Exception as error:  # Un archivo con problemas no debe perder el resto de la copia.
+                _borrar(parcial)
+                con_error += 1
+                fallar(f"{numero}/{total}", archivo.destino, error, inicio,
+                       archivo.bytes + (archivo.marca_destino[-1] if archivo.marca_destino else 0))
+                seguidos += 1
+                if _sin_espacio(error) or seguidos >= ERRORES_SEGUIDOS or not origen.is_dir() or not destino.is_dir():
+                    detenida = "errores"
+                    bitacora.anotar("Copia detenida: el disco se llenó, se desconectó o fallaron "
+                                    f"{seguidos} archivos seguidos.")
+                    break
+                continue
+            seguidos = 0
+            copiados += 1
+            bitacora.copiado(relativa, archivo.origen, archivo.destino)
+            bitacora.anotar(f"Copiado {numero}/{total} {relativa}")
+
+        if detenida is None:
+            for catalogo in plan.catalogos:
+                parcial = catalogo.destino.with_name(catalogo.destino.name + PARCIAL)
+                inicio = hechos
+                try:
+                    comprobar_catalogo(catalogo)
+                    catalogo.destino.parent.mkdir(parents=True, exist_ok=True)
+                    _local(destino, parcial).write_bytes(catalogo.contenido)
+                    avanzar(len(catalogo.contenido))
+                    instalar(parcial, catalogo.destino, catalogo.original is not None, comprobar_catalogo, catalogo)
+                except CopiaDetenida:
+                    _borrar(parcial)
+                    detenida = "usuario"
+                    break
+                except Exception as error:
+                    _borrar(parcial)
+                    fallar("ficha", catalogo.destino, error, inicio,
+                           len(catalogo.contenido) + len(catalogo.original or b""))
+                    continue
+                catalogos += 1
+                bitacora.anotar(f"Fichas actualizadas: {catalogo.destino.relative_to(destino).as_posix()}")
+        if detenida is not None:
+            bitacora.anotar("Las fichas (gamelist.xml) se completarán al retomar la migración.")
+    finally:
+        pendientes = total - copiados - con_error
+        bitacora.anotar(f"Fin: {copiados} copiados · {len(fallos)} con error · {pendientes} pendientes "
+                        f"· {catalogos} catálogos.")
+        bitacora.cerrar()
+    return ResultadoMigracion(copiados, catalogos, respaldo, tuple(fallos), pendientes, detenida, bitacora.ruta)

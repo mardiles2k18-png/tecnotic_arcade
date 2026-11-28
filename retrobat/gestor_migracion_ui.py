@@ -1,10 +1,11 @@
 """Interfaz para comparar y migrar bibliotecas de RetroBat."""
 
 from pathlib import Path
+import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from gestor_migracion import aplicar_migracion, comparar_instalaciones, preparar_migracion
+from gestor_migracion import aplicar_migracion, carpeta_migraciones, comparar_instalaciones, preparar_migracion
 
 
 ESTADOS_SISTEMA = {
@@ -68,6 +69,7 @@ class PanelMigracion(ttk.Frame):
         self.reemplazos = set()
         self.generacion = 0
         self.destino_manual = False
+        self.detener = threading.Event()
 
         ubicaciones = ttk.Frame(self)
         ubicaciones.pack(fill="x")
@@ -133,6 +135,10 @@ class PanelMigracion(ttk.Frame):
         pie.pack(fill="x", pady=(10, 0))
         self.boton_preparar = ttk.Button(pie, text="Revisar migración…", command=self.preparar)
         self.boton_preparar.pack(side="right", padx=(10, 0))
+        self.boton_detener = ttk.Button(pie, text="Detener copia", command=self.pedir_detencion, state="disabled")
+        self.boton_detener.pack(side="right", padx=(10, 0))
+        self.boton_bitacoras = ttk.Button(pie, text="Ver bitácoras", command=self.abrir_bitacoras)
+        self.boton_bitacoras.pack(side="right", padx=(10, 0))
         ttk.Label(pie, textvariable=self.detalle, wraplength=650).pack(side="left", fill="x", expand=True)
         self.limpiar()
 
@@ -477,21 +483,88 @@ class PanelMigracion(ttk.Frame):
             copiar.state(["disabled"])
         ventana.bind("<Escape>", lambda _: ventana.destroy())
 
+    def pedir_detencion(self):
+        if not self.detener.is_set() and messagebox.askyesno(
+            "Detener copia", "¿Detener la copia? Lo que ya se copió se conserva y podrás retomar "
+            "más tarde con «Verificar migración».", parent=self,
+        ):
+            self.detener.set()
+            self.boton_detener.state(["disabled"])
+            self.detalle.set("Deteniendo la copia…")
+
+    def abrir_bitacoras(self):
+        destino = self.destino.get()
+        try:
+            carpeta = carpeta_migraciones(Path(destino).resolve()) if destino else None
+        except ValueError:
+            carpeta = None
+        if carpeta is None or not carpeta.is_dir():
+            messagebox.showinfo("Bitácoras de migración", "Todavía no hay bitácoras en este destino.", parent=self)
+            return
+        self.app.abrir_ruta(carpeta)
+
     def aplicar(self, ventana, plan):
         if self.app.ocupado:
             return
         ventana.destroy()
         self.invalidar()
+        self.detener.clear()
+        self.boton_detener.state(["!disabled"])
+
+        def fin_de_copia():
+            self.boton_detener.state(["disabled"])
 
         def terminado(resultado):
+            fin_de_copia()
             self.app.actualizar_despues_de_migrar(plan.destino)
-            mensaje = f"Migración completada · {resultado.archivos} archivos · {resultado.catalogos} catálogos."
-            self.detalle.set(mensaje + " Vuelve a comparar para ver el estado actualizado.")
-            self.app.estado.set(mensaje)
-            if resultado.respaldo:
-                self.app.informe("Respaldo de migración", [str(resultado.respaldo)])
+            self.informar_resultado(plan, resultado)
 
         self.app.ejecutar(
-            lambda informar: aplicar_migracion(plan, informar),
-            terminado, "Migrando sistemas de RetroBat…", con_progreso=True,
+            lambda informar: aplicar_migracion(plan, informar, detener=self.detener.is_set),
+            terminado, "Migrando sistemas de RetroBat…", con_progreso=True, al_fallar=fin_de_copia,
         )
+
+    def informar_resultado(self, plan, resultado):
+        total = len(plan.archivos)
+        if resultado.detenida == "usuario":
+            titulo = "Migración detenida"
+        elif resultado.detenida == "errores":
+            titulo = "Migración interrumpida"
+        elif resultado.fallos:
+            titulo = "Migración terminada con errores"
+        else:
+            titulo = "Migración completada"
+        resumen = (f"{titulo} · {resultado.archivos} de {total} archivos copiados · "
+                   f"{len(resultado.fallos)} con error · {resultado.pendientes} pendientes.")
+        self.app.estado.set(resumen)
+        self.detalle.set(resumen + " Pulsa «Verificar migración» para ver el estado actualizado.")
+        if not resultado.fallos and resultado.detenida is None and not resultado.respaldo:
+            return
+        lineas = [resumen, ""]
+        if resultado.detenida == "errores":
+            lineas.append("La copia se detuvo sola porque el disco se llenó, se desconectó o fallaron "
+                          "muchos archivos seguidos. Revisa el disco antes de retomar.")
+        if resultado.detenida or resultado.fallos:
+            lineas += [
+                "Cómo retomar:",
+                "1. Pulsa «Verificar migración».",
+                "2. Marca los mismos sistemas y pulsa «Revisar migración…».",
+                "Solo se copiará lo que falta. Lo que ya se copió no se vuelve a copiar ni se sobrescribe.",
+                "",
+            ]
+        if resultado.bitacora:
+            lineas += [f"Bitácora con cada archivo copiado y cada error: {resultado.bitacora}", ""]
+        if resultado.respaldo:
+            lineas += [f"Respaldo de los archivos reemplazados: {resultado.respaldo}", ""]
+        if resultado.fallos:
+            lineas.append("Archivos con error:")
+            for fallo in resultado.fallos[:300]:
+                try:
+                    nombre = fallo.archivo.relative_to(plan.destino).as_posix()
+                except ValueError:
+                    nombre = str(fallo.archivo)
+                lineas.append(f"• {nombre}\n    {fallo.motivo}")
+            if len(resultado.fallos) > 300:
+                lineas.append(f"… y {len(resultado.fallos) - 300} más en la bitácora.")
+        enlaces = [("Abrir bitácora", str(resultado.bitacora))] if resultado.bitacora else []
+        self.app.informe(titulo, lineas, enlaces)

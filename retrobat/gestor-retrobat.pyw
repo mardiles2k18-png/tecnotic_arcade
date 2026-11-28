@@ -580,7 +580,7 @@ class Gestor(tk.Tk):
 
         revisar()
 
-    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False):
+    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False, al_fallar=None):
         if self.ocupado:
             return
         self.ocupado = True
@@ -638,9 +638,11 @@ class Gestor(tk.Tk):
             except Exception as error:
                 self.barra.configure(mode="determinate", value=0)
                 self.detalle_progreso.set("")
-                self.estado.set("La operación falló. Revisa el mensaje e inténtalo de nuevo.")
                 detalle = (f"Acceso denegado: {error.filename or error}"
-                           if isinstance(error, PermissionError) else str(error))
+                           if isinstance(error, PermissionError) else str(error) or type(error).__name__)
+                self.estado.set(f"La operación falló: {detalle}")
+                if al_fallar is not None:
+                    al_fallar()
                 messagebox.showerror("RetroBat", detalle, parent=self)
         self.consulta_pendiente = self.after(75, consultar)
 
@@ -1156,6 +1158,13 @@ class Gestor(tk.Tk):
 
         self.ejecutar(importar_filas, terminar, "Preparando la importación…", con_progreso=True)
 
+    def abrir_ruta(self, ruta):
+        """Abre un archivo o una carpeta local con el programa que Windows tenga asociado."""
+        try:
+            os.startfile(ruta)
+        except OSError as error:
+            messagebox.showerror(TITULO, f"No se pudo abrir {ruta}: {error}", parent=self)
+
     def informe(self, titulo, lineas, enlaces=()):
         ventana = tk.Toplevel(self)
         ventana.title(titulo)
@@ -1164,7 +1173,8 @@ class Gestor(tk.Tk):
             botones = ttk.Frame(ventana, padding=8)
             botones.pack(side="bottom", fill="x")
             for nombre, url in enlaces:
-                ttk.Button(botones, text=nombre, command=lambda destino=url: webbrowser.open(destino)).pack(
+                abrir = webbrowser.open if "://" in url else self.abrir_ruta
+                ttk.Button(botones, text=nombre, command=lambda destino=url, a=abrir: a(destino)).pack(
                     side="left", padx=(0, 6)
                 )
         texto = tk.Text(ventana, wrap="word", padx=12, pady=12)

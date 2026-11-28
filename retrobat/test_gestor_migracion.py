@@ -3,10 +3,11 @@
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, mock
 from xml.etree import ElementTree as ET
 
-from gestor_migracion import aplicar_migracion, comparar_instalaciones, preparar_migracion
+import gestor_migracion
+from gestor_migracion import PARCIAL, aplicar_migracion, comparar_instalaciones, preparar_migracion
 
 
 SISTEMAS = """<systemList>
@@ -203,7 +204,7 @@ class MigracionTest(TestCase):
         self.assertEqual(catalogo.read_bytes(), editado)
         self.assertFalse((self.destino / "roms/snes/Mario.sfc").exists())
 
-    def test_rom_destino_cambiada_despues_de_preparar_cancela_el_plan(self):
+    def test_rom_destino_cambiada_despues_de_preparar_se_conserva_y_se_informa(self):
         ruta = "roms/snes/Mario.sfc"
         self.escribir(self.origen, ruta, b"rom de origen")
         existente = self.escribir(self.destino, ruta, b"rom de destino")
@@ -212,10 +213,73 @@ class MigracionTest(TestCase):
         actual = b"rom modificada por el usuario luego de preparar el plan"
         existente.write_bytes(actual)
 
-        with self.assertRaises(ValueError):
-            aplicar_migracion(plan)
+        resultado = aplicar_migracion(plan)
         self.assertEqual(existente.read_bytes(), actual)
-        self.assertFalse((self.destino / "roms/snes/Nuevo.sfc").exists())
+        self.assertEqual([f.archivo for f in resultado.fallos], [existente])
+        self.assertEqual((self.destino / "roms/snes/Nuevo.sfc").read_bytes(), b"rom faltante")
+        self.assertFalse(list(self.destino.rglob("*" + PARCIAL)))
+
+    def test_un_archivo_con_error_no_pierde_el_resto_y_queda_en_la_bitacora(self):
+        for nombre in ("A.sfc", "B.sfc", "C.sfc"):
+            self.escribir(self.origen, f"roms/snes/{nombre}", nombre.encode() * 10)
+        plan = preparar_migracion(self.comparar(), {"snes": None})
+        original = gestor_migracion.copiar_archivo
+
+        def copiar(origen, destino, avanzar):
+            if origen.name == "B.sfc":
+                destino.write_bytes(b"mitad")
+                raise OSError(23, "Error de datos (comprobación de redundancia cíclica)")
+            return original(origen, destino, avanzar)
+
+        with mock.patch.object(gestor_migracion, "copiar_archivo", copiar):
+            resultado = aplicar_migracion(plan)
+        snes = self.destino / "roms/snes"
+        self.assertTrue((snes / "A.sfc").is_file())
+        self.assertTrue((snes / "C.sfc").is_file())
+        self.assertFalse((snes / "B.sfc").exists())
+        self.assertFalse(list(self.destino.rglob("*" + PARCIAL)))
+        self.assertEqual((resultado.archivos, len(resultado.fallos), resultado.pendientes), (2, 1, 0))
+        texto = resultado.bitacora.read_text(encoding="utf-8")
+        self.assertIn("ERROR", texto)
+        self.assertIn("roms/snes/B.sfc", texto)
+
+        plan = preparar_migracion(self.comparar(), {"snes": None})
+        self.assertEqual([a.destino.name for a in plan.archivos], ["B.sfc"])
+
+    def test_detener_conserva_lo_copiado_y_retoma_sin_releer_ni_sobrescribir(self):
+        for numero in range(4):
+            self.escribir(self.origen, f"roms/snes/Juego {numero}.sfc", bytes([numero]) * 50)
+        self.escribir(self.origen, "roms/snes/gamelist.xml", """<gameList><game>
+            <path>./Juego 0.sfc</path><name>Juego cero</name></game></gameList>""")
+        plan = preparar_migracion(self.comparar(), {"snes": None})
+        snes = self.destino / "roms/snes"
+        resultado = aplicar_migracion(plan, detener=lambda: len(list(snes.glob("*.sfc"))) >= 2)
+        self.assertEqual(resultado.detenida, "usuario")
+        self.assertEqual((resultado.archivos, resultado.pendientes, resultado.catalogos), (2, 2, 0))
+        self.assertFalse(list(self.destino.rglob("*" + PARCIAL)))
+        hechos = {ruta.name: ruta.stat().st_mtime_ns for ruta in (self.destino / "roms/snes").glob("*.sfc")}
+        self.assertEqual(len(hechos), 2)
+
+        def no_releer(primero, segundo):
+            raise AssertionError(f"Se releyó un archivo ya copiado: {segundo}")
+
+        with mock.patch.object(gestor_migracion, "mismo_archivo", no_releer):
+            plan = preparar_migracion(self.comparar(), {"snes": None})
+        todos = {f"Juego {numero}.sfc" for numero in range(4)}
+        self.assertEqual({a.destino.name for a in plan.archivos}, todos - set(hechos))
+        resultado = aplicar_migracion(plan)
+        self.assertEqual((resultado.archivos, resultado.detenida, resultado.catalogos), (2, None, 1))
+        for nombre, marca in hechos.items():
+            self.assertEqual((self.destino / "roms/snes" / nombre).stat().st_mtime_ns, marca)
+        self.assertIn("Juego cero", (self.destino / "roms/snes/gamelist.xml").read_text(encoding="utf-8"))
+
+    def test_diario_no_oculta_un_archivo_cambiado_despues_de_copiar(self):
+        self.escribir(self.origen, "roms/snes/Mario.sfc", b"version uno")
+        aplicar_migracion(preparar_migracion(self.comparar(), {"snes": None}))
+        copia = self.destino / "roms/snes/Mario.sfc"
+        copia.write_bytes(b"version dos")
+        juego, = self.sistema(self.comparar()).juegos
+        self.assertEqual(juego.estado, "conflicto")
 
     def test_copia_fichas_medios_y_bios_sin_recopiar_roms_iguales(self):
         ruta = "roms/snes/Mario.sfc"
