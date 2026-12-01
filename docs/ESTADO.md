@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 55:** publicado y en el Escritorio. La Biblioteca abre en «Ver por: Estilo de juego» con el árbol Sistema → Categoría → Juego. Los botones «Eliminar sistema…», «Eliminar categoría…» y «Eliminar juego…» mueven todo a un respaldo recuperable. Código en codex/gestor-arcade-33, commit 7fb2aa6. Pasaron 212 pruebas y se omitieron 4.
+
 - **Gestor 54:** publicado y en el Escritorio. El estilo de juego (Fighting, Casino, Shoot'em Up…) ahora se usa en tres pestañas. (1) **Categorías:** las guardadas con el 52 se pasan solas al menú principal al pulsar «Revisar juegos» con RetroBat cerrado, una sola vez. (2) **Biblioteca:** «Ver por: Estilo de juego» y «Eliminar juegos de este estilo…», con respaldo; no se lleva juegos que comparten carpeta y exige RetroBat cerrado. (3) **Cargar sistemas:** columna Estilo y botón «Estilos…» para no pasar, por ejemplo, Casino; lo excluido se recuerda. El estilo sale de la ficha, de catver.ini (arcade) o de las listas de libretro (consolas); se descargan y se guardan para usarlas sin internet. Código en codex/gestor-arcade-33, commit dd9f84c. Pasaron 194 pruebas y se omitieron 4.
 
 - **Gestor 53:** publicado y en el Escritorio. Las categorías aparecen sueltas en el menú principal, junto a los sistemas (`UseCustomCollectionsSystemEx=false`), y no dentro de una carpeta. Tienen nombre de arcade en inglés: Fighting, Shoot'em Up, Beat'em Up, Platform, Racing, Vertical Arcade, Run and Gun… En el Gestor se ve también la explicación en español. Si ya existía «Lucha», al guardar se retira con respaldo y queda «Fighting». Código en codex/gestor-arcade-33, commit d99ae21. Pasaron 152 pruebas y se omitieron 4.

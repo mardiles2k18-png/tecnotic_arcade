@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Gestor 55: Biblioteca por estilo y eliminar sistema, categoría o juego
+- Hecho: el usuario veía «Sin categoría» en la Biblioteca y creía que no se creaban las categorías. Era la vista «Carpetas» (subcarpeta dentro del sistema). Pidió que la Biblioteca abra por estilo y poder eliminar el sistema, la categoría o un juego. Ahora abre en «Ver por: Estilo de juego». En las dos vistas, el árbol es Sistema → Categoría → Juego. «Eliminar juegos de este estilo…» pasa a ser «Eliminar categoría…» y actúa solo en ese sistema (antes, con «Todos los sistemas», tomaba el estilo en todos). Por carpeta, también quita la carpeta si queda vacía. Siguen las dobles confirmaciones de «Sin estilo» y «No es un juego».
+- Verificado: 212 pruebas (4 omitidas), con 5 pruebas de ventana nuevas en `test_gestor_biblioteca_ui.py` (también en GitHub Actions). El Gestor abre con título 55 y la Biblioteca en «Estilo de juego».
+- Pendiente: prueba en el RetroBat real.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/biblioteca-estilo, commit 7fb2aa6.
+
 ## 2026-12-01 — Claude · Gestor 54: estilos de juego en todo el Gestor
 - Hecho: el usuario vio que las categorías seguían dentro de «Colecciones». El código de RetroBat confirma que `UseCustomCollectionsSystemEx=false` es «GROUP CUSTOM COLLECTIONS: NEVER». La causa: lo guardado con el 52 no tenía ese ajuste y el 53 solo lo escribía al pulsar Guardar. `asegurar_menu_principal` lo corrige al revisar, con RetroBat cerrado, una sola vez (`menu_aplicado` en categorias.json), y quita el bool antiguo `UseCustomCollectionsSystem`.
 - Hecho (equipo de trabajo: 2 investigadores, 2 programadores en paralelo, 1 revisor de código):
