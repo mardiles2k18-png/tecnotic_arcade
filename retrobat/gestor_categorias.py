@@ -228,7 +228,9 @@ def _leer_gamelist(sistema):
     return fichas
 
 
-def leer_juegos(raiz, generos, nombres, roms, informar=lambda *_: None):
+def leer_juegos(raiz, clasificador, informar=lambda *_: None):
+    """Juegos visibles de todos los sistemas con su estilo (ficha, catver.ini o libretro)."""
+    roms = clasificador.roms
     sistemas = sistemas_instalados(Path(raiz))
     juegos, sin_genero = [], 0
     for numero, (identificador, sistema) in enumerate(sorted(sistemas.items()), 1):
@@ -248,12 +250,14 @@ def leer_juegos(raiz, generos, nombres, roms, informar=lambda *_: None):
                 continue
             rom = roms.get(ruta.stem.casefold()) if arcade else None
             nombre = nombre or (rom[0] if rom else ruta.stem)
-            ids = ids_de_genero(genero, generos, nombres)
-            if not ids:
+            estilo = clasificador.estilo(sistema, ruta, genero)
+            if estilo.no_juego:
+                continue  # BIOS y otros sistemas que no son juegos
+            if not estilo.ids:
                 sin_genero += 1
             padre = rom[1] if rom else None
             titulo = roms[padre][0] if padre and padre in roms else (rom[0] if rom else nombre)
-            juegos.append(Juego(identificador, ruta, nombre, ids, bool(rom and rom[2]), arcade,
+            juegos.append(Juego(identificador, ruta, nombre, estilo.ids, estilo.vertical, arcade,
                                 bool(padre), titulo_base(titulo)))
     return juegos, sin_genero
 
@@ -313,11 +317,13 @@ def _pertenece(categoria, juego):
     return int(categoria.clave[1:]) in juego.generos
 
 
-def analizar(raiz, elecciones, informar=lambda *_: None):
-    generos, nombres = cargar_generos(raiz)
-    roms = cargar_arcade(raiz)
-    juegos, sin_genero = leer_juegos(raiz, generos, nombres, roms, informar)
-    categorias = lista_categorias(generos)
+def analizar(raiz, elecciones, informar=lambda *_: None, clasificador=None):
+    if clasificador is None:
+        from gestor_estilos import Clasificador  # importación diferida: gestor_estilos usa este módulo
+        informar(0, None, "Preparando las listas de estilos…")
+        clasificador = Clasificador(raiz)
+    juegos, sin_genero = leer_juegos(raiz, clasificador, informar)
+    categorias = lista_categorias(clasificador.generos)
     for categoria in categorias:
         categoria.grupos = agrupar([j for j in juegos if _pertenece(categoria, j)], elecciones)
     informar(1, 1, "Categorías listas")
@@ -356,6 +362,49 @@ def retrobat_abierto():
 
 def _lista(valor):
     return [parte.strip() for parte in (valor or "").split(",") if parte.strip()]
+
+
+MENU_PRINCIPAL = "UseCustomCollectionsSystemEx"  # RetroBat: «GROUP CUSTOM COLLECTIONS»; "false" = NEVER
+
+
+def _sueltas_en_menu(config, fijar):
+    """Cada categoría como un sistema más del menú principal, no dentro de la carpeta «Colecciones»."""
+    fijar(MENU_PRINCIPAL, "false")
+    # El ajuste antiguo (bool) ya no lo usa la versión actual; si quedara, se quita para que no confunda.
+    for nodo in config.findall("bool[@name='UseCustomCollectionsSystem']"):
+        config.remove(nodo)
+
+
+def en_menu_principal(raiz):
+    """True si RetroBat muestra las colecciones propias sueltas en el menú principal."""
+    _, _, config = leer_ajustes(Path(raiz))
+    nodos = config.findall(f"string[@name='{MENU_PRINCIPAL}']")
+    return bool(nodos) and nodos[-1].get("value", "") == "false"
+
+
+def asegurar_menu_principal(raiz):
+    """Corrige el ajuste si hay categorías del Gestor activas y RetroBat las agrupa. Devuelve True si cambió.
+
+    Las categorías guardadas con el Gestor 52 no escribían este ajuste, así que quedaban dentro de
+    «Colecciones». Con RetroBat abierto no se toca nada: al salir reescribiría el archivo.
+    """
+    raiz = Path(raiz)
+    if not estado_guardado(raiz)["activas"] or en_menu_principal(raiz) or retrobat_abierto():
+        return False
+    archivo, original, config = leer_ajustes(raiz)
+
+    def fijar(nombre, texto):
+        nodos = config.findall(f"string[@name='{nombre}']")
+        for nodo in nodos[1:]:
+            config.remove(nodo)
+        if nodos:
+            nodos[0].set("value", texto)
+        else:
+            ET.SubElement(config, "string", name=nombre, value=texto)
+
+    _sueltas_en_menu(config, fijar)
+    guardar_ajustes(raiz, archivo, original, config)
+    return True
 
 
 def guardar(raiz, analisis, activas, elecciones):
@@ -422,8 +471,7 @@ def guardar(raiz, analisis, activas, elecciones):
     automaticas = [n for n in _lista(valor("CollectionSystemsAuto")) if n not in apagar]
     fijar("CollectionSystemsCustom", ",".join(personalizadas))
     if nuevas:
-        # Cada categoría como un sistema más del menú principal, no dentro de una carpeta «Colecciones».
-        fijar("UseCustomCollectionsSystemEx", "false")
+        _sueltas_en_menu(config, fijar)
     if config.findall("string[@name='CollectionSystemsAuto']"):  # si no existe, RetroBat usa sus valores
         fijar("CollectionSystemsAuto", ",".join(automaticas))
     guardar_ajustes(raiz, archivo, original, config)

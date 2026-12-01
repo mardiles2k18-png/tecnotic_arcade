@@ -85,6 +85,10 @@ class CategoriasTest(unittest.TestCase):
         ))
         self.escribir("roms/megadrive/gamelist.xml", gamelist(
             ("./sf2bootleg.md", "Street Fighter II - The World Warrior (Bootleg)", "Fight")))
+        # Las pruebas no descargan catver.ini ni listas de libretro.
+        sin_descargas = patch("gestor_estilos.lista_al_dia", return_value=None)
+        sin_descargas.start()
+        self.addCleanup(sin_descargas.stop)
         self.parche = patch("gestor_categorias.retrobat_abierto", return_value=False)
         self.parche.start()
         self.addCleanup(self.parche.stop)
@@ -165,6 +169,34 @@ class CategoriasTest(unittest.TestCase):
         nombres = [n.get("name") for n in ajustes]
         self.assertNotIn("CollectionSystemsAuto", nombres)
         self.assertIn("CollectionSystemsCustom", nombres)
+
+    def test_categorias_de_la_version_52_pasan_al_menu_principal(self):
+        # Gestor 52: guardó las categorías pero no el ajuste, así que RetroBat las agrupaba.
+        estado = self.raiz / "user/tecnotics-gestor/categorias.json"
+        estado.parent.mkdir(parents=True)
+        estado.write_text('{"activas": ["g14"], "elecciones": {}, "propias": {"g14": "Lucha"}}', encoding="utf-8")
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg",
+                      '<config><string name="CollectionSystemsCustom" value="Lucha" />'
+                      '<bool name="UseCustomCollectionsSystem" value="true" /></config>')
+        self.assertFalse(cat.en_menu_principal(self.raiz))
+        self.assertTrue(cat.asegurar_menu_principal(self.raiz))
+        self.assertTrue(cat.en_menu_principal(self.raiz))
+        ajustes = (self.raiz / "emulationstation/.emulationstation/es_settings.cfg").read_text(encoding="utf-8")
+        self.assertNotIn("UseCustomCollectionsSystem\"", ajustes)
+        self.assertFalse(cat.asegurar_menu_principal(self.raiz))  # ya está bien: no reescribe
+
+    def test_sin_categorias_activas_no_toca_el_menu(self):
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg", "<config />")
+        self.assertFalse(cat.asegurar_menu_principal(self.raiz))
+
+    def test_con_retrobat_abierto_no_corrige(self):
+        estado = self.raiz / "user/tecnotics-gestor/categorias.json"
+        estado.parent.mkdir(parents=True)
+        estado.write_text('{"activas": ["g14"], "elecciones": {}, "propias": {"g14": "Fighting"}}', encoding="utf-8")
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg", "<config />")
+        with patch("gestor_categorias.retrobat_abierto", return_value=True):
+            self.assertFalse(cat.asegurar_menu_principal(self.raiz))
+        self.assertFalse(cat.en_menu_principal(self.raiz))
 
     def test_desactivar_retira_la_coleccion_con_respaldo(self):
         analisis = self.analisis()

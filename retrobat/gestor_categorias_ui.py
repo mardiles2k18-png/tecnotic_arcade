@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from gestor_categorias import analizar, estado_guardado, guardar
+from gestor_categorias import analizar, asegurar_menu_principal, en_menu_principal, estado_guardado, guardar
 
 MARCADA, VACIA = "☑", "☐"
 
@@ -74,12 +74,28 @@ class PanelCategorias(ttk.Frame):
             self.activas = set(estado["activas"])
             self.elecciones = estado["elecciones"]
 
-            def mostrar(analisis):
+            def tarea(informar):
+                analisis = analizar(raiz, self.elecciones, informar)
+                try:
+                    # Las categorías guardadas con el Gestor 52 quedaban dentro de «Colecciones».
+                    corregido = asegurar_menu_principal(raiz)
+                    menu = en_menu_principal(raiz)
+                except (OSError, ValueError):
+                    corregido, menu = False, None
+                return analisis, corregido, menu
+
+            def mostrar(resultado):
+                analisis, corregido, menu = resultado
                 self.raiz, self.analisis = raiz, analisis
                 self.pintar()
+                if corregido:
+                    self.app.estado.set("Listo: las categorías ahora salen en el menú principal, junto a los "
+                                        "sistemas. Abre RetroBat para verlas.")
+                elif menu is False and self.activas:
+                    self.app.estado.set("RetroBat está abierto: ciérralo y pulsa «Revisar juegos» para que las "
+                                        "categorías salgan en el menú principal.")
 
-            self.app.ejecutar(lambda informar: analizar(raiz, self.elecciones, informar), mostrar,
-                              "Leyendo las fichas de los juegos…", con_progreso=True)
+            self.app.ejecutar(tarea, mostrar, "Leyendo las fichas y las listas de estilos…", con_progreso=True)
         self.app.operar(empezar)
 
     def pintar(self):
