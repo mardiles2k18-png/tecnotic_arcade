@@ -74,6 +74,8 @@ jobs:
         run: python -m unittest discover -s retrobat -p test_gestor_estilos.py -v
       - name: Probar la Biblioteca por estilo
         run: python -m unittest discover -s retrobat -p test_gestor_biblioteca_estilos.py -v
+      - name: Probar la ventana de la Biblioteca
+        run: python -m unittest discover -s retrobat -p test_gestor_biblioteca_ui.py -v
       - name: Probar los estilos al cargar juegos
         run: python -m unittest discover -s retrobat -p test_gestor_cargar_estilos.py -v
       - name: Probar el complemento FFmpeg
