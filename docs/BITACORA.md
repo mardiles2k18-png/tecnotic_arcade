@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Cierre de sesión (Gestores 48 a 53)
+- Hecho: en esta sesión salieron seis versiones del Gestor. 48: intros y música desde carpetas. 49: música a OGG y complemento FFmpeg, que se descarga o se instala desde el ejecutable. 50 y 51: actualización automática sin preguntar. 52: categorías por estilo sin versiones repetidas, con prioridad arcade. 53: categorías sueltas en el menú principal y con nombre en inglés. Cada una tiene su entrada abajo.
+- Pendiente: probar todo en un RetroBat real (intro completa, música OGG, categorías en el menú principal sin repetidos y juegos sin estilo). Los pasos están en Estado.
+- Notas para el otro agente: turno libre. El código está en codex/gestor-arcade-33, commit d99ae21. El portable 53 oficial está en `dist/`, con acceso en el Escritorio.
+
 ## 2026-12-01 — Claude · Gestor 53: categorías en el menú principal y en inglés
 - Hecho: el usuario pidió que las categorías salgan sueltas en el menú principal (no agrupadas en «Colecciones») y con el nombre en inglés de los arcades («Lucha» no se veía bien). `guardar` ahora fija `UseCustomCollectionsSystemEx=false` en `es_settings.cfg`, que es la opción «GROUP CUSTOM COLLECTIONS: NEVER» de RetroBat. Esto afecta también a las colecciones propias del usuario. `NOMBRES_ARCADE` da el nombre de arcade por id de género (Fighting, Beat'em Up, Shoot'em Up, Shooter, Platform, Racing, Sports, Puzzle…); los demás usan `nom_en`, con «,» → «&». Especiales: «Vertical Arcade» y «Run and Gun». La tabla del Gestor muestra «Fighting (Lucha)».
 - Verificado: 152 pruebas (4 omitidas), incluido el paso de «Lucha» a «Fighting» con respaldo. La ventana se revisó leyendo el contenido de los widgets, sin capturas. El portable 53 oficial arranca OK.
