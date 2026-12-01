@@ -552,6 +552,17 @@ class Gestor(tk.Tk):
             messagebox.showerror(TITULO, str(error), parent=self)
 
     def buscar_actualizacion_gestor(self):
+        """Si hay una versión publicada más nueva, se descarga y se instala sola, sin preguntar."""
+        actual = Path(sys.executable).resolve()
+        try:
+            renombrado = gestor_actualizacion.reparar_nombre(actual)
+        except OSError:
+            renombrado = None
+        if renombrado is not None:
+            actual = renombrado
+        anterior = gestor_actualizacion.leer_aviso()
+        if anterior is not None:
+            self.estado.set(f"El Gestor se actualizó solo: de la versión {anterior} a la {VERSION}.")
         futuro = self.executor.submit(gestor_actualizacion.consultar)
 
         def revisar():
@@ -562,23 +573,18 @@ class Gestor(tk.Tk):
                 disponible = futuro.result()
             except (OSError, ValueError):
                 return
-            if disponible and messagebox.askyesno(
-                TITULO, f"Hay una versión nueva disponible ({disponible[0]}).\n"
-                        f"Tu versión es la {VERSION}. ¿Deseas actualizar?",
-                parent=self,
-            ):
-                actual = Path(sys.executable).resolve()
+            if not disponible:
+                return
+            version = disponible[0]
 
-                def instalar(nuevo):
-                    try:
-                        gestor_actualizacion.aplicar(actual, nuevo)
-                    except OSError:
-                        nuevo.unlink(missing_ok=True)
-                        raise
-                    self.destroy()
+            def instalar(nuevo):
+                gestor_actualizacion.escribir_aviso(VERSION, version)
+                gestor_actualizacion.aplicar(actual, nuevo, version)
+                self.estado.set(f"Versión {version} lista. El Gestor se cerrará y se abrirá la versión nueva…")
+                self.after(2500, self.destroy)
 
-                self.ejecutar(lambda: gestor_actualizacion.descargar(disponible, actual.parent),
-                              instalar, "Descargando actualización…")
+            self.ejecutar(lambda: gestor_actualizacion.descargar(disponible, actual.parent), instalar,
+                          f"Hay una versión nueva ({version}). Actualizando automáticamente…")
 
         revisar()
 
