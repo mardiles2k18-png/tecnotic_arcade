@@ -1,4 +1,5 @@
-"""Edición de nombres y retirada de juegos instalados."""
+"""Edición de nombres y retirada de juegos instalados (uno a uno o todos los de un estilo)."""
+from collections import defaultdict
 import io
 from pathlib import Path
 import tempfile
@@ -6,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 from gestor_core import CARPETAS_MULTIMEDIA, destinos_accesos_windows, discos_mame, requiere_importacion_manual
 from gestor_duplicados import clave_titulo, guardar_respaldo, marca_archivo, restaurar_respaldo, validar_entrada
+from gestor_estilos import NO_ES_JUEGO, SIN_ESTILO, Clasificador, leer_fichas
 
 
 def catalogo_juegos(sistema):
@@ -136,3 +138,125 @@ def eliminar_juego(raiz, entrada, plan):
             restaurar_respaldo(raiz, respaldo)
             raise
     return respaldo
+
+
+# ---------------------------------------------------------------------- juegos por estilo
+def estilos_juegos(raiz, juegos, informar=None, previos=None):
+    """Estilo de cada juego instalado: ruta → (nombre del arcade, explicación en español).
+
+    `previos` reutiliza estilos ya calculados (para no repetir el trabajo tras retirar un juego).
+    Puede descargar listas de estilos: se llama siempre en segundo plano. Falla con ValueError u
+    OSError si RetroBat no tiene genres.xml.
+    """
+    previos = previos or {}
+    estilos = {juego.ruta: previos[juego.ruta] for juego in juegos if juego.ruta in previos}
+    pendientes = [juego for juego in juegos if juego.ruta not in estilos]
+    if not pendientes:
+        return estilos
+    clasificador = Clasificador(raiz)
+    fichas = {}
+    explicaciones = {}
+    for indice, juego in enumerate(pendientes):
+        if informar:
+            informar(indice, len(pendientes), "Revisando el estilo de cada juego…")
+        carpeta = str(juego.sistema.carpeta)
+        if carpeta not in fichas:
+            fichas[carpeta] = leer_fichas(juego.sistema.carpeta)
+        try:
+            resuelta = juego.ruta.resolve()
+        except OSError:
+            resuelta = juego.ruta
+        genero = (fichas[carpeta].get(resuelta) or fichas[carpeta].get(juego.ruta) or ("", "", False))[1]
+        nombre = clasificador.nombre(clasificador.estilo(juego.sistema, juego.ruta, genero))
+        if nombre not in explicaciones:
+            explicaciones[nombre] = "" if nombre in (SIN_ESTILO, NO_ES_JUEGO) else clasificador.nombre_es(nombre)
+        estilos[juego.ruta] = (nombre, explicaciones[nombre])
+    return estilos
+
+
+def agrupar_por_estilo(juegos, estilos):
+    """[(nombre, explicación, juegos)] de más a menos juegos; «Sin estilo» y «No es un juego» al final."""
+    grupos = defaultdict(list)
+    explicaciones = {}
+    for juego in juegos:
+        nombre, explicacion = estilos.get(juego.ruta, (SIN_ESTILO, ""))
+        grupos[nombre].append(juego)
+        explicaciones.setdefault(nombre, explicacion)
+    finales = (SIN_ESTILO, NO_ES_JUEGO)
+    orden = sorted(grupos, key=lambda n: (finales.index(n) + 1 if n in finales else 0,
+                                          -len(grupos[n]) if n not in finales else 0, n.casefold()))
+    return [(nombre, explicaciones[nombre], grupos[nombre]) for nombre in orden]
+
+
+def eliminar_juegos(raiz, entradas, informar=None):
+    """Retira varios juegos a respaldos recuperables. Nunca borra nada de forma definitiva.
+
+    Devuelve (eliminados, respaldos, errores). Los juegos que no se pueden retirar solos (formatos con
+    archivos asociados, accesos de Windows compartidos…) se saltan y se explican en `errores`.
+    Se hace un respaldo y una sola escritura de gamelist.xml por sistema.
+    """
+    por_sistema = defaultdict(list)
+    for entrada in entradas:
+        por_sistema[entrada.sistema].append(entrada)
+    total = len(entradas)
+    hecho = 0
+    eliminados = 0
+    respaldos = []
+    errores = []
+
+    def explicar(entrada, error):
+        errores.append(f"{entrada.sistema.nombre} · {entrada.ruta.name}: {error or type(error).__name__}")
+
+    for sistema, grupo in por_sistema.items():
+        validas = []
+        rutas = []
+        for entrada in grupo:
+            if informar:
+                informar(hecho, total, "Retirando los juegos…")
+            hecho += 1
+            try:
+                plan = plan_eliminar(raiz, entrada)
+            except (OSError, ValueError) as error:
+                explicar(entrada, error)
+                continue
+            validas.append(entrada)
+            for ruta, _ in plan:
+                if ruta not in rutas:
+                    rutas.append(ruta)
+        if not validas:
+            continue
+        # Si una ruta queda dentro de otra que también se retira, basta con mover la de fuera.
+        rutas = [ruta for ruta in rutas if not any(otra != ruta and ruta.is_relative_to(otra) for otra in rutas)]
+        try:
+            archivo, original, lista, juegos = catalogo_juegos(sistema)
+        except (OSError, ValueError, ET.ParseError) as error:
+            for entrada in validas:
+                explicar(entrada, f"no se pudo leer gamelist.xml ({error})")
+            continue
+        nodos = [nodo for ruta, nodos_ruta in juegos.items()
+                 if any(ruta.is_relative_to(retirada) for retirada in rutas) for nodo in nodos_ruta]
+        try:
+            respaldo = guardar_respaldo(raiz, rutas, mover=True, incluir_windows=True)
+        except (OSError, ValueError) as error:
+            for entrada in validas:
+                explicar(entrada, error)
+            continue
+        if nodos:
+            try:
+                for nodo in nodos:
+                    lista.remove(nodo)
+                guardar_catalogo(archivo, original, lista)
+            except (OSError, ValueError) as error:
+                try:
+                    restaurar_respaldo(raiz, respaldo)
+                except (OSError, ValueError) as fallo:
+                    errores.append(f"{sistema.nombre}: no se pudieron devolver los archivos ({fallo}). "
+                                   f"Están en el respaldo {respaldo}")
+                for entrada in validas:
+                    explicar(entrada, f"no se pudo actualizar gamelist.xml ({error})")
+                continue
+        eliminados += len(validas)
+        respaldos.append(respaldo)
+    if informar:
+        informar(total, total, "Retirando los juegos…")
+    return eliminados, respaldos, errores

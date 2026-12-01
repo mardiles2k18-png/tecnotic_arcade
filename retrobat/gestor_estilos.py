@@ -85,6 +85,8 @@ LIBRETRO_A_GENERO = {
     "sports": 685, "puzzle": 26, "role-playing (rpg)": 8, "gambling": 320, "casino": 320, "board": 33,
     "quiz": 2649, "adult": 413, "action": 10, "adventure": 13, "strategy": 27, "simulation": 40,
     "pinball": 31, "music": 425, "educational": 30, "compilation": 34, "card": 42,
+    "music / dancing": 425, "sports with animals": 2650, "hunting and fishing": 2648, "various": 39,
+    "casual game": 171, "lightgun shooter": 32,
 }
 
 # catver.ini: «Arriba / Abajo» → ids de genres.xml. Primero se busca la pareja y luego solo «Arriba».
@@ -103,9 +105,13 @@ CATVER_TOP = {
     "racing": (28,), "sports": (685,), "puzzle": (26,), "quiz": (2649,), "tabletop": (33,),
     "board game": (33,), "music game": (425,), "rhythm": (425,), "multigame": (34,), "multiplay": (34,),
     "misc.": (39,), "whac-a-mole": (39,), "redemption game": (39,), "action": (10,),
+    "card games": (42,), "simulation": (40,), "luna park": (39,),
 }
 CATVER_NO_JUEGO = {"system", "computer", "handheld", "game console", "musical instrument", "utilities",
-                   "calculator", "telephone", "printer", "device", "watch", "touchscreen", "electronic game"}
+                   "calculator", "telephone", "printer", "device", "watch", "touchscreen", "electronic game",
+                   "musical instrument accessory", "music player", "player", "tablet", "medical equipment",
+                   "digital camera", "robot", "road indicator", "radio", "tv bundle", "digital simulator",
+                   "computer graphic workstation"}
 PRIORIDAD = (14, 1, 79, 2646, 7, 28, 685, 26, 320, 10, 13, 8, 27, 40, 31, 425, 2649, 33, 42, 34, 30, 171,
              2648, 2650, 3511, 39)
 

@@ -39,6 +39,7 @@ from gestor_temas_ui import PanelTemas
 from gestor_medios_ui import PanelMedios
 from gestor_categorias_ui import PanelCategorias
 import gestor_complementos
+import gestor_cargar_estilos
 import threading
 from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
@@ -233,9 +234,11 @@ class Gestor(tk.Tk):
         tabla = ttk.Frame(normal)
         tabla.grid(row=2, column=0, columnspan=3, sticky="nsew", pady=8)
         # «Traspasar»: el usuario marca qué juegos listos se copian (clic en la casilla o barra espaciadora).
-        self.lista = ttk.Treeview(tabla, columns=("traspasar", "juego", "archivo", "estado"), show="headings")
+        self.lista = ttk.Treeview(tabla, columns=("traspasar", "juego", "estilo", "archivo", "estado"),
+                                  show="headings")
         for columna, titulo, ancho in (("traspasar", "Traspasar", 80), ("juego", "Juego", 240),
-                                       ("archivo", "Archivo de origen", 430), ("estado", "Estado", 250)):
+                                       ("estilo", "Estilo", 150), ("archivo", "Archivo de origen", 380),
+                                       ("estado", "Estado", 250)):
             self.lista.heading(columna, text=titulo)
             self.lista.column(columna, width=ancho, anchor="center" if columna == "traspasar" else "w",
                               stretch=columna != "traspasar")
@@ -248,6 +251,10 @@ class Gestor(tk.Tk):
         self.lista.bind("<space>", self.alternar_seleccion)
         self.marcados = set()
         self.notas = {}
+        # Estilo de cada fila (Fighting, Casino…) y estilos que el usuario no quiere traer.
+        self.estilos_fila = {}
+        self.estilos_es = {}
+        self.estilos_excluidos = gestor_cargar_estilos.leer_excluidos(self.preferencias)
         self.lista.tag_configure(YA_INSTALADO, foreground="#14704b")
         self.lista.tag_configure(NUEVO_LISTO, foreground="#0d5795")
         self.lista.tag_configure(NUEVO_PENDIENTE, foreground="#805400")
@@ -264,6 +271,8 @@ class Gestor(tk.Tk):
                                         command=self.comparar_seleccion)
         self.boton_comparar.pack(side="left", padx=(0, 5))
         ttk.Button(acciones_juegos, text="Marcar listos", command=self.marcar_listos).pack(side="left", padx=(0, 5))
+        self.boton_estilos = ttk.Button(acciones_juegos, text="Estilos…", command=self.elegir_estilos)
+        self.boton_estilos.pack(side="left", padx=(0, 5))
         ttk.Button(acciones_juegos, text="Desmarcar", command=self.desmarcar).pack(side="left", padx=(0, 5))
         self.boton_importar = ttk.Button(acciones_juegos, text="Importar marcados", state="disabled",
                                          command=self.importar)
@@ -318,11 +327,8 @@ class Gestor(tk.Tk):
             self.limpiar_paneles_biblioteca()
 
     def guardar_instalacion(self, raiz):
-        self.preferencias.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=self.preferencias.parent) as temporal:
-            archivo = Path(temporal) / self.preferencias.name
-            archivo.write_text(json.dumps({"retrobat": raiz.resolve().as_posix()}, ensure_ascii=False), encoding="utf-8")
-            archivo.replace(self.preferencias)
+        # Conserva las demás preferencias (por ejemplo, los estilos excluidos).
+        gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {"retrobat": raiz.resolve().as_posix()})
 
     def verificar_version(self, raiz):
         if self.consulta_version is not None:
@@ -464,6 +470,8 @@ class Gestor(tk.Tk):
         self.coincidencias.clear()
         self.marcados.clear()
         self.notas.clear()
+        self.estilos_fila.clear()
+        self.estilos_es.clear()
         self.mostrar_candidatos()
         self.boton_importar.state(["disabled"])
 
@@ -520,6 +528,9 @@ class Gestor(tk.Tk):
                    f" · {pendientes} por revisar")
         if sin_exe:
             resumen += f" · {sin_exe} sin ejecutable"
+        if fuera := gestor_cargar_estilos.fuera_por_estilo(self.filas, self.estilos_fila, self.estilos_excluidos,
+                                                           self.marcados):
+            resumen += f" · {fuera} fuera por su estilo"
         if REPETIDO_ORIGEN in estados:
             resumen += " · Para repetidos, marca una sola copia por juego."
         return resumen
@@ -807,21 +818,36 @@ class Gestor(tk.Tk):
                 for nombre, ruta, corto, largo in sin_ejecutable_windows(origen, juegos):
                     filas.append((nombre, [ruta], None, destino / (nombre + ".lnk"),
                                   f"{SIN_EJECUTABLE} · {corto}", largo))
-            return filas
+            # Estilo de cada juego (Fighting, Casino…). Windows no tiene listas de estilos: se muestra «—».
+            if es_windows or not filas:
+                estilos, espanol = [gestor_cargar_estilos.SIN_DATO] * len(filas), {}
+            else:
+                informar(0, None, "Preparando las listas de estilos…")
+                clasificador = gestor_cargar_estilos.crear_clasificador(raiz)
+                archivos = [elegido or (candidatos[0] if candidatos else None)
+                            for _, candidatos, elegido, _, _, _ in filas]
+                estilos, espanol = gestor_cargar_estilos.estilos_de_filas(clasificador, sistema, origen, archivos,
+                                                                          informar)
+            return filas, estilos, espanol
 
-        def mostrar(filas):
+        def mostrar(resultado):
             if self.parametros_revision() != parametros:
                 return
+            filas, estilos, espanol = resultado
             self.limpiar()
-            for nombre, candidatos, elegido, salida, estado, coincidencias in filas:
+            self.estilos_es.update(espanol)
+            for (nombre, candidatos, elegido, salida, estado, coincidencias), estilo in zip(filas, estilos):
                 if estado.startswith(SIN_EJECUTABLE):
-                    item = self.lista.insert("", "end", values=("", nombre, str(candidatos[0]), estado),
+                    item = self.lista.insert("", "end", values=("", nombre, estilo, str(candidatos[0]), estado),
                                              tags=(SIN_EJECUTABLE,))
                     self.filas[item] = (candidatos, None, salida, estado)
                     self.notas[item] = coincidencias
+                    self.estilos_fila[item] = estilo
                     continue
-                item = self.lista.insert("", "end", values=("", nombre, elegido or "", estado), tags=(estado,))
+                item = self.lista.insert("", "end", values=("", nombre, estilo, elegido or "", estado),
+                                         tags=(estado,))
                 self.filas[item] = (candidatos, elegido, salida, estado)
+                self.estilos_fila[item] = estilo
                 if coincidencias:
                     self.coincidencias[item] = coincidencias
                 self.pintar_marca(item)
@@ -829,7 +855,7 @@ class Gestor(tk.Tk):
             self.estado.set(resumen if filas else "No se encontraron juegos compatibles en la carpeta elegida.")
             if self.oferta_importar and self.origen_detectado == parametros[:3]:
                 self.oferta_importar = False
-                listos = [item for item, fila in self.filas.items() if fila[3] == NUEVO_LISTO]
+                listos = gestor_cargar_estilos.a_marcar(self.filas, self.estilos_fila, self.estilos_excluidos)
                 if listos:
                     self.marcar_listos()
                     self.importar()
@@ -890,9 +916,81 @@ class Gestor(tk.Tk):
         return "break"
 
     def marcar_listos(self):
-        for item, fila in self.filas.items():
-            if fila[3] == NUEVO_LISTO:
-                self.marcados.add(item)
+        # Salta los estilos que el usuario dejó fuera (botón «Estilos…»); a mano sí se pueden marcar.
+        for item in gestor_cargar_estilos.a_marcar(self.filas, self.estilos_fila, self.estilos_excluidos):
+            self.marcados.add(item)
+            self.pintar_marca(item)
+        self.estado.set(self.actualizar_resumen())
+
+    def elegir_estilos(self):
+        """Ventana para elegir qué estilos de juego se traen a RetroBat."""
+        if self.ocupado:
+            return
+        conteo = gestor_cargar_estilos.contar_estilos(self.estilos_fila.values())
+        if not conteo:
+            messagebox.showinfo("Estilos", "Primero verifica una carpeta de juegos para ver sus estilos.", parent=self)
+            return
+        ventana = tk.Toplevel(self)
+        ventana.title("Estilos de juego")
+        ventana.transient(self)
+        ventana.geometry("460x480")
+        contenido = ttk.Frame(ventana, padding=12)
+        contenido.pack(fill="both", expand=True)
+        ttk.Label(contenido, wraplength=420, justify="left", text=(
+            "Desmarca los estilos que no quieres traer a RetroBat. «Marcar listos» los saltará; "
+            "igual puedes marcar a mano un juego suelto.")).pack(anchor="w", pady=(0, 8))
+        marco = ttk.Frame(contenido)
+        marco.pack(fill="both", expand=True)
+        lienzo = tk.Canvas(marco, highlightthickness=0)
+        barra = ttk.Scrollbar(marco, command=lienzo.yview)
+        lienzo.configure(yscrollcommand=barra.set)
+        barra.pack(side="right", fill="y")
+        lienzo.pack(side="left", fill="both", expand=True)
+        lista = ttk.Frame(lienzo)
+        lienzo.create_window((0, 0), window=lista, anchor="nw")
+        lista.bind("<Configure>", lambda _: lienzo.configure(scrollregion=lienzo.bbox("all")))
+        variables = {}
+        for nombre, cantidad, marcado in gestor_cargar_estilos.opciones(conteo, self.estilos_excluidos):
+            variable = tk.BooleanVar(ventana, value=marcado)
+            variables[nombre] = variable
+            texto = gestor_cargar_estilos.texto_opcion(nombre, cantidad, self.estilos_es.get(nombre, ""))
+            ttk.Checkbutton(lista, text=texto, variable=variable).pack(anchor="w", pady=1)
+            if nombre == gestor_cargar_estilos.NO_ES_JUEGO:
+                ttk.Label(lista, text=gestor_cargar_estilos.NOTA_NO_ES_JUEGO, wraplength=380, justify="left",
+                          foreground="#805400").pack(anchor="w", padx=(22, 0), pady=(0, 4))
+        botones = ttk.Frame(contenido)
+        botones.pack(fill="x", pady=(10, 0))
+
+        def todos(valor):
+            for variable in variables.values():
+                variable.set(valor)
+
+        def aceptar():
+            desmarcados = {nombre for nombre, variable in variables.items() if not variable.get()}
+            ventana.destroy()
+            self.aplicar_estilos_excluidos(desmarcados)
+
+        ttk.Button(botones, text="Marcar todos", command=lambda: todos(True)).pack(side="left")
+        ttk.Button(botones, text="Desmarcar todos", command=lambda: todos(False)).pack(side="left", padx=6)
+        ttk.Button(botones, text="Cancelar", command=ventana.destroy).pack(side="right")
+        ttk.Button(botones, text="Aceptar", command=aceptar).pack(side="right", padx=6)
+        ventana.variables = variables
+        ventana.aceptar = aceptar
+        self.ventana_estilos = ventana
+
+    def aplicar_estilos_excluidos(self, desmarcados):
+        """Guarda los estilos que no se traen y quita su marca en la lista."""
+        presentes = {estilo for estilo in self.estilos_fila.values() if estilo != gestor_cargar_estilos.SIN_DATO}
+        self.estilos_excluidos = gestor_cargar_estilos.combinar_excluidos(self.estilos_excluidos, presentes,
+                                                                          desmarcados)
+        try:
+            gestor_cargar_estilos.guardar_excluidos(self.preferencias, self.estilos_excluidos)
+        except OSError as error:
+            messagebox.showwarning("Estilos", f"No se pudo guardar la elección para la próxima vez: {error}",
+                                   parent=self)
+        for item in list(self.marcados):
+            if self.estilos_fila.get(item) in self.estilos_excluidos:
+                self.marcados.discard(item)
                 self.pintar_marca(item)
         self.estado.set(self.actualizar_resumen())
 
