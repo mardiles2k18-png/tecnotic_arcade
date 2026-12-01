@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Gestor 49: música a OGG y complemento FFmpeg
+- Hecho: investigación en `docs/investigacion/2026-12-01-conversion-audio-ogg.md`. RetroBat acepta mp3, ogg, wav y flac, pero el usuario quiere todo en OGG. Gestor 49: la música que no es OGG se convierte a OGG Vorbis al importarla. mp3, wav, flac y aiff usan libsndfile (`soundfile`, 2,4 MB, va en el portable); m4a, aac, wma, opus y webm usan FFmpeg. El registro `user/tecnotics-gestor/musica-convertida.json` evita convertir dos veces lo mismo.
+- Hecho: `gestor_complementos.py` instala FFmpeg al abrir el Gestor, en segundo plano y con un aviso. Con internet busca la última «essentials_build.7z» de GyanD/codexffmpeg en GitHub y comprueba su SHA-256; sin internet (o si la descarga falla) usa `ffmpeg-9.1-essentials_build.7z`, que va dentro del portable con SHA fijo. Queda en `%LOCALAPPDATA%\Tecnotics\Gestor\complementosfmpeg`.
+- Verificado: pasaron 133 pruebas y se omitieron 4. La prueba de arranque del portable 49 instaló la copia incluida sin red y convirtió mp3 y m4a. La descarga real tardó 6 s. En la ventana se importaron mp3, flac, m4a y ogg: los cuatro quedaron en OGG Vorbis.
+- Pendiente: probar en un RetroBat real que la música suena.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/musica-ogg, commit 34d8118. `compilar_portable.py` descarga el FFmpeg incluido (37 MB) con SHA fijo, igual que hace con 7-Zip. Portable 49 en `dist/`, con acceso en el Escritorio.
+
 ## 2026-12-01 — Claude · Gestor 48: intros y música
 - Hecho: el equipo evaluó la función (plan en `docs/planes/2026-12-01-intros-y-musica.md`). Gestor 48: Configurar RetroBat pasa a sub-pestañas Temas, Intros y Música. Importar carpeta o archivos con vista previa («se copiará», «con otro nombre», «ya está»), copia sin reemplazar y con «Detener copia». Intros: usar una, al azar o sin intro; se escribe `VideoDuration` con la duración leída del MP4 (RetroBat corta a 6,5 s por defecto). «Intro Tecnotics» copia y activa la intro de la marca. Quitar mueve a `user/tecnotics-gestor/medios-retirados`. Pasaron 118 pruebas y se omitieron 4; se probó la ventana con un RetroBat de prueba y el arranque del portable.
 - Pendiente: probar en un RetroBat real que la intro se ve completa y suena la música; confirmar si admite música por sistema.

@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 49:** publicado y en el Escritorio. Al importar música, mp3, wav, flac y aiff se convierten a OGG con un convertidor incluido; m4a, aac, wma, opus y webm, con FFmpeg. Al abrir, si falta FFmpeg, el Gestor avisa y lo instala en segundo plano: con internet lo descarga de la publicación oficial y, sin internet, usa la copia que trae el portable (por eso pesa 78 MB). Código en codex/gestor-arcade-33, commit 34d8118. Pasaron 133 pruebas y se omitieron 4.
+
 - **Gestor 48:** publicado y en el Escritorio. Configurar RetroBat ahora tiene sub-pestañas Temas, Intros y Música. Se importan carpetas enteras (o archivos) con vista previa, sin reemplazar nada; la intro se activa con su duración real, al azar o se apaga; botón «Intro Tecnotics»; quitar deja respaldo. Código en codex/gestor-arcade-33, commit 8e66333. Pasaron 118 pruebas y se omitieron 4. Plan en `docs/planes/2026-12-01-intros-y-musica.md`.
 
 - **Gestor 47:** publicado y en el Escritorio. Corrige el error «enlace o archivo especial» al elegir la raíz de un disco (por ejemplo C:/) como destino: ahora pide una carpeta (como C:\Sistemas Retrobat) y salta las uniones de Windows. Código en codex/gestor-arcade-33, commit 3380af5. Pasaron 90 pruebas y se omitieron 4.
@@ -28,7 +30,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Probar el Gestor 48 en un RetroBat real: importar una carpeta de intros y otra de música, encender RetroBat y comprobar que la intro se ve completa y suena la música. Confirmar si RetroBat admite música por sistema.
+1. Probar el Gestor 49 en un RetroBat real: importar una carpeta de intros y otra de música (mp3 y m4a), encender RetroBat y comprobar que la intro se ve completa y suena la música. Confirmar si RetroBat admite música por sistema.
 1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 47 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.
 2. Verificar con el portable actualizado la carga de uno o varios juegos de TeknoParrot y el aviso de acceso denegado. Probar también el Gestor en el arcade, incluida una consolidación con el Gestor 45 desde discos reales y una migración entre instalaciones y la importación y retiro de un tema de prueba.
 3. Probar las cuatro adaptaciones en RetroBat y revisar visualmente los logos, las pantallas de carga y cualquier marca que aparezca en pantalla.
