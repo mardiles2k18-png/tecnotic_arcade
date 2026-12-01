@@ -37,6 +37,8 @@ from gestor_mandos_ui import PanelMandos
 from gestor_migracion_ui import PanelMigracion
 from gestor_temas_ui import PanelTemas
 from gestor_medios_ui import PanelMedios
+import gestor_complementos
+import threading
 from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
@@ -1159,6 +1161,42 @@ class Gestor(tk.Tk):
 
         self.ejecutar(importar_filas, terminar, "Preparando la importación…", con_progreso=True)
 
+    def revisar_complementos(self):
+        """Instala FFmpeg en segundo plano si falta: lo descarga o, sin internet, usa la copia incluida."""
+        if gestor_complementos.ruta_ffmpeg() is not None and getattr(self, "_ffmpeg_revisado", False):
+            return
+        self._ffmpeg_revisado = True
+        faltaba = gestor_complementos.ruta_ffmpeg() is None
+        avance = {"texto": "", "fin": None}
+
+        def trabajar():
+            try:
+                avance["fin"] = ("ok", gestor_complementos.instalar_ffmpeg(
+                    informar=lambda texto: avance.__setitem__("texto", texto)))
+            except Exception as error:  # se informa en la barra de estado, sin cerrar el Gestor
+                avance["fin"] = ("error", str(error) or type(error).__name__)
+
+        def consultar():
+            if avance["fin"] is None:
+                if faltaba and avance["texto"] and not self.ocupado:
+                    self.estado.set(f"Complemento FFmpeg: {avance['texto']}")
+                self.after(500, consultar)
+                return
+            resultado, detalle = avance["fin"]
+            if resultado == "error":
+                self.estado.set(f"No se pudo instalar el complemento FFmpeg: {detalle}")
+            elif detalle != "instalado" and not self.ocupado:
+                origen = "descargado de internet" if detalle == "internet" else "instalado desde el Gestor (sin internet)"
+                self.estado.set(f"Complemento FFmpeg listo: {origen}.")
+
+        threading.Thread(target=trabajar, name="complemento-ffmpeg", daemon=True).start()
+        self.after(500, consultar)
+        if faltaba:
+            messagebox.showinfo(TITULO, (
+                "El Gestor necesita el complemento FFmpeg para convertir música m4a, aac, wma y opus a OGG." + chr(10) * 2 +
+                "Se está instalando en segundo plano: si hay internet se descarga y, si no, se instala la copia "
+                "que trae el Gestor. Puedes seguir usándolo mientras tanto."), parent=self)
+
     def abrir_ruta(self, ruta):
         """Abre un archivo o una carpeta local con el programa que Windows tenga asociado."""
         try:
@@ -2109,6 +2147,32 @@ if __name__ == "__main__":
             from gestor_emuladores import rutas_incluidas
             if "pcsx2" not in rutas_incluidas():
                 raise RuntimeError("El portable no incluye las rutas de los emuladores.")
+            # Música a OGG: libsndfile incluido y FFmpeg instalado desde la copia del portable (sin red).
+            import numpy
+            import soundfile
+            from urllib.error import URLError
+            from gestor_medios import convertir_a_ogg
+
+            def sin_internet(*_):
+                raise URLError("prueba sin internet")
+
+            with tempfile.TemporaryDirectory() as prueba_audio:
+                prueba_audio = Path(prueba_audio)
+                if gestor_complementos.instalar_ffmpeg(prueba_audio, abrir=sin_internet) != "incluido":
+                    raise RuntimeError("No se instaló la copia de FFmpeg incluida.")
+                ffmpeg = gestor_complementos.ruta_ffmpeg(prueba_audio)
+                onda = numpy.sin(numpy.arange(44100) * 0.06).repeat(2).reshape(-1, 2) * 0.2
+                soundfile.write(prueba_audio / "tono.mp3", onda, 44100, format="MP3")
+                soundfile.write(prueba_audio / "tono.wav", onda, 44100)
+                subprocess.run([str(ffmpeg), "-loglevel", "error", "-i", str(prueba_audio / "tono.wav"),
+                                str(prueba_audio / "tono.m4a")], check=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                for origen in ("tono.mp3", "tono.m4a"):
+                    salida = prueba_audio / f"{origen}.ogg"
+                    convertir_a_ogg(prueba_audio / origen, salida, lambda *_: None,
+                                    (prueba_audio / origen).stat().st_size, ffmpeg)
+                    if soundfile.info(salida).subtype != "VORBIS":
+                        raise RuntimeError(f"No se convirtió {origen} a OGG.")
             for panel in (app.panel_biblioteca, app.panel_cargar, app.panel_migracion,
                           app.panel_mandos, app.panel_ajustes):
                 app.pestañas.select(panel)
@@ -2156,6 +2220,7 @@ if __name__ == "__main__":
             raise SystemExit(1) from None
     else:
         app = Gestor()
+        app.after(1200, app.revisar_complementos)
         if getattr(sys, "frozen", False):
             app.after(750, app.buscar_actualizacion_gestor)
         app.mainloop()

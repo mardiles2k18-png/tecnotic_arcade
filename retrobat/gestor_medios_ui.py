@@ -8,8 +8,17 @@ from tkinter import filedialog, messagebox, ttk
 from gestor_medios import (MUSICA, VIDEO, carpeta, importar, intro_al_azar, leer_intro, listar,
                            planear_importacion, retirar, sin_intro, usar_intro)
 
-FORMATOS = {VIDEO: [("Video MP4", "*.mp4")], MUSICA: [("Música", "*.mp3 *.ogg *.wav *.flac")]}
-ESTADOS = {"nuevo": "Se copiará", "renombrado": "Se copiará con otro nombre", "igual": "Ya está, se salta"}
+FORMATOS = {VIDEO: [("Video MP4", "*.mp4")],
+            MUSICA: [("Música", "*.ogg *.mp3 *.wav *.flac *.aif *.aiff *.m4a *.aac *.wma *.opus *.webm")]}
+ESTADOS = {"nuevo": "Se copiará", "renombrado": "Se copiará con otro nombre", "igual": "Ya está, se salta",
+           "sin_complemento": "Falta el complemento FFmpeg"}
+CONVERSION = {"nuevo": "Se convertirá a OGG", "renombrado": "Se convertirá a OGG con otro nombre"}
+
+
+def que_pasara(elemento):
+    if elemento.convertir and elemento.estado in CONVERSION:
+        return CONVERSION[elemento.estado]
+    return ESTADOS[elemento.estado]
 
 
 def segundos(milisegundos):
@@ -103,8 +112,10 @@ class ListaMedios(ttk.Frame):
     def resumen(self, raiz, medios):
         if self.tipo == MUSICA:
             if not medios:
-                return "Sin música propia. Importa una carpeta con mp3, ogg, wav o flac."
-            return (f"{len(medios)} canciones. RetroBat las toca al azar en el menú "
+                return ("Sin música propia. Importa una carpeta: los mp3, wav, flac y m4a se convierten a OGG "
+                        "solos.")
+            return (f"{len(medios)} canciones. Al importar, los mp3, wav, flac y m4a se convierten a OGG. "
+                    "RetroBat las toca al azar en el menú "
                     "(revisa que la música esté activada en las opciones de sonido de RetroBat).")
         intro = leer_intro(raiz)
         if not intro.carpeta_propia:
@@ -173,7 +184,8 @@ class ListaMedios(ttk.Frame):
             messagebox.showinfo("Importar", f"No se encontraron {nombre_tipo} en un formato que RetroBat use.",
                                 parent=self)
             return
-        nuevos = [elemento for elemento in plan if elemento.estado != "igual"]
+        nuevos = [elemento for elemento in plan if elemento.estado in {"nuevo", "renombrado"}]
+        faltan = [elemento for elemento in plan if elemento.estado == "sin_complemento"]
         if al_copiar and not nuevos:  # La intro de la marca ya estaba: solo se activa.
             al_copiar(plan)
             return
@@ -183,8 +195,16 @@ class ListaMedios(ttk.Frame):
         ventana.geometry("820x440")
         cuerpo = ttk.Frame(ventana, padding=12)
         cuerpo.pack(fill="both", expand=True)
-        ttk.Label(cuerpo, text=f"{len(nuevos)} para copiar · {len(plan) - len(nuevos)} ya están en RetroBat. "
-                               "No se reemplaza ningún archivo.", wraplength=780).pack(anchor="w")
+        convertir = sum(elemento.convertir for elemento in nuevos)
+        resumen = f"{len(nuevos)} para pasar"
+        if convertir:
+            resumen += f" ({convertir} se convierten a OGG)"
+        resumen += f" · {sum(e.estado == 'igual' for e in plan)} ya están en RetroBat. No se reemplaza ningún archivo."
+        ttk.Label(cuerpo, text=resumen, wraplength=780).pack(anchor="w")
+        if faltan:
+            ttk.Label(cuerpo, wraplength=780, text=(
+                f"{len(faltan)} archivo(s) m4a, aac, wma u opus necesitan el complemento FFmpeg, que el Gestor "
+                "instala al abrirse. Espera el aviso de «FFmpeg listo» y vuelve a importar.")).pack(anchor="w")
         tabla = ttk.Treeview(cuerpo, columns=("nombre", "estado", "duracion", "origen"), show="headings")
         for columna, titulo, ancho in (("nombre", "Nombre en RetroBat", 220), ("estado", "Qué pasará", 180),
                                        ("duracion", "Duración", 80), ("origen", "Origen", 320)):
@@ -195,7 +215,7 @@ class ListaMedios(ttk.Frame):
         if self.tipo != VIDEO:
             tabla.configure(displaycolumns=("nombre", "estado", "origen"))
         for elemento in plan:
-            tabla.insert("", "end", values=(elemento.nombre, ESTADOS[elemento.estado],
+            tabla.insert("", "end", values=(elemento.nombre, que_pasara(elemento),
                                             segundos(elemento.duracion), str(elemento.origen)))
         tabla.pack(fill="both", expand=True, pady=8)
         largos = [e for e in nuevos if e.duracion and e.duracion > 30000]
@@ -246,7 +266,7 @@ class ListaMedios(ttk.Frame):
 
             self.app.ejecutar(tarea, terminar, "Preparando la copia…", con_progreso=True, al_fallar=fallo)
 
-        boton = ttk.Button(acciones, text=f"Copiar {len(nuevos)} a RetroBat", command=copiar)
+        boton = ttk.Button(acciones, text=f"Pasar {len(nuevos)} a RetroBat", command=copiar)
         boton.pack(side="right", padx=6)
         if not nuevos:
             boton.state(["disabled"])

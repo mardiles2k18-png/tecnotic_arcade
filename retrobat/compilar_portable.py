@@ -10,10 +10,11 @@ import sys
 import tempfile
 from urllib.request import urlopen
 
+from gestor_complementos import FFMPEG_INCLUIDO, FFMPEG_INCLUIDO_SHA256, FFMPEG_INCLUIDO_URL
 from gestor_version import NOMBRE_PORTABLE
 
 
-DEPENDENCIAS = {"PyInstaller": "6.22.3", "Pillow": "13.0.0", "truststore": "0.10.5"}
+DEPENDENCIAS = {"PyInstaller": "6.22.3", "Pillow": "13.0.0", "truststore": "0.10.5", "soundfile": "0.13.1"}
 
 
 def dependencias_faltantes():
@@ -44,6 +45,20 @@ def preparar_7zip(trabajo):
     if not all((destino / archivo).is_file() for archivo in archivos):
         raise ValueError("Faltan componentes de 7-Zip en el portable.")
     return destino
+
+
+def preparar_ffmpeg(trabajo):
+    """Copia oficial de FFmpeg que el Gestor instala cuando el PC no tiene internet."""
+    destino = trabajo / "complementos" / FFMPEG_INCLUIDO
+    destino.parent.mkdir(parents=True)
+    resumen = hashlib.sha256()
+    with urlopen(FFMPEG_INCLUIDO_URL, timeout=60) as respuesta, open(destino, "wb") as salida:
+        while bloque := respuesta.read(1024 * 1024):
+            resumen.update(bloque)
+            salida.write(bloque)
+    if resumen.hexdigest() != FFMPEG_INCLUIDO_SHA256:
+        raise ValueError("El paquete oficial de FFmpeg no coincide con su SHA-256.")
+    return destino.parent
 
 
 def preparar_modo_arcade(repo, trabajo):
@@ -82,6 +97,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tecnotics-build-") as temporal:
         trabajo = Path(temporal)
         siete_zip = preparar_7zip(trabajo)
+        complementos = preparar_ffmpeg(trabajo)
         modo_arcade = preparar_modo_arcade(repo, trabajo)
         imagen = Image.open(repo / "logo" / "tecnotics-vertical.png").convert("RGBA")
         imagen = ImageOps.contain(imagen, (244, 244), Image.Resampling.LANCZOS)
@@ -98,6 +114,7 @@ def main():
                 "--add-data", f"{fuente / 'gestor_firmware_catalogo.json'}:.",
                 "--add-data", f"{fuente / 'gestor_emuladores_rutas.json'}:.",
                 "--add-data", f"{siete_zip}:7zip",
+                "--add-data", f"{complementos}:complementos",
                 "--add-binary", f"{modo_arcade}:modo_arcade",
                 "--add-data", f"{repo / 'logo'}:logo",
                 "--add-data", f"{repo / 'themes'}:themes",
