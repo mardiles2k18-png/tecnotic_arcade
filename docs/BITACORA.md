@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Gestor 48: intros y música
+- Hecho: el equipo evaluó la función (plan en `docs/planes/2026-12-01-intros-y-musica.md`). Gestor 48: Configurar RetroBat pasa a sub-pestañas Temas, Intros y Música. Importar carpeta o archivos con vista previa («se copiará», «con otro nombre», «ya está»), copia sin reemplazar y con «Detener copia». Intros: usar una, al azar o sin intro; se escribe `VideoDuration` con la duración leída del MP4 (RetroBat corta a 6,5 s por defecto). «Intro Tecnotics» copia y activa la intro de la marca. Quitar mueve a `user/tecnotics-gestor/medios-retirados`. Pasaron 118 pruebas y se omitieron 4; se probó la ventana con un RetroBat de prueba y el arranque del portable.
+- Pendiente: probar en un RetroBat real que la intro se ve completa y suena la música; confirmar si admite música por sistema.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/intros-musica, commit 8e66333 (lógica en `gestor_medios.py`, ventana en `gestor_medios_ui.py`). Portable 48 en `dist/` con acceso en el Escritorio. El portable pesa 40 MB (el 47, 32 MB): PyInstaller incluye numpy y cryptography del Python de este PC; conviene compilar en un entorno limpio.
+
 ## 2026-11-28 — Claude · Gestor 47: destino en la raíz del disco
 - Hecho: al verificar `E:/RetroBat` contra `C:/` salió «La migración no puede usar un enlace o archivo especial: C:\ProgramData\Microsoft\Windows\Start Menu\Programas». Causa: con la raíz del disco como destino, el Gestor buscaba sistemas en todo C:, tomaba la carpeta `Windows` como el sistema «windows» y chocaba con una unión de Windows. Gestor 47: rechaza la raíz de un disco como destino con un mensaje claro (sugiere `C:\Sistemas Retrobat`) y salta las uniones o enlaces dentro de un sistema en vez de detener todo. Pasaron 90 pruebas y se omitieron 4. Arranque del portable comprobado.
 - Pendiente: que el usuario repita el respaldo con destino `C:\Sistemas Retrobat`.
