@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Gestor 56: «carpeta» y «categoría» ya no se confunden
+- Hecho: el usuario pidió que se vean igual en todo el Gestor, para no volver a confundirse con «Sin categoría». Ahora **categoría** es solo el estilo de juego (lo que va al menú de RetroBat) y **carpeta** es la subcarpeta dentro de un sistema. Cambios: en Cargar sistemas, «Carpeta dentro del sistema (opcional)» y «Nueva carpeta…». En la Biblioteca, «Ver por: Categoría (estilo) / Carpeta», «Sin carpeta» y el botón «Eliminar categoría…» o «Eliminar carpeta…» según la vista. En BIOS se aplica el mismo criterio. Se revisaron las demás pestañas: Configurar RetroBat → Categorías, la columna Estilo de Cargar sistemas y los duplicados ya usaban el estilo o no muestran categorías.
+- Verificado: 212 pruebas (4 omitidas). El Gestor abre como 56 con los textos nuevos, leídos desde los widgets.
+- Pendiente: prueba en el RetroBat real.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/carpetas, commit f362a63. La constante `SIN_CARPETA` está en gestor_preparar.
+
 ## 2026-12-01 — Claude · Gestor 55: Biblioteca por estilo y eliminar sistema, categoría o juego
 - Hecho: el usuario veía «Sin categoría» en la Biblioteca y creía que no se creaban las categorías. Era la vista «Carpetas» (subcarpeta dentro del sistema). Pidió que la Biblioteca abra por estilo y poder eliminar el sistema, la categoría o un juego. Ahora abre en «Ver por: Estilo de juego». En las dos vistas, el árbol es Sistema → Categoría → Juego. «Eliminar juegos de este estilo…» pasa a ser «Eliminar categoría…» y actúa solo en ese sistema (antes, con «Todos los sistemas», tomaba el estilo en todos). Por carpeta, también quita la carpeta si queda vacía. Siguen las dobles confirmaciones de «Sin estilo» y «No es un juego».
 - Verificado: 212 pruebas (4 omitidas), con 5 pruebas de ventana nuevas en `test_gestor_biblioteca_ui.py` (también en GitHub Actions). El Gestor abre con título 55 y la Biblioteca en «Estilo de juego».
