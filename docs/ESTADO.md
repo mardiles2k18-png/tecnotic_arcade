@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 51:** publicado y en el Escritorio. **Se actualiza solo:** al abrirse busca en GitHub una versión más nueva. Si la hay, la descarga sin preguntar (con SHA-256 verificado) como `Gestor-Arcade-Tecnoticis-N.exe` junto a la actual, pasa los accesos del Escritorio a la nueva, se cierra y abre la nueva, que avisa «se actualizó solo de la X a la Y». La versión vieja se conserva. Las versiones 49 y anteriores todavía preguntan «¿Deseas actualizar?»: hay que responder «Sí» una vez y desde la 51 ya no se pregunta. Código en codex/gestor-arcade-33, commit 70689c0. Pasaron 137 pruebas y se omitieron 4.
+
 - **Gestor 49:** publicado y en el Escritorio. Al importar música, mp3, wav, flac y aiff se convierten a OGG con un convertidor incluido; m4a, aac, wma, opus y webm, con FFmpeg. Al abrir, si falta FFmpeg, el Gestor avisa y lo instala en segundo plano: con internet lo descarga de la publicación oficial y, sin internet, usa la copia que trae el portable (por eso pesa 78 MB). Código en codex/gestor-arcade-33, commit 34d8118. Pasaron 133 pruebas y se omitieron 4.
 
 - **Gestor 48:** publicado y en el Escritorio. Configurar RetroBat ahora tiene sub-pestañas Temas, Intros y Música. Se importan carpetas enteras (o archivos) con vista previa, sin reemplazar nada; la intro se activa con su duración real, al azar o se apaga; botón «Intro Tecnotics»; quitar deja respaldo. Código en codex/gestor-arcade-33, commit 8e66333. Pasaron 118 pruebas y se omitieron 4. Plan en `docs/planes/2026-12-01-intros-y-musica.md`.
