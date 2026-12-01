@@ -64,6 +64,8 @@ jobs:
         run: python -m unittest discover -s retrobat -p test_gestor_teknoparrot_carga.py -v
       - name: Probar gestión de temas
         run: python -m unittest discover -s retrobat -p test_gestor_temas.py -v
+      - name: Probar intros y música
+        run: python -m unittest discover -s retrobat -p test_gestor_medios.py -v
       - name: Probar Controller Studio integrado
         run: python -m unittest discover -s retrobat -p test_controller_studio.py -v
       - name: Probar descarga y configuración de firmware

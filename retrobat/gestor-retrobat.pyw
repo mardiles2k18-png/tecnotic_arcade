@@ -1,7 +1,6 @@
 """Gestor de escritorio Tecnotics para RetroBat."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import filecmp
 import json
 import os
 from pathlib import Path
@@ -37,6 +36,7 @@ from gestor_biblioteca_ui import PanelBiblioteca
 from gestor_mandos_ui import PanelMandos
 from gestor_migracion_ui import PanelMigracion
 from gestor_temas_ui import PanelTemas
+from gestor_medios_ui import PanelMedios
 from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
@@ -172,8 +172,14 @@ class Gestor(tk.Tk):
         pestañas.bind("<<NotebookTabChanged>>", self.cambio_pestana)
 
         self.panel_ajustes = ajustes
-        grupo_temas = ttk.LabelFrame(ajustes, text="Temas", padding=10)
-        grupo_temas.pack(fill="both", expand=True, pady=(0, 12))
+        grupo = ttk.LabelFrame(ajustes, text="Ajustes", padding=10)
+        grupo.pack(fill="x", side="bottom", pady=(8, 0))
+        ttk.Button(grupo, text="Editar retrobat.ini…", command=self.configurar).pack(side="left", padx=(0, 8))
+        # Temas, intros y música en sub-pestañas para que cada lista tenga espacio.
+        secciones = ttk.Notebook(ajustes)
+        secciones.pack(fill="both", expand=True)
+        grupo_temas = ttk.Frame(secciones, padding=10)
+        secciones.add(grupo_temas, text="Temas")
         self.panel_temas = PanelTemas(grupo_temas, self)
         self.panel_temas.pack(fill="both", expand=True)
         acciones_tema = ttk.Frame(grupo_temas)
@@ -181,14 +187,8 @@ class Gestor(tk.Tk):
         for etiqueta, accion in (("Importar carpeta…", self.importar_tema), ("Crear tema…", self.tema),
                                  ("Editar tema…", self.editar_tema)):
             ttk.Button(acciones_tema, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
-
-        for titulo, acciones in (
-                ("Sonido y arranque", (("Instalar intro…", self.intro), ("Importar música…", self.importar_musica))),
-                ("Ajustes", (("Editar retrobat.ini…", self.configurar),))):
-            grupo = ttk.LabelFrame(ajustes, text=titulo, padding=10)
-            grupo.pack(fill="x", pady=(0, 12))
-            for etiqueta, accion in acciones:
-                ttk.Button(grupo, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
+        self.panel_medios = PanelMedios(secciones, self,
+                                        intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.
         self.estado_carga = None
@@ -656,6 +656,7 @@ class Gestor(tk.Tk):
         self.panel_biblioteca.limpiar()
         self.panel_mandos.limpiar()
         self.panel_temas.limpiar()
+        self.panel_medios.limpiar()
         self.panel_migracion.limpiar()
         self.panel_teknoparrot.limpiar()
         try:
@@ -1570,6 +1571,7 @@ class Gestor(tk.Tk):
                 self.panel_emuladores.actualizar()
         elif seleccion == str(self.panel_ajustes):
             self.panel_temas.actualizar()
+            self.panel_medios.actualizar()
         elif self.sistemas and seleccion == str(self.panel_bios):
             self.ver_biblioteca(self.panel_bios, solo_bios=True)
 
@@ -1913,69 +1915,6 @@ class Gestor(tk.Tk):
         guardar_estado()
         if agregar:
             ventana.after_idle(importar_local)
-
-    def intro(self):
-        def instalar(raiz):
-            archivo = filedialog.askopenfilename(title="Video de intro", filetypes=[("Video MP4", "*.mp4")],
-                                                 initialdir=RECURSOS / "arranque" / "splash")
-            if not archivo:
-                return
-            archivo = Path(archivo)
-            if archivo.suffix.lower() != ".mp4":
-                raise ValueError("Selecciona un video MP4.")
-            destino = raiz / "emulationstation" / ".emulationstation" / "video" / archivo.name
-            if not messagebox.askyesno("Intro", "¿Copiar el video y activarlo en retrobat.ini?", parent=self):
-                return
-
-            def aplicar(informar):
-                if destino.exists():
-                    if not filecmp.cmp(archivo, destino, shallow=False):
-                        raise FileExistsError(f"Ya existe otro video con ese nombre: {destino}")
-                else:
-                    copiar_con_progreso(archivo, destino, informar, "Copiando el video de inicio…")
-                informar(0, None, "Actualizando retrobat.ini…")
-                editar_ini(raiz, "SplashScreen", {"EnableIntro": "1", "RandomVideo": "0",
-                                                "FilePath": "default", "FileName": archivo.name})
-            self.ejecutar(aplicar, lambda _: self.estado.set(f"Intro configurada: {archivo.name}"), con_progreso=True)
-        self.operar(instalar)
-
-    def importar_musica(self):
-        def elegir(raiz):
-            elegidas = filedialog.askopenfilenames(
-                title="Elige la música para el menú de RetroBat",
-                filetypes=[("Música", "*.mp3 *.ogg *.wav *.flac")], parent=self)
-            if not elegidas:
-                return
-            destino = raiz / "emulationstation" / ".emulationstation" / "music"
-
-            def instalar(informar):
-                copiadas, existentes, errores = 0, 0, []
-                for ruta in map(Path, elegidas):
-                    salida = destino / ruta.name
-                    if ruta.suffix.lower() not in {".mp3", ".ogg", ".wav", ".flac"}:
-                        errores.append(f"{ruta.name}: formato no admitido.")
-                        continue
-                    try:
-                        copiar_con_progreso(ruta, salida, informar, f"Copiando {ruta.name}…")
-                    except FileExistsError:
-                        if salida.is_file():
-                            existentes += 1
-                        else:
-                            errores.append(f"{ruta.name}: el destino ya está ocupado.")
-                    except (OSError, ValueError) as error:
-                        errores.append(f"{ruta.name}: {error}")
-                    else:
-                        copiadas += 1
-                return copiadas, existentes, errores
-
-            def terminar(resultado):
-                copiadas, existentes, errores = resultado
-                self.estado.set(f"Música: {copiadas} copiadas · {existentes} nombres existentes · {len(errores)} errores.")
-                if errores:
-                    self.informe("Archivos de música pendientes", errores)
-
-            self.ejecutar(instalar, terminar, "Importando música…", con_progreso=True)
-        self.operar(elegir)
 
     def importar_tema(self):
         def elegir(raiz):
