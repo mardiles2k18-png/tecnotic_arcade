@@ -37,6 +37,7 @@ from gestor_mandos_ui import PanelMandos
 from gestor_migracion_ui import PanelMigracion
 from gestor_temas_ui import PanelTemas
 from gestor_medios_ui import PanelMedios
+from gestor_categorias_ui import PanelCategorias
 import gestor_complementos
 import threading
 from gestor_preparar_ui import PanelEstado
@@ -191,6 +192,7 @@ class Gestor(tk.Tk):
             ttk.Button(acciones_tema, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
         self.panel_medios = PanelMedios(secciones, self,
                                         intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
+        self.panel_categorias = PanelCategorias(secciones, self)
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.
         self.estado_carga = None
@@ -667,6 +669,7 @@ class Gestor(tk.Tk):
         self.panel_mandos.limpiar()
         self.panel_temas.limpiar()
         self.panel_medios.limpiar()
+        self.panel_categorias.limpiar()
         self.panel_migracion.limpiar()
         self.panel_teknoparrot.limpiar()
         try:

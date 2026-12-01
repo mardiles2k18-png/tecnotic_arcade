@@ -1,0 +1,419 @@
+"""Categorías de RetroBat por estilo de juego (pelea, disparos, vertical…), sin versiones repetidas.
+
+RetroBat ya trae colecciones automáticas por género, pero muestran todas las versiones de cada
+juego. El Gestor arma colecciones propias (custom-NOMBRE.cfg) con una sola versión por juego,
+siempre prefiriendo la de arcade, y las activa en es_settings.cfg.
+
+Datos que usa, todos de la propia instalación de RetroBat:
+- emulationstation/resources/genres.xml: géneros con sus nombres en varios idiomas.
+- emulationstation/resources/arcaderoms.xml: nombre real, clon de qué juego y si es vertical.
+- roms/<sistema>/gamelist.xml: nombre y género de cada juego (las fichas del scraper).
+"""
+from dataclasses import dataclass, field
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unicodedata
+import xml.etree.ElementTree as ET
+
+from gestor_core import nombre_seguro, sistemas_instalados
+from gestor_teknoparrot_pantalla import guardar_ajustes, leer_ajustes
+
+# Sistemas arcade: sus versiones siempre van primero en las categorías.
+SISTEMAS_ARCADE = frozenset({
+    "mame", "hbmame", "fbneo", "fba", "neogeo", "neogeo64", "cps1", "cps2", "cps3", "naomi", "naomi2",
+    "atomiswave", "model2", "model3", "daphne", "teknoparrot", "triforce", "chihiro", "hikaru", "lindbergh",
+    "namco2x6", "namco22", "namco3xx", "gaelco", "cave", "cave3rd", "stv", "segastv", "zinc", "arcade",
+    "pgm", "pgm2", "taito", "konami", "sega", "psikyo", "nmk", "toaplan", "midway", "seibu",
+})
+# Géneros que RetroBat ya muestra en sus propias colecciones de control (pistola, volante…) o que no
+# son un estilo de juego.
+GENEROS_EXCLUIDOS = frozenset({32, 33, 34, 35, 413, 2974, 34})
+ESPECIALES = (
+    ("vertical", "Vertical arcade"),
+    ("runandgun", "Tipo Metal Slug (Run and Gun)"),
+)
+RUN_AND_GUN = frozenset({3026, 2903})  # Shooter / Run and Gun, Shooter / Run and Shoot
+REGIONES = (("world", 0), ("mundo", 0), ("usa", 1), ("us", 1), ("america", 1), ("europe", 2), ("euro", 2),
+            ("japan", 3), ("japon", 3), ("jp", 3))
+MALAS = ("bootleg", "hack", "proto", "prototype", "beta", "demo", "sample", "pirate", "unl", "homebrew")
+
+
+@dataclass(frozen=True)
+class Genero:
+    id: int
+    nombre_en: str
+    nombre_es: str
+    padre: int | None
+
+
+@dataclass(frozen=True)
+class Juego:
+    sistema: str
+    ruta: Path
+    nombre: str
+    generos: frozenset
+    vertical: bool
+    arcade: bool
+    clon: bool
+    titulo: str
+
+    @property
+    def clave(self):
+        return f"{self.sistema}/{self.ruta.name}"
+
+
+@dataclass
+class Grupo:
+    clave: str
+    titulo: str
+    versiones: list
+    elegido: Juego
+
+
+@dataclass
+class Categoria:
+    clave: str
+    nombre: str
+    archivo: str
+    auto: str | None  # colección automática equivalente de RetroBat («_fight», «vertical»)
+    grupos: list = field(default_factory=list)
+
+    @property
+    def descartadas(self):
+        return sum(len(grupo.versiones) - 1 for grupo in self.grupos)
+
+
+@dataclass
+class Analisis:
+    categorias: list
+    sin_genero: int
+    total: int
+
+
+def _texto(nombre):
+    return unicodedata.normalize("NFKD", nombre.casefold())
+
+
+def clave_titulo(nombre):
+    return "".join(letra for letra in _texto(nombre) if letra.isalnum())
+
+
+def titulo_base(nombre):
+    """Nombre sin región, fecha ni revisión: «Juego (USA) [!]» → «Juego»."""
+    sin_marcas = re.sub(r"\s*[\(\[][^\)\]]*[\)\]]", "", nombre)
+    return sin_marcas.strip(" -_.") or nombre.strip()
+
+
+def clave_grupo(nombre):
+    return clave_titulo(titulo_base(nombre))
+
+
+def _recurso(raiz, nombre):
+    es = Path(raiz) / "emulationstation"
+    for carpeta in (es / ".emulationstation" / "resources", es / "resources"):
+        if (carpeta / nombre).is_file():
+            return carpeta / nombre
+    return None
+
+
+def cargar_generos(raiz):
+    archivo = _recurso(raiz, "genres.xml")
+    if archivo is None:
+        raise ValueError("No se encontró la lista de géneros de RetroBat (emulationstation\\resources\\genres.xml).")
+    generos, nombres = {}, {}
+    for nodo in ET.parse(archivo).getroot().iter("genre"):
+        try:
+            identificador = int(nodo.findtext("id", "0"))
+        except ValueError:
+            continue
+        if not identificador:
+            continue
+        padre = nodo.findtext("parent")
+        nombre_en = (nodo.findtext("nom_en") or "").strip()
+        generos[identificador] = Genero(identificador, nombre_en,
+                                        (nodo.findtext("nom_es") or nombre_en).strip(),
+                                        int(padre) if padre and padre.strip().isdigit() else None)
+        for hijo in nodo:
+            if (hijo.tag.startswith("nom_") or hijo.tag == "altname") and (hijo.text or "").strip():
+                nombres.setdefault(hijo.text.strip().upper(), identificador)
+    # Igual que RetroBat: los subgéneros también se reconocen como «PADRE / HIJO».
+    for genero in list(generos.values()):
+        padre = generos.get(genero.padre)
+        if padre:
+            for nombre_padre in {padre.nombre_en, padre.nombre_es}:
+                for nombre_hijo in {genero.nombre_en, genero.nombre_es}:
+                    nombres.setdefault(f"{nombre_padre} / {nombre_hijo}".upper(), genero.id)
+    return generos, nombres
+
+
+def ids_de_genero(texto, generos, nombres):
+    """Ids del género escrito en la ficha, con sus géneros padre."""
+    texto = (texto or "").strip().upper()
+    if not texto:
+        return frozenset()
+    encontrados = set()
+    if texto in nombres:
+        encontrados.add(nombres[texto])
+    else:
+        for parte in texto.split(","):
+            parte = parte.strip()
+            if parte in nombres:
+                encontrados.add(nombres[parte])
+                continue
+            for trozo in parte.split("/"):
+                if trozo.strip() in nombres:
+                    encontrados.add(nombres[trozo.strip()])
+    for identificador in list(encontrados):
+        padre = generos.get(identificador)
+        while padre is not None and padre.padre:
+            encontrados.add(padre.padre)
+            padre = generos.get(padre.padre)
+    return frozenset(encontrados)
+
+
+def cargar_arcade(raiz):
+    """ROMs arcade: id → (nombre real, clon de, vertical). Vacío si la instalación no trae la lista."""
+    archivo = _recurso(raiz, "arcaderoms.xml")
+    roms = {}
+    if archivo is None:
+        return roms
+    for _, nodo in ET.iterparse(archivo):
+        if nodo.tag == "rom":
+            if nodo.get("device") != "true" and nodo.get("bios") != "true" and nodo.get("id"):
+                roms[nodo.get("id").casefold()] = (nodo.get("name") or nodo.get("id"),
+                                                    (nodo.get("cloneof") or "").casefold() or None,
+                                                    nodo.get("vert") == "true")
+            nodo.clear()
+    return roms
+
+
+def _es_arcade(sistema):
+    return sistema.casefold() in SISTEMAS_ARCADE
+
+
+def _leer_gamelist(sistema):
+    archivo = sistema.carpeta / "gamelist.xml"
+    fichas = {}
+    if not archivo.is_file():
+        return fichas
+    try:
+        raiz = ET.parse(archivo).getroot()
+    except ET.ParseError:
+        return fichas
+    for juego in raiz.iter("game"):
+        ruta = (juego.findtext("path") or "").strip()
+        if not ruta:
+            continue
+        completa = (sistema.carpeta / ruta.replace("\\", "/").removeprefix("./")).resolve()
+        if not completa.is_relative_to(sistema.carpeta):
+            continue
+        fichas[completa] = (
+            (juego.findtext("name") or "").strip(),
+            (juego.findtext("genre") or "").strip(),
+            (juego.findtext("hidden") or "").strip().casefold() == "true",
+        )
+    return fichas
+
+
+def leer_juegos(raiz, generos, nombres, roms, informar=lambda *_: None):
+    sistemas = sistemas_instalados(Path(raiz))
+    juegos, sin_genero = [], 0
+    for numero, (identificador, sistema) in enumerate(sorted(sistemas.items()), 1):
+        informar(numero, len(sistemas) + 1, f"Leyendo fichas de {sistema.nombre}…")
+        if not sistema.carpeta.is_dir():
+            continue
+        fichas = _leer_gamelist(sistema)
+        arcade = _es_arcade(sistema.identificador) or _es_arcade(identificador)
+        # Juegos con ficha y, además, archivos sueltos de la carpeta (RetroBat también los muestra).
+        rutas = set(fichas)
+        for archivo in sistema.carpeta.iterdir():
+            if archivo.is_file() and archivo.suffix.casefold() in sistema.extensiones:
+                rutas.add(archivo.resolve())
+        for ruta in sorted(rutas):
+            nombre, genero, oculto = fichas.get(ruta, ("", "", False))
+            if oculto or not ruta.exists():
+                continue
+            rom = roms.get(ruta.stem.casefold()) if arcade else None
+            nombre = nombre or (rom[0] if rom else ruta.stem)
+            ids = ids_de_genero(genero, generos, nombres)
+            if not ids:
+                sin_genero += 1
+            padre = rom[1] if rom else None
+            titulo = roms[padre][0] if padre and padre in roms else (rom[0] if rom else nombre)
+            juegos.append(Juego(identificador, ruta, nombre, ids, bool(rom and rom[2]), arcade,
+                                bool(padre), titulo_base(titulo)))
+    return juegos, sin_genero
+
+
+def _prioridad(juego):
+    """Menor es mejor: arcade siempre primero; luego versión normal, original, región y nombre."""
+    marcas = " ".join(re.findall(r"[\(\[]([^\)\]]*)[\)\]]", juego.nombre)).casefold()
+    palabras = set(re.findall(r"[a-z]+", _texto(marcas)))
+    mala = any(palabra in palabras for palabra in MALAS)
+    region = min((orden for nombre, orden in REGIONES if nombre in palabras), default=4)
+    return (0 if juego.arcade else 1, int(mala), int(juego.clon), region, juego.nombre.casefold(), juego.clave)
+
+
+def agrupar(juegos, elecciones):
+    grupos = {}
+    for juego in juegos:
+        grupos.setdefault(clave_titulo(juego.titulo), []).append(juego)
+    salida = []
+    for clave, versiones in grupos.items():
+        versiones.sort(key=_prioridad)
+        elegido = next((v for v in versiones if v.clave == elecciones.get(clave)), versiones[0])
+        salida.append(Grupo(clave, versiones[0].titulo, versiones, elegido))
+    return sorted(salida, key=lambda grupo: grupo.titulo.casefold())
+
+
+def _nombre_auto(genero):
+    corto = genero.nombre_en.casefold()
+    for quitar in (" ", "'", ",", "-", "game"):
+        corto = corto.replace(quitar, "")
+    return "_" + corto
+
+
+def _nombre_archivo(nombre):
+    archivo = re.sub(r"\s*,\s*", " y ", nombre).strip()
+    nombre_seguro(archivo)
+    return archivo
+
+
+def lista_categorias(generos):
+    categorias = [Categoria(f"g{g.id}", g.nombre_es, _nombre_archivo(g.nombre_es), _nombre_auto(g))
+                  for g in generos.values() if g.padre is None and g.id not in GENEROS_EXCLUIDOS]
+    categorias.sort(key=lambda c: c.nombre.casefold())
+    categorias += [Categoria(clave, nombre, _nombre_archivo(nombre), "vertical" if clave == "vertical" else None)
+                   for clave, nombre in ESPECIALES]
+    return categorias
+
+
+def _pertenece(categoria, juego):
+    if categoria.clave == "vertical":
+        return juego.vertical
+    if categoria.clave == "runandgun":
+        return bool(juego.generos & RUN_AND_GUN)
+    return int(categoria.clave[1:]) in juego.generos
+
+
+def analizar(raiz, elecciones, informar=lambda *_: None):
+    generos, nombres = cargar_generos(raiz)
+    roms = cargar_arcade(raiz)
+    juegos, sin_genero = leer_juegos(raiz, generos, nombres, roms, informar)
+    categorias = lista_categorias(generos)
+    for categoria in categorias:
+        categoria.grupos = agrupar([j for j in juegos if _pertenece(categoria, j)], elecciones)
+    informar(1, 1, "Categorías listas")
+    return Analisis(categorias, sin_genero, len(juegos))
+
+
+# Estado propio del Gestor y escritura en RetroBat.
+
+def _carpeta_colecciones(raiz):
+    return Path(raiz) / "emulationstation" / ".emulationstation" / "collections"
+
+
+def _archivo_estado(raiz):
+    return Path(raiz) / "user" / "tecnotics-gestor" / "categorias.json"
+
+
+def estado_guardado(raiz):
+    try:
+        datos = json.loads(_archivo_estado(raiz).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        datos = {}
+    if not isinstance(datos, dict):
+        datos = {}
+    return {"activas": list(datos.get("activas", [])), "elecciones": dict(datos.get("elecciones", {})),
+            "propias": dict(datos.get("propias", {}))}
+
+
+def retrobat_abierto():
+    try:
+        salida = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=20,
+                                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout.casefold()
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return '"emulationstation.exe"' in salida or '"retrobat.exe"' in salida
+
+
+def _lista(valor):
+    return [parte.strip() for parte in (valor or "").split(",") if parte.strip()]
+
+
+def guardar(raiz, analisis, activas, elecciones):
+    """Escribe las categorías activas en RetroBat. Las que se apagan se guardan como respaldo."""
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de guardar las categorías: al salir reescribe sus ajustes.")
+    raiz = Path(raiz)
+    estado = estado_guardado(raiz)
+    propias = estado["propias"]
+    carpeta = _carpeta_colecciones(raiz)
+    carpeta.mkdir(parents=True, exist_ok=True)
+    por_clave = {c.clave: c for c in analisis.categorias}
+    nuevas = [por_clave[clave] for clave in [c.clave for c in analisis.categorias] if clave in activas]
+
+    for categoria in nuevas:
+        archivo = carpeta / f"custom-{categoria.archivo}.cfg"
+        if archivo.exists() and propias.get(categoria.clave) != categoria.archivo:
+            raise ValueError(f"Ya existe una colección «{categoria.archivo}» que no creó el Gestor. "
+                             "Cámbiale el nombre en RetroBat o elimínala antes.")
+
+    # Las que se apagan: la colección se mueve a un respaldo, nunca se borra.
+    retiradas = []
+    for clave, archivo_nombre in list(propias.items()):
+        if clave in activas and clave in por_clave and por_clave[clave].archivo == archivo_nombre:
+            continue
+        archivo = carpeta / f"custom-{archivo_nombre}.cfg"
+        if archivo.is_file():
+            respaldo = raiz / "user" / "tecnotics-gestor" / "categorias-retiradas"
+            respaldo.mkdir(parents=True, exist_ok=True)
+            destino = Path(tempfile.mkdtemp(dir=respaldo)) / archivo.name
+            archivo.rename(destino)
+        retiradas.append(archivo_nombre)
+        del propias[clave]
+
+    for categoria in nuevas:
+        archivo = carpeta / f"custom-{categoria.archivo}.cfg"
+        lineas = [grupo.elegido.ruta.resolve().as_posix() for grupo in categoria.grupos]
+        temporal = archivo.with_name(archivo.name + ".tmp")
+        temporal.write_text("".join(f"{linea}\n" for linea in lineas), encoding="utf-8")
+        temporal.replace(archivo)
+        propias[categoria.clave] = categoria.archivo
+
+    # es_settings.cfg: se agregan las propias y se apagan las automáticas que mostrarían repetidos.
+    archivo, original, config = leer_ajustes(raiz)
+
+    def valor(nombre):
+        nodos = config.findall(f"string[@name='{nombre}']")
+        return nodos[-1].get("value", "") if nodos else ""
+
+    def fijar(nombre, texto):
+        nodos = config.findall(f"string[@name='{nombre}']")
+        for nodo in nodos[1:]:
+            config.remove(nodo)
+        if nodos:
+            nodos[0].set("value", texto)
+        else:
+            ET.SubElement(config, "string", name=nombre, value=texto)
+
+    nuestras = {c.archivo for c in nuevas}
+    personalizadas = [n for n in _lista(valor("CollectionSystemsCustom"))
+                      if n not in retiradas and n not in nuestras]
+    personalizadas += [c.archivo for c in nuevas]
+    apagar = {c.auto for c in nuevas if c.auto}
+    automaticas = [n for n in _lista(valor("CollectionSystemsAuto")) if n not in apagar]
+    fijar("CollectionSystemsCustom", ",".join(personalizadas))
+    if config.findall("string[@name='CollectionSystemsAuto']"):  # si no existe, RetroBat usa sus valores
+        fijar("CollectionSystemsAuto", ",".join(automaticas))
+    guardar_ajustes(raiz, archivo, original, config)
+
+    estado_archivo = _archivo_estado(raiz)
+    estado_archivo.parent.mkdir(parents=True, exist_ok=True)
+    estado_archivo.write_text(json.dumps({
+        "activas": [c.clave for c in nuevas], "elecciones": elecciones, "propias": propias,
+    }, ensure_ascii=False, indent=1), encoding="utf-8")
+    return [c.archivo for c in nuevas], retiradas
