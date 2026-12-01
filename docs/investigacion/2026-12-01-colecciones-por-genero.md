@@ -74,6 +74,51 @@ Nueva sub-pestaña **Configurar RetroBat → Categorías**:
 5. Opcional, segunda etapa: crear colecciones propias con filtros (por
    ejemplo, «Pelea para 2 jugadores» o «Tipo Metal Slug»: Run and gun).
 
+## Sin juegos repetidos (una versión por juego)
+
+Problema: las colecciones automáticas de RetroBat incluyen **todas** las
+versiones. Por ejemplo, en «Pelea» saldrían Street Fighter II de Mundo, USA y
+Japón, y también la versión de SNES. RetroBat no tiene una opción para mostrar
+solo una.
+
+Solución propuesta: en vez de activar las colecciones automáticas de género,
+el Gestor **arma sus propias categorías** («Pelea», «Disparos», «Vertical»…)
+con **una sola versión de cada juego**. Son colecciones editables
+(`custom-NOMBRE.cfg`, una ruta por línea) y se activan con
+`CollectionSystemsCustom` en `es_settings.cfg`. Los sistemas no se tocan: en
+«Arcade» o «SNES» siguen todas las versiones; solo la categoría queda limpia.
+
+Cómo decide qué es «el mismo juego»:
+
+1. **Título base:** el nombre de la ficha (o, en arcade, el nombre real de
+   MAME) sin lo que va entre paréntesis o corchetes: región, fecha, revisión,
+   `[!]`. Por ejemplo, «Street Fighter II: The World Warrior (World 910522)» y
+   «Street Fighter II: The World Warrior (USA 910522)» se agrupan. Se
+   normaliza como `clave_titulo` de `gestor_duplicados.py`: sin tildes,
+   mayúsculas ni signos.
+2. Las ediciones con otro título siguen separadas, porque son juegos
+   distintos: «Champion Edition», «Turbo», «Super».
+3. **Cuál versión se queda**, en este orden (configurable en la pestaña):
+   - Sistema: primero arcade (MAME, FBNeo, NAOMI, Neo Geo), después consolas
+     según una lista que el usuario puede ordenar.
+   - Región: Mundo → USA → Europa → Japón (configurable).
+   - Se descartan beta, prototipo, demo, hack y bootleg si hay una versión
+     normal.
+   - Entre las que quedan, la revisión más nueva.
+4. **El usuario manda:** la pestaña muestra los grupos («Street Fighter II: 4
+   versiones → se usa la de MAME, World») y deja cambiar la elegida. La
+   decisión se guarda en `user	ecnotics-gestor\categorias.json` y se respeta
+   en cada actualización.
+5. **Mantener al día:** como estas colecciones no se recalculan solas, el
+   Gestor las rehace al pulsar «Actualizar categorías» y también después de
+   cargar juegos nuevos.
+6. Opcional: «Ocultar también en cada sistema» las versiones que no se usan
+   (`<hidden>true</hidden>` en `gamelist.xml`, reversible). Viene apagado.
+
+La categoría «Vertical» se arma igual. Para saber qué juegos son verticales
+se usa la lista de MAME que trae RetroBat (la misma que usa su colección
+`vertical`).
+
 ### Por confirmar en un RetroBat real
 
 - La ruta exacta de `genres.xml` dentro de RetroBat y los nombres de los
@@ -81,3 +126,6 @@ Nueva sub-pestaña **Configurar RetroBat → Categorías**:
 - Que RetroBat respete `CollectionSystemsAuto` editado por fuera con
   RetroBat cerrado.
 - Cuántos juegos del arcade ya tienen género en sus fichas.
+- Cómo escribe RetroBat las rutas en `custom-NOMBRE.cfg` (relativas a la
+  instalación o absolutas) y dónde guarda la lista de MAME con nombres reales y
+  juegos verticales (`resources`).
