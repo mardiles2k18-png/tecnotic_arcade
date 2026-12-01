@@ -134,13 +134,14 @@ function Mover-Accesos($actual, $nuevo, $version) {
             try {
                 $destino = $shell.CreateShortcut($lnk.FullName).TargetPath
                 if (-not $destino -or ([IO.Path]::GetFullPath($destino) -ne [IO.Path]::GetFullPath($actual))) { continue }
-                $ruta = Join-Path $carpeta "Gestor Arcade Tecnoticis $version.lnk"
+                $nombre = "Gestor Arcade Tecnoticis $version.lnk"
+                $ruta = Join-Path $carpeta $nombre
                 $acceso = $shell.CreateShortcut($ruta)
                 $acceso.TargetPath = $nuevo
                 $acceso.WorkingDirectory = Split-Path -LiteralPath $nuevo
                 $acceso.IconLocation = "$nuevo,0"
                 $acceso.Save()
-                if ($ruta -ne $lnk.FullName) { Remove-Item -LiteralPath $lnk.FullName -Force }
+                if ($lnk.Name -ne $nombre) { Remove-Item -LiteralPath $lnk.FullName -Force }
             } catch { }
         }
     }

@@ -134,3 +134,14 @@ class ReemplazoWindowsTest(unittest.TestCase):
         self.assertTrue(self.esperar(nuevo_acceso.exists))
         self.assertEqual(Path(self.destino(nuevo_acceso)), correcto)
         self.assertIsNone(gestor_actualizacion.reparar_nombre(correcto, 50))
+
+
+    def test_un_acceso_que_ya_tiene_el_nombre_nuevo_no_se_borra(self):
+        nuevo = self.base / "Gestor-Arcade-Tecnoticis-50.exe"
+        shutil.copy(self.exe, nuevo)
+        acceso = self.acceso("Gestor Arcade Tecnoticis 50.lnk", nuevo)
+        with patch.dict(os.environ, {"TECNOTICS_ESCRITORIOS": str(self.escritorio), "TECNOTICS_NO_ABRIR": "1"}):
+            proceso = gestor_actualizacion.aplicar(nuevo, nuevo, 50, pid=os.getpid() + 999999)
+        proceso.wait(60)
+        self.assertTrue(acceso.exists())
+        self.assertEqual(Path(self.destino(acceso)), nuevo)

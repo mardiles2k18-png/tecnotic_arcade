@@ -563,6 +563,8 @@ class Gestor(tk.Tk):
         anterior = gestor_actualizacion.leer_aviso()
         if anterior is not None:
             self.estado.set(f"El Gestor se actualizó solo: de la versión {anterior} a la {VERSION}.")
+            messagebox.showinfo(TITULO, f"El Gestor se actualizó solo de la versión {anterior} a la {VERSION}.",
+                                parent=self)
         futuro = self.executor.submit(gestor_actualizacion.consultar)
 
         def revisar():
