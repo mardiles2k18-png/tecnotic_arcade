@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 52:** publicado y en el Escritorio. Nueva sub-pestaña **Configurar RetroBat → Categorías**: activa categorías por estilo (Lucha, Shoot'em Up, Plataforma…, sacadas del `genres.xml` de la instalación), **Vertical arcade** y **Tipo Metal Slug (Run and Gun)**. Cada juego aparece una sola vez: siempre gana la versión arcade (original, Mundo o USA), y se puede elegir otra en «Ver versiones…». Al guardar apaga las colecciones automáticas equivalentes de RetroBat. Código en codex/gestor-arcade-33, commit be23a9a. Pasaron 151 pruebas y se omitieron 4.
+
 - **Gestor 51:** publicado y en el Escritorio. **Se actualiza solo:** al abrirse busca en GitHub una versión más nueva. Si la hay, la descarga sin preguntar (con SHA-256 verificado) como `Gestor-Arcade-Tecnoticis-N.exe` junto a la actual, pasa los accesos del Escritorio a la nueva, se cierra y abre la nueva, que avisa «se actualizó solo de la X a la Y». La versión vieja se conserva. Las versiones 49 y anteriores todavía preguntan «¿Deseas actualizar?»: hay que responder «Sí» una vez y desde la 51 ya no se pregunta. Código en codex/gestor-arcade-33, commit 70689c0. Pasaron 137 pruebas y se omitieron 4.
 
 - **Gestor 49:** publicado y en el Escritorio. Al importar música, mp3, wav, flac y aiff se convierten a OGG con un convertidor incluido; m4a, aac, wma, opus y webm, con FFmpeg. Al abrir, si falta FFmpeg, el Gestor avisa y lo instala en segundo plano: con internet lo descarga de la publicación oficial y, sin internet, usa la copia que trae el portable (por eso pesa 78 MB). Código en codex/gestor-arcade-33, commit 34d8118. Pasaron 133 pruebas y se omitieron 4.
@@ -32,6 +34,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
+1. Probar las Categorías del Gestor 52 en un RetroBat real con RetroBat cerrado: revisar, activar Lucha y Vertical arcade, guardar y abrir RetroBat. Confirmar que se ven sin repetidos y que las rutas absolutas de `custom-*.cfg` se reconocen. Ver cuántos juegos quedan sin estilo (falta de fichas).
 1. Probar el Gestor 49 en un RetroBat real: importar una carpeta de intros y otra de música (mp3 y m4a), encender RetroBat y comprobar que la intro se ve completa y suena la música. Confirmar si RetroBat admite música por sistema.
 1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 47 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.
 2. Verificar con el portable actualizado la carga de uno o varios juegos de TeknoParrot y el aviso de acceso denegado. Probar también el Gestor en el arcade, incluida una consolidación con el Gestor 45 desde discos reales y una migración entre instalaciones y la importación y retiro de un tema de prueba.
