@@ -10,6 +10,7 @@ Las listas 2 y 3 se descargan cuando hacen falta y se guardan en
 %LOCALAPPDATA%\\Tecnotics\\Gestor\\complementos\\estilos para usarlas sin internet. Se renuevan cada 30 días.
 """
 from dataclasses import dataclass
+import http.client
 import os
 from pathlib import Path
 import re
@@ -27,6 +28,7 @@ from gestor_categorias import (GENEROS_EXCLUIDOS, NOMBRES_ARCADE, RUN_AND_GUN, _
 CATVER_URL = "https://raw.githubusercontent.com/AntoPISA/MAME_SupportFiles/main/catver.ini/catver.ini"
 LIBRETRO_URL = "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/genre/"
 VIGENCIA = 30 * 24 * 3600
+REINTENTO = 6 * 3600  # tras una descarga fallida no se vuelve a intentar en 6 horas
 LIMITE = 20_000_000
 SIN_ESTILO = "Sin estilo"
 NO_ES_JUEGO = "No es un juego"
@@ -97,6 +99,7 @@ CATVER_SUB = {
     ("shooter", "flying diagonal"): (79, 2955), ("shooter", "flying"): (79,),
     ("shooter", "walking"): (2646, 3026), ("shooter", "run and gun"): (2646, 3026),
     ("tabletop", "mahjong"): (33,), ("tabletop", "hanafuda"): (42,),
+    ("electromechanical", "pinball"): (31,),
     ("ball & paddle", ""): (10, 2917), ("climbing", ""): (10, 2909), ("maze", ""): (10, 2937),
 }
 CATVER_TOP = {
@@ -106,9 +109,10 @@ CATVER_TOP = {
     "board game": (33,), "music game": (425,), "rhythm": (425,), "multigame": (34,), "multiplay": (34,),
     "misc.": (39,), "whac-a-mole": (39,), "redemption game": (39,), "action": (10,),
     "card games": (42,), "simulation": (40,), "luna park": (39,),
+    "handheld": (10,), "electronic game": (10,),  # juegos LCD (Game & Watch y similares)
 }
-CATVER_NO_JUEGO = {"system", "computer", "handheld", "game console", "musical instrument", "utilities",
-                   "calculator", "telephone", "printer", "device", "watch", "touchscreen", "electronic game",
+CATVER_NO_JUEGO = {"system", "computer", "game console", "musical instrument", "utilities",
+                   "calculator", "telephone", "printer", "device", "watch", "touchscreen",
                    "musical instrument accessory", "music player", "player", "tablet", "medical equipment",
                    "digital camera", "robot", "road indicator", "radio", "tv bundle", "digital simulator",
                    "computer graphic workstation"}
@@ -138,7 +142,7 @@ def _descargar(url, destino, abrir):
         temporal = Path(salida.name)
         try:
             total = 0
-            with abrir(url, 30) as respuesta:
+            with abrir(url, 15) as respuesta:
                 while bloque := respuesta.read(1024 * 1024):
                     total += len(bloque)
                     if total > LIMITE:
@@ -154,12 +158,20 @@ def _descargar(url, destino, abrir):
 def lista_al_dia(url, nombre, *, descargar=True, abrir=None, carpeta=None):
     """Ruta de la lista guardada. La descarga si falta o es vieja; sin internet usa la que haya."""
     destino = Path(carpeta or carpeta_estilos()) / nombre
+    fallo = destino.with_name(destino.name + ".fallo")
     vieja = not destino.is_file() or time.time() - destino.stat().st_mtime > VIGENCIA
-    if vieja and descargar:
+    reciente = fallo.is_file() and time.time() - fallo.stat().st_mtime < REINTENTO
+    if vieja and descargar and not reciente:
         try:
             _descargar(url, destino, abrir or gestor_complementos._abrir_internet)
-        except (OSError, ValueError):
-            pass  # sin internet: se sigue con la copia guardada, si la hay
+            fallo.unlink(missing_ok=True)
+        except (OSError, ValueError, http.client.HTTPException):
+            # Sin internet o descarga cortada: se sigue con la copia guardada, si la hay.
+            try:
+                fallo.parent.mkdir(parents=True, exist_ok=True)
+                fallo.touch()
+            except OSError:
+                pass
     return destino if destino.is_file() else None
 
 
@@ -249,12 +261,16 @@ def leer_fichas(carpeta):
 
 
 def _crc(ruta):
+    """CRC32 para buscar en la lista de libretro: del zip se lee sin descomprimir; otros comprimidos no sirven."""
+    sufijo = ruta.suffix.casefold()
     try:
-        if ruta.suffix.casefold() == ".zip":
+        if sufijo in {".7z", ".rar", ".gz", ".chd", ".iso", ".cue", ".bin"}:
+            return None
+        if sufijo == ".zip":
             with zipfile.ZipFile(ruta) as comprimido:
                 archivos = [i for i in comprimido.infolist() if not i.is_dir()]
                 return f"{archivos[0].CRC:08X}" if len(archivos) == 1 else None
-        if ruta.is_file() and ruta.stat().st_size <= 16 * 1024 * 1024:
+        if ruta.is_file() and ruta.stat().st_size <= 4 * 1024 * 1024:
             return f"{zlib.crc32(ruta.read_bytes()) & 0xFFFFFFFF:08X}"
     except (OSError, zipfile.BadZipFile, IndexError):
         return None
@@ -272,6 +288,7 @@ class Clasificador:
         self._catver = None
         self._dats = {}
         self._destino = {}
+        self.faltan = set()  # listas que no se pudieron bajar ni había guardadas
 
     # ---------------------------------------------------------------- listas externas
     @property
@@ -280,6 +297,8 @@ class Clasificador:
             archivo = lista_al_dia(CATVER_URL, "catver.ini", descargar=self.descargar, abrir=self.abrir,
                                    carpeta=self.carpeta)
             self._catver = leer_catver(archivo) if archivo else {}
+            if archivo is None:
+                self.faltan.add("estilos de arcade (catver.ini)")
         return self._catver
 
     def dat(self, sistema_id):
@@ -290,6 +309,8 @@ class Clasificador:
             archivo = lista_al_dia(LIBRETRO_URL + quote(nombre), nombre, descargar=self.descargar,
                                    abrir=self.abrir, carpeta=self.carpeta)
             self._dats[nombre] = leer_dat_libretro(archivo) if archivo else ({}, {})
+            if archivo is None:
+                self.faltan.add(f"estilos de {sistema_id}")
         return self._dats[nombre]
 
     def fichas_destino(self, sistema):
@@ -303,7 +324,7 @@ class Clasificador:
     def estilo(self, sistema, ruta, genero="", *, buscar_destino=False):
         """Estilo del juego. `sistema` es un gestor_core.Sistema; `genero`, el texto de su ficha si la hay."""
         ruta = Path(ruta)
-        arcade = _es_arcade(sistema.identificador)
+        arcade = _es_arcade(sistema.identificador) or _es_arcade(Path(sistema.carpeta).name)
         rom = self.roms.get(ruta.stem.casefold()) if arcade else None
         vertical = bool(rom and rom[2])
         if not genero and buscar_destino:

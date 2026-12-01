@@ -23,6 +23,9 @@ class BibliotecaEstilosTest(unittest.TestCase):
     def setUp(self):
         temporal = TemporaryDirectory()
         self.addCleanup(temporal.cleanup)
+        cerrado = patch("gestor_categorias.retrobat_abierto", return_value=False)
+        cerrado.start()
+        self.addCleanup(cerrado.stop)
         sin_descargas = patch("gestor_estilos.lista_al_dia", return_value=None)
         sin_descargas.start()
         self.addCleanup(sin_descargas.stop)
@@ -142,6 +145,37 @@ class BibliotecaEstilosTest(unittest.TestCase):
         self.assertIn("gamelist.xml", errores[0])
         self.assertTrue((self.mame.carpeta / "slots.zip").is_file())
         self.assertIn("./slots.zip", self.rutas_catalogo(self.mame))
+
+
+class BibliotecaSeguridadTest(unittest.TestCase):
+    setUp = BibliotecaEstilosTest.setUp
+    escribir = BibliotecaEstilosTest.escribir
+
+    def entrada_de(self, relativa, sistema):
+        ruta = self.raiz / "roms" / relativa
+        return Entrada(sistema, ruta, None, marca_archivo(ruta))
+
+    def test_no_se_lleva_juegos_que_comparten_carpeta(self):
+        mame = Sistema("mame", "MAME", (self.raiz / "roms" / "mame").resolve(), frozenset({".zip"}))
+        paquete = mame.carpeta / "paquete"
+        (paquete / "uno.zip").parent.mkdir(parents=True)
+        (paquete / "uno.zip").write_text("1")
+        (paquete / "otro.zip").write_text("2")
+        entrada = Entrada(mame, paquete / "uno.zip", None, marca_archivo(paquete / "uno.zip"))
+        # Simula un plan que retira la carpeta entera (como los paquetes de Windows).
+        with patch("gestor_biblioteca.plan_eliminar", return_value=((paquete, marca_archivo(paquete)),)):
+            eliminados, respaldos, errores = eliminar_juegos(
+                self.raiz, [entrada], instalados=[paquete / "uno.zip", paquete / "otro.zip"])
+        self.assertEqual((eliminados, respaldos), (0, []))
+        self.assertIn("comparte", errores[0])
+        self.assertTrue((paquete / "otro.zip").exists())
+
+    def test_con_retrobat_abierto_no_retira(self):
+        mame = Sistema("mame", "MAME", (self.raiz / "roms" / "mame").resolve(), frozenset({".zip"}))
+        with patch("gestor_categorias.retrobat_abierto", return_value=True):
+            with self.assertRaises(ValueError):
+                eliminar_juegos(self.raiz, [self.entrada_de("mame/slots.zip", mame)])
+        self.assertTrue((self.raiz / "roms" / "mame" / "slots.zip").exists())
 
 
 if __name__ == "__main__":

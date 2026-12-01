@@ -24,8 +24,22 @@ def crear_clasificador(raiz, fabrica=None):
     """Clasificador de estilos, o None si no se puede (faltan archivos de RetroBat, sin permisos…)."""
     try:
         return (fabrica or gestor_estilos.Clasificador)(raiz)
-    except (ValueError, OSError, ParseError):
+    except Exception:  # el estilo es opcional: sin él se sigue cargando juegos
         return None
+
+
+def aviso_estilos(clasificador, excluidos):
+    """Texto para avisar que el filtro por estilo no se pudo aplicar del todo, o «»."""
+    if clasificador is None:
+        texto = "No se pudo saber el estilo de los juegos (faltan listas de RetroBat)."
+    elif clasificador.faltan:
+        texto = (f"Sin internet: falta la lista de {', '.join(sorted(clasificador.faltan))}; "
+                 "esos juegos salen «Sin estilo».")
+    else:
+        return ""
+    if excluidos:
+        texto += " Revisa a mano los estilos que no querías pasar."
+    return texto
 
 
 def estilos_de_filas(clasificador, sistema, origen, archivos, informar=None):
@@ -50,7 +64,7 @@ def estilos_de_filas(clasificador, sistema, origen, archivos, informar=None):
             genero = fichas.get(archivo.resolve(), ("", "", False))[1] if fichas else ""
             estilo = clasificador.estilo(sistema, archivo, genero, buscar_destino=not genero)
             nombre = clasificador.nombre(estilo)
-        except (ValueError, OSError, ParseError):
+        except Exception:  # un archivo raro no debe frenar la verificación de la carpeta
             nombre = SIN_DATO
         nombres.append(nombre)
         if nombre != SIN_DATO and nombre not in espanol:

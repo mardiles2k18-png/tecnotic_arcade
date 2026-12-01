@@ -182,6 +182,31 @@ class DescargaTest(unittest.TestCase):
             raise URLError("sin internet")
         self.assertIsNone(est.lista_al_dia(est.CATVER_URL, "catver.ini", abrir=sin_red, carpeta=self.carpeta))
 
+    def test_descarga_cortada_no_rompe_y_espera_antes_de_reintentar(self):
+        import http.client
+        pedidas = []
+
+        def cortada(url, timeout):
+            pedidas.append(url)
+            raise http.client.IncompleteRead(b"parcial")
+        self.assertIsNone(est.lista_al_dia(est.CATVER_URL, "catver.ini", abrir=cortada, carpeta=self.carpeta))
+        self.assertIsNone(est.lista_al_dia(est.CATVER_URL, "catver.ini", abrir=cortada, carpeta=self.carpeta))
+        self.assertEqual(len(pedidas), 1)  # el segundo intento espera unas horas
+        self.assertEqual(list(self.carpeta.glob("*.tmp")), [])
+
+    def test_clasificador_avisa_las_listas_que_faltan(self):
+        from unittest.mock import patch
+        with patch("gestor_estilos.lista_al_dia", return_value=None):
+            raiz = self.carpeta / "RetroBat"
+            for relativa, texto in (("emulationstation/resources/genres.xml", GENEROS_EXTRA),
+                                    ("emulationstation/resources/arcaderoms.xml", ARCADE)):
+                (raiz / relativa).parent.mkdir(parents=True, exist_ok=True)
+                (raiz / relativa).write_text(texto, encoding="utf-8")
+            clasificador = est.Clasificador(raiz)
+            mame = Sistema("mame", "MAME", raiz / "roms" / "mame", frozenset({".zip"}))
+            self.assertEqual(clasificador.nombre(clasificador.estilo(mame, Path("sf2.zip"))), est.SIN_ESTILO)
+            self.assertTrue(clasificador.faltan)
+
     def test_solo_descarga_desde_github(self):
         def abrir(url, timeout):
             raise AssertionError("no debía descargar")

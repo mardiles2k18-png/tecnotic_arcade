@@ -185,6 +185,18 @@ class CategoriasTest(unittest.TestCase):
         self.assertNotIn("UseCustomCollectionsSystem\"", ajustes)
         self.assertFalse(cat.asegurar_menu_principal(self.raiz))  # ya está bien: no reescribe
 
+    def test_el_menu_se_corrige_una_sola_vez(self):
+        estado = self.raiz / "user/tecnotics-gestor/categorias.json"
+        estado.parent.mkdir(parents=True)
+        estado.write_text('{"activas": ["g14"], "elecciones": {}, "propias": {"g14": "Fighting"}}', encoding="utf-8")
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg", "<config />")
+        self.assertTrue(cat.asegurar_menu_principal(self.raiz))
+        # Después el usuario vuelve a agrupar en RetroBat: el Gestor lo respeta.
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg",
+                      '<config><string name="UseCustomCollectionsSystemEx" value="true" /></config>')
+        self.assertFalse(cat.asegurar_menu_principal(self.raiz))
+        self.assertFalse(cat.en_menu_principal(self.raiz))
+
     def test_sin_categorias_activas_no_toca_el_menu(self):
         self.escribir("emulationstation/.emulationstation/es_settings.cfg", "<config />")
         self.assertFalse(cat.asegurar_menu_principal(self.raiz))

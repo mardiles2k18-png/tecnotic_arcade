@@ -70,6 +70,12 @@ jobs:
         run: python -m unittest discover -s retrobat -p test_gestor_medios.py -v
       - name: Probar categorías sin juegos repetidos
         run: python -m unittest discover -s retrobat -p test_gestor_categorias.py -v
+      - name: Probar estilos de juego (catver y libretro)
+        run: python -m unittest discover -s retrobat -p test_gestor_estilos.py -v
+      - name: Probar la Biblioteca por estilo
+        run: python -m unittest discover -s retrobat -p test_gestor_biblioteca_estilos.py -v
+      - name: Probar los estilos al cargar juegos
+        run: python -m unittest discover -s retrobat -p test_gestor_cargar_estilos.py -v
       - name: Probar el complemento FFmpeg
         run: python -m unittest discover -s retrobat -p test_gestor_complementos.py -v
       - name: Probar Controller Studio integrado

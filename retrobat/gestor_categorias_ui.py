@@ -80,7 +80,7 @@ class PanelCategorias(ttk.Frame):
                     # Las categorías guardadas con el Gestor 52 quedaban dentro de «Colecciones».
                     corregido = asegurar_menu_principal(raiz)
                     menu = en_menu_principal(raiz)
-                except (OSError, ValueError):
+                except Exception:  # paso opcional: un es_settings.cfg dañado no debe frenar la revisión
                     corregido, menu = False, None
                 return analisis, corregido, menu
 

@@ -141,7 +141,7 @@ def eliminar_juego(raiz, entrada, plan):
 
 
 # ---------------------------------------------------------------------- juegos por estilo
-def estilos_juegos(raiz, juegos, informar=None, previos=None):
+def estilos_juegos(raiz, juegos, informar=None, previos=None, faltan=None):
     """Estilo de cada juego instalado: ruta → (nombre del arcade, explicación en español).
 
     `previos` reutiliza estilos ya calculados (para no repetir el trabajo tras retirar un juego).
@@ -171,6 +171,8 @@ def estilos_juegos(raiz, juegos, informar=None, previos=None):
         if nombre not in explicaciones:
             explicaciones[nombre] = "" if nombre in (SIN_ESTILO, NO_ES_JUEGO) else clasificador.nombre_es(nombre)
         estilos[juego.ruta] = (nombre, explicaciones[nombre])
+    if faltan is not None:
+        faltan.update(clasificador.faltan)
     return estilos
 
 
@@ -188,13 +190,29 @@ def agrupar_por_estilo(juegos, estilos):
     return [(nombre, explicaciones[nombre], grupos[nombre]) for nombre in orden]
 
 
-def eliminar_juegos(raiz, entradas, informar=None):
+def _dentro(ruta, conjunto):
+    """True si la ruta o alguna de sus carpetas está en el conjunto (sin is_relative_to, que es lento)."""
+    return ruta in conjunto or any(padre in conjunto for padre in ruta.parents)
+
+
+def eliminar_juegos(raiz, entradas, informar=None, instalados=None):
     """Retira varios juegos a respaldos recuperables. Nunca borra nada de forma definitiva.
 
-    Devuelve (eliminados, respaldos, errores). Los juegos que no se pueden retirar solos (formatos con
-    archivos asociados, accesos de Windows compartidos…) se saltan y se explican en `errores`.
-    Se hace un respaldo y una sola escritura de gamelist.xml por sistema.
+    Devuelve (eliminados, respaldos, errores). Se saltan, y se explican en `errores`:
+    - los juegos que no se pueden retirar solos (formatos con archivos asociados, accesos compartidos…);
+    - los que comparten carpeta con otro juego instalado que NO está en la selección (`instalados` es
+      la lista de rutas de todos los juegos de la biblioteca), para no llevarse juegos que no se pidieron.
+    Se hace un respaldo y una sola escritura de gamelist.xml por sistema; si mover el grupo falla
+    (un archivo en uso), se reintenta juego por juego.
     """
+    from gestor_categorias import retrobat_abierto
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de retirar juegos: al salir podría volver a escribir sus listas.")
+    seleccion = {entrada.ruta for entrada in entradas}
+    otros = {Path(ruta) for ruta in (instalados or ())} - seleccion
+    ocupadas = set(otros)
+    for ruta in otros:
+        ocupadas.update(ruta.parents)
     por_sistema = defaultdict(list)
     for entrada in entradas:
         por_sistema[entrada.sistema].append(entrada)
@@ -208,8 +226,7 @@ def eliminar_juegos(raiz, entradas, informar=None):
         errores.append(f"{entrada.sistema.nombre} · {entrada.ruta.name}: {error or type(error).__name__}")
 
     for sistema, grupo in por_sistema.items():
-        validas = []
-        rutas = []
+        validas, planes, rutas = [], {}, {}
         for entrada in grupo:
             if informar:
                 informar(hecho, total, "Retirando los juegos…")
@@ -219,27 +236,41 @@ def eliminar_juegos(raiz, entradas, informar=None):
             except (OSError, ValueError) as error:
                 explicar(entrada, error)
                 continue
+            compartida = next((ruta for ruta, _ in plan if ruta != entrada.ruta and ruta in ocupadas), None)
+            if compartida is not None:
+                explicar(entrada, f"comparte la carpeta {compartida.name} con otro juego que no se eliminó. "
+                                  "Retíralo uno por uno si quieres quitarlo.")
+                continue
             validas.append(entrada)
+            planes[entrada] = plan
             for ruta, _ in plan:
-                if ruta not in rutas:
-                    rutas.append(ruta)
+                rutas.setdefault(ruta, None)
         if not validas:
             continue
         # Si una ruta queda dentro de otra que también se retira, basta con mover la de fuera.
-        rutas = [ruta for ruta in rutas if not any(otra != ruta and ruta.is_relative_to(otra) for otra in rutas)]
+        fuera = set()
+        for ruta in sorted(rutas, key=lambda r: len(r.parts)):
+            if not any(padre in fuera for padre in ruta.parents):
+                fuera.add(ruta)
+        rutas = [ruta for ruta in rutas if ruta in fuera]
         try:
             archivo, original, lista, juegos = catalogo_juegos(sistema)
         except (OSError, ValueError, ET.ParseError) as error:
             for entrada in validas:
                 explicar(entrada, f"no se pudo leer gamelist.xml ({error})")
             continue
-        nodos = [nodo for ruta, nodos_ruta in juegos.items()
-                 if any(ruta.is_relative_to(retirada) for retirada in rutas) for nodo in nodos_ruta]
+        conjunto = set(rutas)
+        nodos = [nodo for ruta, nodos_ruta in juegos.items() if _dentro(ruta, conjunto) for nodo in nodos_ruta]
         try:
             respaldo = guardar_respaldo(raiz, rutas, mover=True, incluir_windows=True)
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError):
+            # Un archivo en uso no debe frenar todo el sistema: se intenta juego por juego.
             for entrada in validas:
-                explicar(entrada, error)
+                try:
+                    respaldos.append(eliminar_juego(raiz, entrada, planes[entrada]))
+                    eliminados += 1
+                except (OSError, ValueError, ET.ParseError) as error:
+                    explicar(entrada, error)
             continue
         if nodos:
             try:

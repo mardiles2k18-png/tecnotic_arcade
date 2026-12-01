@@ -735,6 +735,7 @@ class Gestor(tk.Tk):
                 messagebox.showerror("Verificar juegos", str(error), parent=self)
             return
 
+        excluidos = set(self.estilos_excluidos)  # se lee aquí: el trabajo corre en segundo plano
         def buscar(informar):
             juegos = buscar_juegos(origen, sistema)
             if es_windows:
@@ -819,6 +820,7 @@ class Gestor(tk.Tk):
                     filas.append((nombre, [ruta], None, destino / (nombre + ".lnk"),
                                   f"{SIN_EJECUTABLE} · {corto}", largo))
             # Estilo de cada juego (Fighting, Casino…). Windows no tiene listas de estilos: se muestra «—».
+            aviso = ""
             if es_windows or not filas:
                 estilos, espanol = [gestor_cargar_estilos.SIN_DATO] * len(filas), {}
             else:
@@ -828,12 +830,13 @@ class Gestor(tk.Tk):
                             for _, candidatos, elegido, _, _, _ in filas]
                 estilos, espanol = gestor_cargar_estilos.estilos_de_filas(clasificador, sistema, origen, archivos,
                                                                           informar)
-            return filas, estilos, espanol
+                aviso = gestor_cargar_estilos.aviso_estilos(clasificador, excluidos)
+            return filas, estilos, espanol, aviso
 
         def mostrar(resultado):
             if self.parametros_revision() != parametros:
                 return
-            filas, estilos, espanol = resultado
+            filas, estilos, espanol, aviso = resultado
             self.limpiar()
             self.estilos_es.update(espanol)
             for (nombre, candidatos, elegido, salida, estado, coincidencias), estilo in zip(filas, estilos):
@@ -852,9 +855,15 @@ class Gestor(tk.Tk):
                     self.coincidencias[item] = coincidencias
                 self.pintar_marca(item)
             resumen = self.actualizar_resumen()
-            self.estado.set(resumen if filas else "No se encontraron juegos compatibles en la carpeta elegida.")
+            self.estado.set((f"{resumen} {aviso}" if aviso else resumen) if filas
+                            else "No se encontraron juegos compatibles en la carpeta elegida.")
             if self.oferta_importar and self.origen_detectado == parametros[:3]:
                 self.oferta_importar = False
+                if aviso and self.estilos_excluidos:
+                    # No se importa solo: sin estilos, lo que el usuario excluyó (Casino…) se colaría.
+                    messagebox.showinfo("Cargar sistemas", f"{aviso}" + chr(10) * 2 + "Marca los juegos a mano y pulsa "
+                                        "«Importar marcados».", parent=self)
+                    return
                 listos = gestor_cargar_estilos.a_marcar(self.filas, self.estilos_fila, self.estilos_excluidos)
                 if listos:
                     self.marcar_listos()

@@ -9,7 +9,7 @@ from xml.etree.ElementTree import ParseError
 from gestor_biblioteca import (agrupar_por_estilo, editar_nombre, eliminar_juego, eliminar_juegos, estilos_juegos,
                                plan_eliminar)
 from gestor_duplicados import Entrada, guardar_respaldo, marca_archivo
-from gestor_estilos import NO_ES_JUEGO
+from gestor_estilos import NO_ES_JUEGO, SIN_ESTILO
 from gestor_preparar import categoria_juego, juegos_instalados
 from gestor_preparar_ui import PanelEstado
 
@@ -387,12 +387,21 @@ class PanelBiblioteca(ttk.Frame):
             "Los archivos se moverán a un respaldo recuperable (botón Respaldos…).", parent=self,
         ):
             return
+        if nombre == SIN_ESTILO and not messagebox.askyesno(
+            "Eliminar juegos de este estilo",
+            "«Sin estilo» no es un estilo: son juegos de los que no se sabe el tipo (por ejemplo, sin ficha o "
+            "sin la lista de estilos de internet). Puede incluir juegos que sí quieres.\n\n¿Seguro que quieres seguir?",
+            icon="warning", default="no", parent=self,
+        ):
+            return
         if nombre == NO_ES_JUEGO and not messagebox.askyesno(
             "Eliminar juegos de este estilo",
             "Si quitas estas BIOS, algunos juegos pueden dejar de funcionar.\n\n¿Seguro que quieres seguir?",
             icon="warning", default="no", parent=self,
         ):
             return
+
+        instalados = [juego.ruta for juego in self.juegos]
 
         def retirar(informar):
             entradas, errores = [], []
@@ -401,7 +410,7 @@ class PanelBiblioteca(ttk.Frame):
                     entradas.append(Entrada(juego.sistema, juego.ruta, None, marca_archivo(juego.ruta)))
                 except OSError as error:
                     errores.append(f"{juego.sistema.nombre} · {juego.ruta.name}: {error}")
-            eliminados, respaldos, fallos = eliminar_juegos(raiz, entradas, informar)
+            eliminados, respaldos, fallos = eliminar_juegos(raiz, entradas, informar, instalados)
             return eliminados, respaldos, errores + fallos
 
         def terminar(resultado):
@@ -426,6 +435,13 @@ class PanelBiblioteca(ttk.Frame):
 def calcular_estilos(raiz, juegos, informar, previos=None):
     """(estilos, nota). Si no se pueden calcular, la Biblioteca sigue funcionando por carpetas."""
     try:
-        return estilos_juegos(raiz, juegos, informar, previos), ""
-    except (OSError, ValueError, ParseError) as error:
+        faltan = set()
+        estilos = estilos_juegos(raiz, juegos, informar, previos, faltan=faltan)
+        nota = ""
+        if faltan:
+            nota = ("No se pudieron bajar algunas listas de estilos (sin internet): "
+                    f"{', '.join(sorted(faltan))}. Esos juegos salen como «Sin estilo» hasta la próxima revisión "
+                    "con internet.")
+        return estilos, nota
+    except Exception as error:  # el estilo es opcional: la Biblioteca sigue por carpetas
         return None, f"No se pudo ver por estilo de juego: {error or type(error).__name__}"

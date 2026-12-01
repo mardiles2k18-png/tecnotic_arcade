@@ -348,7 +348,7 @@ def estado_guardado(raiz):
     if not isinstance(datos, dict):
         datos = {}
     return {"activas": list(datos.get("activas", [])), "elecciones": dict(datos.get("elecciones", {})),
-            "propias": dict(datos.get("propias", {}))}
+            "propias": dict(datos.get("propias", {})), "menu_aplicado": bool(datos.get("menu_aplicado"))}
 
 
 def retrobat_abierto():
@@ -389,7 +389,9 @@ def asegurar_menu_principal(raiz):
     «Colecciones». Con RetroBat abierto no se toca nada: al salir reescribiría el archivo.
     """
     raiz = Path(raiz)
-    if not estado_guardado(raiz)["activas"] or en_menu_principal(raiz) or retrobat_abierto():
+    estado = estado_guardado(raiz)
+    # Se corrige una sola vez: si después el usuario elige agrupar en RetroBat, se respeta.
+    if not estado["activas"] or estado.get("menu_aplicado") or en_menu_principal(raiz) or retrobat_abierto():
         return False
     archivo, original, config = leer_ajustes(raiz)
 
@@ -404,7 +406,19 @@ def asegurar_menu_principal(raiz):
 
     _sueltas_en_menu(config, fijar)
     guardar_ajustes(raiz, archivo, original, config)
+    _marcar_menu_aplicado(raiz)
     return True
+
+
+def _marcar_menu_aplicado(raiz):
+    archivo = _archivo_estado(raiz)
+    try:
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    if isinstance(datos, dict):
+        datos["menu_aplicado"] = True
+        archivo.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def guardar(raiz, analisis, activas, elecciones):
@@ -480,5 +494,6 @@ def guardar(raiz, analisis, activas, elecciones):
     estado_archivo.parent.mkdir(parents=True, exist_ok=True)
     estado_archivo.write_text(json.dumps({
         "activas": [c.clave for c in nuevas], "elecciones": elecciones, "propias": propias,
+        "menu_aplicado": bool(nuevas),
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     return [c.archivo for c in nuevas], retiradas
