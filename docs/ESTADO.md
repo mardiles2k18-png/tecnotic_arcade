@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 54:** publicado y en el Escritorio. El estilo de juego (Fighting, Casino, Shoot'em Up…) ahora se usa en tres pestañas. (1) **Categorías:** las guardadas con el 52 se pasan solas al menú principal al pulsar «Revisar juegos» con RetroBat cerrado, una sola vez. (2) **Biblioteca:** «Ver por: Estilo de juego» y «Eliminar juegos de este estilo…», con respaldo; no se lleva juegos que comparten carpeta y exige RetroBat cerrado. (3) **Cargar sistemas:** columna Estilo y botón «Estilos…» para no pasar, por ejemplo, Casino; lo excluido se recuerda. El estilo sale de la ficha, de catver.ini (arcade) o de las listas de libretro (consolas); se descargan y se guardan para usarlas sin internet. Código en codex/gestor-arcade-33, commit dd9f84c. Pasaron 194 pruebas y se omitieron 4.
+
 - **Gestor 53:** publicado y en el Escritorio. Las categorías aparecen sueltas en el menú principal, junto a los sistemas (`UseCustomCollectionsSystemEx=false`), y no dentro de una carpeta. Tienen nombre de arcade en inglés: Fighting, Shoot'em Up, Beat'em Up, Platform, Racing, Vertical Arcade, Run and Gun… En el Gestor se ve también la explicación en español. Si ya existía «Lucha», al guardar se retira con respaldo y queda «Fighting». Código en codex/gestor-arcade-33, commit d99ae21. Pasaron 152 pruebas y se omitieron 4.
 
 - **Gestor 52:** publicado y en el Escritorio. Nueva sub-pestaña **Configurar RetroBat → Categorías**: activa categorías por estilo (Lucha, Shoot'em Up, Plataforma…, sacadas del `genres.xml` de la instalación), **Vertical arcade** y **Tipo Metal Slug (Run and Gun)**. Cada juego aparece una sola vez: siempre gana la versión arcade (original, Mundo o USA), y se puede elegir otra en «Ver versiones…». Al guardar apaga las colecciones automáticas equivalentes de RetroBat. Código en codex/gestor-arcade-33, commit be23a9a. Pasaron 151 pruebas y se omitieron 4.
@@ -36,6 +38,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
+1. Probar el Gestor 54 en el RetroBat real. Con RetroBat cerrado: Configurar → Categorías → «Revisar juegos» y abrir RetroBat para confirmar que las categorías están en el menú principal. Biblioteca → Ver por estilo: revisar Casino y probar a retirar un estilo (se puede deshacer en Respaldos). Cargar sistemas con una carpeta MAME: excluir Casino con «Estilos…».
 1. Probar las Categorías del Gestor 53 en un RetroBat real con RetroBat cerrado: revisar, activar Fighting y Vertical Arcade, guardar y abrir RetroBat. Confirmar que salen en el menú principal (no agrupadas), sin repetidos, y que las rutas absolutas de `custom-*.cfg` se reconocen. Ver cuántos juegos quedan sin estilo (falta de fichas).
 1. Probar el Gestor 49 en un RetroBat real: importar una carpeta de intros y otra de música (mp3 y m4a), encender RetroBat y comprobar que la intro se ve completa y suena la música. Confirmar si RetroBat admite música por sistema.
 1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 47 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.

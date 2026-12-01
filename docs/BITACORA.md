@@ -9,6 +9,16 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-01 — Claude · Gestor 54: estilos de juego en todo el Gestor
+- Hecho: el usuario vio que las categorías seguían dentro de «Colecciones». El código de RetroBat confirma que `UseCustomCollectionsSystemEx=false` es «GROUP CUSTOM COLLECTIONS: NEVER». La causa: lo guardado con el 52 no tenía ese ajuste y el 53 solo lo escribía al pulsar Guardar. `asegurar_menu_principal` lo corrige al revisar, con RetroBat cerrado, una sola vez (`menu_aplicado` en categorias.json), y quita el bool antiguo `UseCustomCollectionsSystem`.
+- Hecho (equipo de trabajo: 2 investigadores, 2 programadores en paralelo, 1 revisor de código):
+  - **Base común:** `gestor_estilos.py` (Clasificador). El estilo sale de la ficha; si no hay, de catver.ini de AntoPISA/Progetto-SNAPS (arcade, por ROM, con los clones según `cloneof`); y si tampoco, de libretro-database metadat/genre (consolas, por nombre No-Intro o CRC del zip). Las listas se guardan en `%LOCALAPPDATA%\Tecnotics\Gestor\complementos\estilos` y se renuevan cada 30 días; si una descarga falla, no se reintenta en 6 h. catver no tiene licencia explícita, por eso se descarga en vez de incluirse en el portable. Con catver real (50.368 entradas): unas 24.000 son Casino (Slot Machine, Gambling, Electromechanical…) y unas 13.000 no son juegos.
+  - **Biblioteca** (`gestor_biblioteca.py`/`_ui.py`): vista por estilo y `eliminar_juegos` con un respaldo por sistema. Salta los juegos que comparten carpeta con otro que no se elimina, reintenta juego por juego si un archivo está en uso y exige RetroBat cerrado. «Sin estilo» y «No es un juego» piden una segunda confirmación.
+  - **Cargar sistemas** (`gestor_cargar_estilos.py` + pyw): columna Estilo, diálogo «Estilos…», `estilos_excluidos` en las preferencias (`guardar_instalacion` ahora las conserva). Si no se pudo saber el estilo y hay estilos excluidos, no importa solo.
+- Verificado: 194 pruebas (4 omitidas) y pruebas de ventana leyendo widgets. Revisión de código: se corrigieron los 13 hallazgos o se dejaron explicados. Portable 54 oficial: arranque OK.
+- Pendiente: prueba en el RetroBat real (ver Estado).
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/categorias-todo, commit dd9f84c. Portable 54 en `dist/` con acceso en el Escritorio. Hallazgo de la revisión no corregido: el borrado masivo toma la marca del archivo al confirmar, no al listar (riesgo bajo).
+
 ## 2026-12-01 — Claude · Cierre de sesión (Gestores 48 a 53)
 - Hecho: en esta sesión salieron seis versiones del Gestor. 48: intros y música desde carpetas. 49: música a OGG y complemento FFmpeg, que se descarga o se instala desde el ejecutable. 50 y 51: actualización automática sin preguntar. 52: categorías por estilo sin versiones repetidas, con prioridad arcade. 53: categorías sueltas en el menú principal y con nombre en inglés. Cada una tiene su entrada abajo.
 - Pendiente: probar todo en un RetroBat real (intro completa, música OGG, categorías en el menú principal sin repetidos y juegos sin estilo). Los pasos están en Estado.
