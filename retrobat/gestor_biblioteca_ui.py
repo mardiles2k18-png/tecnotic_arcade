@@ -10,12 +10,12 @@ from gestor_biblioteca import (agrupar_por_estilo, editar_nombre, eliminar_juego
                                plan_eliminar)
 from gestor_duplicados import Entrada, guardar_respaldo, marca_archivo
 from gestor_estilos import NO_ES_JUEGO, SIN_ESTILO
-from gestor_preparar import categoria_juego, juegos_instalados
+from gestor_preparar import SIN_CARPETA, categoria_juego, juegos_instalados
 from gestor_preparar_ui import PanelEstado
 
 TODOS = "Todos los sistemas"
-CARPETAS = "Carpetas"
-ESTILOS = "Estilo de juego"
+CARPETAS = "Carpeta"
+ESTILOS = "Categoría (estilo)"
 
 
 class PanelBiblioteca(ttk.Frame):
@@ -44,7 +44,7 @@ class PanelBiblioteca(ttk.Frame):
         self.selector.pack(side="left", padx=(6, 10))
         self.selector.bind("<<ComboboxSelected>>", lambda _: self.mostrar_juegos())
         ttk.Label(barra, text="Ver por").pack(side="left")
-        self.selector_ver = ttk.Combobox(barra, textvariable=self.ver, state="readonly", width=15,
+        self.selector_ver = ttk.Combobox(barra, textvariable=self.ver, state="readonly", width=19,
                                          values=(CARPETAS, ESTILOS))
         self.selector_ver.pack(side="left", padx=(6, 10))
         self.selector_ver.bind("<<ComboboxSelected>>", lambda _: self.cambiar_vista())
@@ -64,7 +64,7 @@ class PanelBiblioteca(ttk.Frame):
         tabla = ttk.Frame(izquierda)
         tabla.pack(fill="both", expand=True)
         self.arbol = ttk.Treeview(tabla, columns=("juegos",), show="tree headings", selectmode="browse")
-        self.arbol.heading("#0", text="Categoría / juego")
+        self.arbol.heading("#0", text="Sistema / categoría / juego")
         self.arbol.heading("juegos", text="Juegos")
         self.arbol.column("#0", width=300, minwidth=160)
         self.arbol.column("juegos", width=60, minwidth=50, anchor="center", stretch=False)
@@ -173,8 +173,8 @@ class PanelBiblioteca(ttk.Frame):
         return self.ver.get() == ESTILOS and self.estilos is not None
 
     def mostrar_juegos(self):
-        """Árbol Sistema → Categoría → Juego. La categoría es el estilo de juego o la subcarpeta, según «Ver por».
-        Con un sistema elegido arriba, el árbol empieza en la categoría."""
+        """Árbol Sistema → Categoría (estilo de juego) → Juego, o Sistema → Carpeta → Juego, según «Ver por».
+        Con un sistema elegido arriba, el árbol empieza en la categoría o carpeta."""
         consulta = self.buscar.get().strip().casefold()
         clave_sistema = self.clave_elegida()
         seleccionado = self.estado.objetivo
@@ -186,7 +186,9 @@ class PanelBiblioteca(ttk.Frame):
             self.por_sistema, key=lambda c: self.sistemas[c].nombre.casefold())
         visibles = 0
         por_estilo = self.por_estilo()
-        self.arbol.heading("#0", text="Estilo / juego" if por_estilo else "Categoría / juego")
+        vista_estilo = self.ver.get() == ESTILOS
+        self.arbol.heading("#0", text="Sistema / categoría / juego" if vista_estilo else "Sistema / carpeta / juego")
+        self.boton_categoria.configure(text="Eliminar categoría…" if vista_estilo else "Eliminar carpeta…")
         for clave in claves:
             juegos = [j for j in self.por_sistema.get(clave, ())
                       if not consulta or consulta in j.titulo.casefold() or consulta in j.ruta.name.casefold()]
@@ -222,7 +224,8 @@ class PanelBiblioteca(ttk.Frame):
         else:
             total = len(self.juegos) if not clave_sistema else len(self.por_sistema[clave_sistema])
             filtro = f" · {visibles} coinciden con la búsqueda" if consulta else ""
-            ayuda = ("Elige un sistema, una categoría o un juego para ver su estado o eliminarlo.")
+            grupo = "una categoría" if vista_estilo else "una carpeta"
+            ayuda = f"Elige un sistema, {grupo} o un juego para ver su estado o eliminarlo."
             nota = f" {self.nota_estilos}" if self.nota_estilos else ""
             self.resumen.set(f"{total} juegos{filtro}. {ayuda}{nota}")
         self.refrescar_botones()
@@ -362,13 +365,14 @@ class PanelBiblioteca(ttk.Frame):
         juegos = list(juegos)
         raiz = self.raiz
         sistema = self.sistemas[self.filas_sistema[fila]]
-        titulo = "Eliminar categoría"
+        tipo = "categoría" if es_estilo else "carpeta"
+        titulo = f"Eliminar {tipo}"
         filtro = "\nSolo se cuentan los juegos que se ven ahora (búsqueda)." if self.buscar.get().strip() else ""
         aviso = ("\n\nAtención: este grupo tiene BIOS y archivos de sistema, no juegos. Otros juegos pueden "
                  "necesitarlos para funcionar." if es_estilo and nombre == NO_ES_JUEGO else "")
         if not messagebox.askyesno(
             titulo,
-            f"¿Eliminar los {len(juegos)} juegos de la categoría «{nombre}» de {sistema.nombre}?{filtro}{aviso}\n\n"
+            f"¿Eliminar los {len(juegos)} juegos de la {tipo} «{nombre}» de {sistema.nombre}?{filtro}{aviso}\n\n"
             "Los archivos se moverán a un respaldo recuperable (botón Respaldos…).", parent=self,
         ):
             return
@@ -385,7 +389,7 @@ class PanelBiblioteca(ttk.Frame):
             icon="warning", default="no", parent=self,
         ):
             return
-        carpeta = None if es_estilo or nombre == "Sin categoría" else sistema.carpeta / nombre
+        carpeta = None if es_estilo or nombre == SIN_CARPETA else sistema.carpeta / nombre
 
         instalados = [juego.ruta for juego in self.juegos]
 
@@ -436,7 +440,7 @@ def calcular_estilos(raiz, juegos, informar, previos=None):
 
 
 def quitar_carpeta_vacia(carpeta):
-    """Quita la carpeta de una categoría si quedó vacía (subcarpetas vacías incluidas). Nunca borra archivos."""
+    """Quita una carpeta de juegos si quedó vacía (subcarpetas vacías incluidas). Nunca borra archivos."""
     try:
         for sub in sorted((c for c in carpeta.rglob("*") if c.is_dir()), key=lambda c: len(c.parts), reverse=True):
             sub.rmdir()

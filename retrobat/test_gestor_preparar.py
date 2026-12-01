@@ -159,7 +159,7 @@ class PrepararTest(Instalacion):
     def test_titulo_de_teknoparrot_desde_el_perfil(self):
         juego = self.juego("DBZ.teknoparrot")
         self.assertEqual(juego.titulo, "Dragon Ball Zenkai Battle Royale")
-        self.assertEqual(prep.categoria_juego(juego), "Sin categoría")
+        self.assertEqual(prep.categoria_juego(juego), "Sin carpeta")
 
 
 class SistemaTest(Instalacion):

@@ -95,6 +95,7 @@ class PanelBibliotecaTest(BibliotecaEstilosTest):
         self.elegir("MAME", "Casino")
         self.assertEqual(str(self.panel.boton_sistema["state"]), "normal")
         self.assertEqual(str(self.panel.boton_categoria["state"]), "normal")
+        self.assertEqual(self.panel.boton_categoria["text"], "Eliminar categoría…")
         self.assertEqual(str(self.panel.boton_borrar["state"]), "disabled")
         self.elegir("MAME", "Casino", "Slots")
         self.assertEqual(str(self.panel.boton_borrar["state"]), "normal")
@@ -112,12 +113,14 @@ class PanelBibliotecaTest(BibliotecaEstilosTest):
     def test_eliminar_categoria_por_carpeta_quita_la_carpeta_vacia(self):
         self.panel.ver.set(ui.CARPETAS)
         self.panel.actualizar()
-        self.assertEqual(self.hijos("Super Nintendo"), ["Plataformas", "Sin categoría"])
+        self.assertEqual(self.panel.boton_categoria["text"], "Eliminar carpeta…")
+        self.assertEqual(self.panel.arbol.heading("#0", "text"), "Sistema / carpeta / juego")
+        self.assertEqual(self.hijos("Super Nintendo"), ["Plataformas", "Sin carpeta"])
         self.elegir("Super Nintendo", "Plataformas")
         self.panel.quitar_categoria()
         self.assertFalse((self.snes.carpeta / "Plataformas").exists())
         self.assertTrue((self.snes.carpeta / "smw.sfc").exists())
-        self.assertEqual(self.hijos("Super Nintendo"), ["Sin categoría"])
+        self.assertEqual(self.hijos("Super Nintendo"), ["Sin carpeta"])
 
     def test_eliminar_juego_y_sistema(self):
         self.panel.actualizar()

@@ -222,12 +222,12 @@ class Gestor(tk.Tk):
         normal.columnconfigure(1, weight=1)
         normal.rowconfigure(2, weight=1)
         self.carpeta(normal, 0, "Origen de los juegos a importar", self.origen, self.detectar_origen)
-        ttk.Label(normal, text="Categoría en RetroBat (opcional)").grid(row=1, column=0, sticky="w")
+        ttk.Label(normal, text="Carpeta dentro del sistema (opcional)").grid(row=1, column=0, sticky="w")
         categorias = ttk.Frame(normal)
         categorias.grid(row=1, column=1, sticky="ew", padx=8, pady=4)
         self.selector_categoria = ttk.Combobox(categorias, textvariable=self.categoria)
         self.selector_categoria.pack(side="left", fill="x", expand=True)
-        ttk.Button(categorias, text="Nueva categoría…", command=self.crear_categoria).pack(side="right", padx=(6, 0))
+        ttk.Button(categorias, text="Nueva carpeta…", command=self.crear_categoria).pack(side="right", padx=(6, 0))
         self.boton_verificar = ttk.Button(normal, text="Verificar juegos", command=self.previsualizar)
         self.boton_verificar.grid(row=1, column=2)
 
@@ -426,9 +426,9 @@ class Gestor(tk.Tk):
         if self.ocupado:
             return
         if not sistema:
-            messagebox.showinfo("Nueva categoría", "Selecciona primero el sistema de RetroBat.", parent=self)
+            messagebox.showinfo("Nueva carpeta", "Selecciona primero el sistema de RetroBat.", parent=self)
             return
-        nombre = simpledialog.askstring("Nueva categoría", f"Nombre de la categoría de {sistema.nombre}",
+        nombre = simpledialog.askstring("Nueva carpeta", f"Nombre de la carpeta de juegos de {sistema.nombre}",
                                         initialvalue=self.categoria.get(), parent=self)
         if not nombre:
             return
@@ -438,19 +438,19 @@ class Gestor(tk.Tk):
                     or Path(nombre).suffix.lower() in sistema.extensiones):
                 raise ValueError("Elige un nombre que RetroBat pueda mostrar como carpeta de juegos.")
         except ValueError as error:
-            messagebox.showerror("Nueva categoría", str(error), parent=self)
+            messagebox.showerror("Nueva carpeta", str(error), parent=self)
             return
 
         def terminar(_):
             if self.sistemas.get(self.sistema.get()) == sistema:
                 self.cargar_categorias()
                 self.categoria.set(nombre)
-            messagebox.showinfo("Categoría lista",
-                                "Importa juegos a esta categoría y actualiza la lista de juegos en RetroBat.",
+            messagebox.showinfo("Carpeta lista",
+                                "Importa juegos a esta carpeta y actualiza la lista de juegos en RetroBat.",
                                 parent=self)
 
         destino = sistema.carpeta / nombre
-        self.ejecutar(lambda: destino.mkdir(parents=True, exist_ok=True), terminar, "Creando categoría…")
+        self.ejecutar(lambda: destino.mkdir(parents=True, exist_ok=True), terminar, "Creando carpeta…")
 
     def carpeta(self, panel, fila, titulo, variable, despues=None):
         def elegir():
@@ -1754,7 +1754,7 @@ class Gestor(tk.Tk):
         botones = ttk.Frame(ventana, padding=8)
         botones.pack(side="bottom", fill="x")
         tabla = ttk.Treeview(ventana, columns=("juegos", "bios"), show="tree headings", selectmode="browse")
-        tabla.heading("#0", text="Sistema" if solo_bios else "Sistema / categoría / juego")
+        tabla.heading("#0", text="Sistema" if solo_bios else "Sistema / carpeta / juego")
         tabla.heading("juegos", text="Juegos")
         tabla.heading("bios", text="Estado de BIOS")
         tabla.column("#0", width=330)

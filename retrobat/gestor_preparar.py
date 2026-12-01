@@ -170,13 +170,16 @@ def titulo_teknoparrot(raiz, ruta):
     return ""
 
 
+SIN_CARPETA = "Sin carpeta"
+
+
 def categoria_juego(juego):
-    """Primera carpeta dentro del sistema (categoría de RetroBat) o «Sin categoría»."""
+    """Primera carpeta dentro del sistema (carpeta de juegos en RetroBat) o «Sin carpeta»."""
     try:
         partes = juego.ruta.parent.relative_to(juego.sistema.carpeta).parts
     except ValueError:
         partes = ()
-    return partes[0] if partes else "Sin categoría"
+    return partes[0] if partes else SIN_CARPETA
 
 
 def entradas_sistema(sistema):
