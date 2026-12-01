@@ -21,7 +21,8 @@ class PanelCategorias(ttk.Frame):
         cuaderno.add(self, text="Categorías")
 
         ttk.Label(self, wraplength=900, text=(
-            "Marca las categorías que quieres ver en el arcade, por ejemplo Lucha o Vertical arcade. Cada "
+            "Marca las categorías que quieres ver en el arcade, por ejemplo Fighting o Vertical Arcade. Aparecen en "
+            "el menú principal junto a los sistemas, con su nombre de arcade en inglés. Cada "
             "juego aparece una sola vez: si hay varias versiones, se usa la de arcade y, entre ellas, la "
             "original de Mundo o USA.")).pack(fill="x")
         abajo = ttk.Frame(self)
@@ -89,7 +90,9 @@ class PanelCategorias(ttk.Frame):
             if not categoria.grupos and categoria.clave not in self.activas:
                 continue
             fila = self.tabla.insert("", "end", values=(
-                MARCADA if categoria.clave in self.activas else VACIA, categoria.nombre,
+                MARCADA if categoria.clave in self.activas else VACIA,
+                f"{categoria.nombre} ({categoria.ayuda})" if categoria.ayuda and categoria.ayuda != categoria.nombre
+                else categoria.nombre,
                 len(categoria.grupos), categoria.descartadas or "—"))
             self.filas[fila] = categoria
             if seleccion is not None and seleccion.clave == categoria.clave:
@@ -101,7 +104,7 @@ class PanelCategorias(ttk.Frame):
             texto += f" No se muestran {vacias} categoría(s) sin juegos."
         if self.analisis.sin_genero:
             texto += (f" Ojo: {self.analisis.sin_genero} juegos no tienen estilo en sus fichas y no entran en "
-                      "ninguna categoría (salvo Vertical arcade). Descarga sus fichas en RetroBat con el Scraper "
+                      "ninguna categoría (salvo Vertical Arcade). Descarga sus fichas en RetroBat con el Scraper "
                       "y vuelve a revisar.")
         self.detalle.set(texto)
         self.botones()

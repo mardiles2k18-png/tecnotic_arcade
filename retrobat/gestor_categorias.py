@@ -31,9 +31,18 @@ SISTEMAS_ARCADE = frozenset({
 # Géneros que RetroBat ya muestra en sus propias colecciones de control (pistola, volante…) o que no
 # son un estilo de juego.
 GENEROS_EXCLUIDOS = frozenset({32, 33, 34, 35, 413, 2974, 34})
+# En el arcade las categorías se ven con el nombre en inglés que usan los muebles arcade.
+NOMBRES_ARCADE = {
+    14: "Fighting", 1: "Beat'em Up", 79: "Shoot'em Up", 2646: "Shooter", 7: "Platform", 28: "Racing",
+    685: "Sports", 26: "Puzzle", 10: "Action", 13: "Adventure", 8: "RPG", 27: "Strategy", 40: "Simulation",
+    31: "Pinball", 425: "Music & Dance", 2649: "Quiz", 320: "Casino", 42: "Card Games", 33: "Board Games",
+    39: "Various", 34: "Compilation", 30: "Educational", 171: "Casual", 2648: "Hunting & Fishing",
+    2650: "Animal Sports", 3511: "Thinking",
+}
+# clave, nombre en el arcade, explicación en español para el Gestor
 ESPECIALES = (
-    ("vertical", "Vertical arcade"),
-    ("runandgun", "Tipo Metal Slug (Run and Gun)"),
+    ("vertical", "Vertical Arcade", "juegos de pantalla vertical"),
+    ("runandgun", "Run and Gun", "tipo Metal Slug"),
 )
 RUN_AND_GUN = frozenset({3026, 2903})  # Shooter / Run and Gun, Shooter / Run and Shoot
 REGIONES = (("world", 0), ("mundo", 0), ("usa", 1), ("us", 1), ("america", 1), ("europe", 2), ("euro", 2),
@@ -76,9 +85,10 @@ class Grupo:
 @dataclass
 class Categoria:
     clave: str
-    nombre: str
+    nombre: str  # como se ve en el arcade (inglés)
     archivo: str
     auto: str | None  # colección automática equivalente de RetroBat («_fight», «vertical»)
+    ayuda: str = ""  # en español, solo para el Gestor
     grupos: list = field(default_factory=list)
 
     @property
@@ -277,17 +287,21 @@ def _nombre_auto(genero):
 
 
 def _nombre_archivo(nombre):
-    archivo = re.sub(r"\s*,\s*", " y ", nombre).strip()
+    archivo = re.sub(r"\s*,\s*", " & ", nombre).strip()
     nombre_seguro(archivo)
     return archivo
 
 
 def lista_categorias(generos):
-    categorias = [Categoria(f"g{g.id}", g.nombre_es, _nombre_archivo(g.nombre_es), _nombre_auto(g))
-                  for g in generos.values() if g.padre is None and g.id not in GENEROS_EXCLUIDOS]
+    categorias = []
+    for g in generos.values():
+        if g.padre is not None or g.id in GENEROS_EXCLUIDOS:
+            continue
+        nombre = _nombre_archivo(NOMBRES_ARCADE.get(g.id) or g.nombre_en or g.nombre_es)
+        categorias.append(Categoria(f"g{g.id}", nombre, nombre, _nombre_auto(g), g.nombre_es))
     categorias.sort(key=lambda c: c.nombre.casefold())
-    categorias += [Categoria(clave, nombre, _nombre_archivo(nombre), "vertical" if clave == "vertical" else None)
-                   for clave, nombre in ESPECIALES]
+    categorias += [Categoria(clave, nombre, _nombre_archivo(nombre), "vertical" if clave == "vertical" else None,
+                             ayuda) for clave, nombre, ayuda in ESPECIALES]
     return categorias
 
 
@@ -407,6 +421,9 @@ def guardar(raiz, analisis, activas, elecciones):
     apagar = {c.auto for c in nuevas if c.auto}
     automaticas = [n for n in _lista(valor("CollectionSystemsAuto")) if n not in apagar]
     fijar("CollectionSystemsCustom", ",".join(personalizadas))
+    if nuevas:
+        # Cada categoría como un sistema más del menú principal, no dentro de una carpeta «Colecciones».
+        fijar("UseCustomCollectionsSystemEx", "false")
     if config.findall("string[@name='CollectionSystemsAuto']"):  # si no existe, RetroBat usa sus valores
         fijar("CollectionSystemsAuto", ",".join(automaticas))
     guardar_ajustes(raiz, archivo, original, config)

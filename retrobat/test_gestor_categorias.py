@@ -105,9 +105,9 @@ class CategoriasTest(unittest.TestCase):
 
     def test_categorias_salen_de_los_generos_de_retrobat_y_especiales(self):
         claves = {c.clave: c.nombre for c in self.analisis().categorias}
-        self.assertEqual(claves["g14"], "Lucha")
-        self.assertEqual(claves["vertical"], "Vertical arcade")
-        self.assertEqual(claves["runandgun"], "Tipo Metal Slug (Run and Gun)")
+        self.assertEqual(claves["g14"], "Fighting")
+        self.assertEqual(claves["vertical"], "Vertical Arcade")
+        self.assertEqual(claves["runandgun"], "Run and Gun")
         self.assertNotIn("g32", claves)  # pistola: tiene su propia colección en RetroBat
 
     def test_pelea_queda_sin_repetidos_y_con_la_version_arcade(self):
@@ -147,15 +147,16 @@ class CategoriasTest(unittest.TestCase):
                       '<string name="ThemeSet" value="es-theme-carbon" /></config>')
         analisis = self.analisis()
         cat.guardar(self.raiz, analisis, {"g14", "vertical"}, {})
-        coleccion = self.raiz / "emulationstation/.emulationstation/collections/custom-Lucha.cfg"
+        coleccion = self.raiz / "emulationstation/.emulationstation/collections/custom-Fighting.cfg"
         lineas = coleccion.read_text(encoding="utf-8").splitlines()
         self.assertEqual(sorted(lineas), sorted([(self.raiz / "roms/mame/sf2.zip").as_posix(),
                                                  (self.raiz / "roms/mame/sf2ce.zip").as_posix()]))
         ajustes = ET.parse(self.raiz / "emulationstation/.emulationstation/es_settings.cfg").getroot()
         valor = {n.get("name"): n.get("value") for n in ajustes}
         self.assertEqual(valor["CollectionSystemsAuto"], "all")  # las automáticas repetidas se apagan
-        self.assertEqual(valor["CollectionSystemsCustom"].split(","), ["Mis favoritos", "Lucha", "Vertical arcade"])
+        self.assertEqual(valor["CollectionSystemsCustom"].split(","), ["Mis favoritos", "Fighting", "Vertical Arcade"])
         self.assertEqual(valor["ThemeSet"], "es-theme-carbon")
+        self.assertEqual(valor["UseCustomCollectionsSystemEx"], "false")  # sueltas en el menú principal
         self.assertEqual(cat.estado_guardado(self.raiz)["activas"], ["g14", "vertical"])
 
     def test_sin_ajuste_de_automaticas_no_lo_inventa(self):
@@ -170,23 +171,40 @@ class CategoriasTest(unittest.TestCase):
         cat.guardar(self.raiz, analisis, {"g14", "vertical"}, {})
         cat.guardar(self.raiz, analisis, {"vertical"}, {})
         carpeta = self.raiz / "emulationstation/.emulationstation/collections"
-        self.assertFalse((carpeta / "custom-Lucha.cfg").exists())
-        self.assertTrue((carpeta / "custom-Vertical arcade.cfg").exists())
-        respaldos = list((self.raiz / "user/tecnotics-gestor/categorias-retiradas").rglob("custom-Lucha.cfg"))
+        self.assertFalse((carpeta / "custom-Fighting.cfg").exists())
+        self.assertTrue((carpeta / "custom-Vertical Arcade.cfg").exists())
+        respaldos = list((self.raiz / "user/tecnotics-gestor/categorias-retiradas").rglob("custom-Fighting.cfg"))
         self.assertEqual(len(respaldos), 1)
         ajustes = ET.parse(self.raiz / "emulationstation/.emulationstation/es_settings.cfg").getroot()
         valor = {n.get("name"): n.get("value") for n in ajustes}
-        self.assertEqual(valor["CollectionSystemsCustom"], "Vertical arcade")
+        self.assertEqual(valor["CollectionSystemsCustom"], "Vertical Arcade")
+
+    def test_cambio_de_nombre_retira_la_coleccion_vieja(self):
+        analisis = self.analisis()
+        carpeta = self.raiz / "emulationstation/.emulationstation/collections"
+        carpeta.mkdir(parents=True)
+        (carpeta / "custom-Lucha.cfg").write_text("vieja\n", encoding="utf-8")
+        estado = self.raiz / "user/tecnotics-gestor/categorias.json"
+        estado.parent.mkdir(parents=True)
+        estado.write_text('{"activas": ["g14"], "elecciones": {}, "propias": {"g14": "Lucha"}}', encoding="utf-8")
+        self.escribir("emulationstation/.emulationstation/es_settings.cfg",
+                      '<config><string name="CollectionSystemsCustom" value="Lucha" /></config>')
+        cat.guardar(self.raiz, analisis, {"g14"}, {})
+        self.assertFalse((carpeta / "custom-Lucha.cfg").exists())
+        self.assertTrue((carpeta / "custom-Fighting.cfg").exists())
+        valor = {n.get("name"): n.get("value")
+                 for n in ET.parse(self.raiz / "emulationstation/.emulationstation/es_settings.cfg").getroot()}
+        self.assertEqual(valor["CollectionSystemsCustom"], "Fighting")
 
     def test_nombre_con_coma_se_ajusta(self):
         analisis = self.analisis()
-        self.assertEqual(self.categoria(analisis, "g28").archivo, "Carreras y Conducción")
+        self.assertEqual(self.categoria(analisis, "g28").archivo, "Racing")
 
     def test_no_pisa_una_coleccion_del_usuario_con_el_mismo_nombre(self):
-        self.escribir("emulationstation/.emulationstation/collections/custom-Lucha.cfg", "mia\n")
+        self.escribir("emulationstation/.emulationstation/collections/custom-Fighting.cfg", "mia\n")
         with self.assertRaises(ValueError):
             cat.guardar(self.raiz, self.analisis(), {"g14"}, {})
-        self.assertEqual((self.raiz / "emulationstation/.emulationstation/collections/custom-Lucha.cfg")
+        self.assertEqual((self.raiz / "emulationstation/.emulationstation/collections/custom-Fighting.cfg")
                          .read_text(encoding="utf-8"), "mia\n")
 
     def test_no_guarda_con_retrobat_abierto(self):
