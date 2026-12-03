@@ -1,9 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-01
+**Última actualización:** 2026-12-03
 
 ## En qué estamos
+
+- **Gestor 57:** publicado y con acceso verificado en el Escritorio. En **Configurar RetroBat → Complementos de Windows → Instalar complementos…** prepara Visual C++ x86 y x64, DirectX clásico, .NET Framework 3.5 y 4.8, XNA 4.0, OpenAL y DirectPlay. Usa internet y pide permiso de administrador una vez. Pasaron 205 pruebas y se omitieron 4. Se verificaron el menú, las descargas y el arranque del portable. Falta ejecutar la instalación completa en el arcade. Código en codex/gestor-arcade-33, commit d4b39f3. [Portable 57](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-57-d4b39f3)
 
 - **Gestor 56:** publicado y en el Escritorio. «Categoría» quedó solo para el estilo de juego (lo que aparece en el menú de RetroBat) y «carpeta» para las subcarpetas de un sistema, en Cargar sistemas, Biblioteca y BIOS. Código en codex/gestor-arcade-33, commit f362a63. Pasaron 212 pruebas y se omitieron 4.
 
