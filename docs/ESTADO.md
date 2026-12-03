@@ -44,13 +44,10 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Probar el Gestor 54 en el RetroBat real. Con RetroBat cerrado: Configurar → Categorías → «Revisar juegos» y abrir RetroBat para confirmar que las categorías están en el menú principal. Biblioteca → Ver por estilo: revisar Casino y probar a retirar un estilo (se puede deshacer en Respaldos). Cargar sistemas con una carpeta MAME: excluir Casino con «Estilos…».
-1. Probar las Categorías del Gestor 53 en un RetroBat real con RetroBat cerrado: revisar, activar Fighting y Vertical Arcade, guardar y abrir RetroBat. Confirmar que salen en el menú principal (no agrupadas), sin repetidos, y que las rutas absolutas de `custom-*.cfg` se reconocen. Ver cuántos juegos quedan sin estilo (falta de fichas).
-1. Probar el Gestor 49 en un RetroBat real: importar una carpeta de intros y otra de música (mp3 y m4a), encender RetroBat y comprobar que la intro se ve completa y suena la música. Confirmar si RetroBat admite música por sistema.
-1. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` con el Gestor 47 y revisar la bitácora si algo falla. El disco E: tuvo errores el 26-11: si vuelven, revisarlo con chkdsk.
-2. Verificar con el portable actualizado la carga de uno o varios juegos de TeknoParrot y el aviso de acceso denegado. Probar también el Gestor en el arcade, incluida una consolidación con el Gestor 45 desde discos reales y una migración entre instalaciones y la importación y retiro de un tema de prueba.
-3. Probar las cuatro adaptaciones en RetroBat y revisar visualmente los logos, las pantallas de carga y cualquier marca que aparezca en pantalla.
-4. Validar el arranque, el PIN y la restauración de Modo arcade en el equipo dedicado. Confirmar la edición de Windows y si TeknoParrot admite palanca y cruceta simultáneas.
+1. Probar **Complementos de Windows** del Gestor 57 en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
+2. Validar RetroBat en el equipo real. Revisar Fighting y Vertical Arcade en el menú principal (sin duplicados, rutas reconocidas y juegos sin estilo), la importación de intros y música (MP3 y M4A, duración y música por sistema), y los logos y pantallas de carga de los cuatro temas. Probar también importar y retirar un tema.
+3. Validar en el equipo dedicado el arranque, el PIN, la restauración del Modo arcade y la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
+4. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` y revisar la bitácora si falla. Validar la consolidación desde discos reales y la migración entre instalaciones. Revisar el disco E: si vuelven los errores del 26 de noviembre.
 5. Revisar el PR #4 y verificar el paso de una versión anterior a la 41 desde el actualizador.
 
 ## Bloqueos o dudas abiertas

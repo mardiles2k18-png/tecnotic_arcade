@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-03 — Codex · Cierre de sesión del Gestor 57
+
+- Hecho: se confirmó que el Gestor 56 solo instalaba FFmpeg. El 57 añade **Configurar RetroBat → Complementos de Windows**, con instalación automática de los componentes compartidos y un resumen de lo instalado, lo pendiente y los reinicios necesarios. Se publicó el portable y se verificó el nuevo acceso en el Escritorio.
+- Verificado: 205 pruebas pasaron y 4 se omitieron. Se comprobó el menú, la cancelación, las descargas y el arranque del portable. GitHub Actions compiló y publicó la versión.
+- Pendiente: ejecutar la instalación completa en el arcade y comprobar el arranque de sus juegos de Windows desde RetroBat.
+- Notas para el otro agente: turno libre. Código en `codex/gestor-arcade-33`, commit `d4b39f3`. [Portable 57](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-57-d4b39f3)
+
 ## 2026-12-01 — Claude · Gestor 56: «carpeta» y «categoría» ya no se confunden
 - Hecho: el usuario pidió que se vean igual en todo el Gestor, para no volver a confundirse con «Sin categoría». Ahora **categoría** es solo el estilo de juego (lo que va al menú de RetroBat) y **carpeta** es la subcarpeta dentro de un sistema. Cambios: en Cargar sistemas, «Carpeta dentro del sistema (opcional)» y «Nueva carpeta…». En la Biblioteca, «Ver por: Categoría (estilo) / Carpeta», «Sin carpeta» y el botón «Eliminar categoría…» o «Eliminar carpeta…» según la vista. En BIOS se aplica el mismo criterio. Se revisaron las demás pestañas: Configurar RetroBat → Categorías, la columna Estilo de Cargar sistemas y los duplicados ya usaban el estilo o no muestran categorías.
 - Verificado: 212 pruebas (4 omitidas). El Gestor abre como 56 con los textos nuevos, leídos desde los widgets.
