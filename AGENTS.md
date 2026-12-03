@@ -149,3 +149,25 @@ Rules:
 
 Gemini participa mediante Google Antigravity con las mismas reglas de turno y memoria compartida de este archivo. Inclúyelo donde el protocolo enumera a Claude y Codex. Si otro agente tiene el turno, espera a que esté libre o a que el usuario autorice el traspaso. Registra las sesiones como Gemini, firma los commits con [gemini] y usa /graphify . --update al cerrar si cambiaron documentos o ideas. Las skills están en .agents/skills.
 <!-- gemini:fin -->
+
+<!-- agentes:inicio -->
+## Agentes del equipo
+
+<!-- agentes:version 2 -->
+
+Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos a los que se les **derivan** tareas. Este proyecto no las hace por su cuenta: da la instrucción y el agente entrega el resultado.
+
+<!-- agente:creative-studio -->
+- **Creative Studio** (`tecnotics-creative-studio`), agente de diseño del equipo. Se le deriva todo lo que se ve: pantallas, páginas, íconos, logos, afiches, presentaciones y videos. Este proyecto no diseña por su cuenta: da la instrucción y Creative Studio lo hace con su equipo de IA y Canva. Canva se usa desde Creative Studio, no desde aquí.
+  En el pedido indica: qué se necesita, para qué es, para cuándo, en qué se verá (celular, PC, impreso) y el material (archivo actual o captura, textos, tamaños). Si hay datos privados, manda datos de ejemplo. Lo entrega en su `docs/encargos/entregas/` y este proyecto lo integra.
+<!-- agente:tecnotics-platform -->
+- **Tecnotics Platform** (`tecnotics-platform`), administra todas las páginas web. Se le deriva crear, cambiar, programar o publicar cualquier página web (tecnotics.cl, La Tiendita de Nachi y las de clientes). Las ideas para una página se le pasan a Tecnotics Platform y él decide a qué página le sirven.
+<!-- agente:simon -->
+- **Simon** (`Simon_plus`), asistente personal de Mauricio. Se le deriva coordinar entre proyectos y avisar a Mauricio. Simon también deja encargos en este proyecto.
+
+**Cómo derivar una tarea:** deja un archivo en `docs/encargos/` del proyecto del agente (`<fecha>-<tema>.md`) con: Qué se pide · Para qué · Qué se entrega · Material · Límites · Respuesta del proyecto · Estado (nuevo). Luego avisa a Mauricio en una línea para que lo apruebe. No publiques en el repositorio de otro proyecto sin su OK.
+
+### Encargos de Simon
+
+Simon (el asistente de Mauricio, proyecto Simon_plus) y los otros agentes dejan pedidos en `docs/encargos/` de este proyecto. Si el usuario dice «revisa tus encargos», toma el que tenga Estado «nuevo», trabájalo con tu equipo y tus reglas, escribe la «Respuesta del proyecto» y cambia el Estado. Nada se publica ni se borra sin OK de Mauricio.
+<!-- agentes:fin -->
