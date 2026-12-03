@@ -2,6 +2,7 @@
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import json
+import queue
 import os
 from pathlib import Path
 import subprocess
@@ -39,6 +40,7 @@ from gestor_temas_ui import PanelTemas
 from gestor_medios_ui import PanelMedios
 from gestor_categorias_ui import PanelCategorias
 import gestor_complementos
+import gestor_juegos_windows
 import gestor_cargar_estilos
 import threading
 from gestor_preparar_ui import PanelEstado
@@ -194,6 +196,7 @@ class Gestor(tk.Tk):
         self.panel_medios = PanelMedios(secciones, self,
                                         intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
         self.panel_categorias = PanelCategorias(secciones, self)
+        self.iniciar_complementos_windows(secciones)
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.
         self.estado_carga = None
@@ -2164,6 +2167,62 @@ class Gestor(tk.Tk):
             if archivo:
                 subprocess.Popen(["notepad.exe", archivo])
         self.operar(editar)
+
+    def iniciar_complementos_windows(self, secciones):
+        panel = ttk.Frame(secciones, padding=16)
+        secciones.add(panel, text="Complementos de Windows")
+        ttk.Label(panel, text="Preparar Windows para juegos").pack(anchor="w")
+        ttk.Label(
+            panel, wraplength=600, justify="left",
+            text="Instala Visual C++ de 32 y 64 bits, DirectX clásico, .NET Framework 3.5 y 4.8, XNA, OpenAL y DirectPlay. "
+                 "Se requiere internet y permiso de administrador. Algunos juegos tienen requisitos propios.",
+        ).pack(anchor="w", pady=(8, 12))
+        estado = tk.StringVar()
+        boton = ttk.Button(panel, text="Instalar complementos…")
+        boton.pack(anchor="w")
+        ttk.Label(panel, textvariable=estado, wraplength=600).pack(anchor="w", pady=(12, 0))
+
+        def instalar():
+            if not messagebox.askyesno(
+                "Complementos de Windows",
+                "¿Instalar los complementos en este equipo? Windows pedirá permiso de administrador.",
+                parent=self,
+            ):
+                return
+            boton.state(["disabled"])
+            estado.set("Instalación en curso. El progreso aparecerá en una ventana de Windows.")
+            resultado = queue.SimpleQueue()
+
+            def trabajar():
+                try:
+                    resultado.put(gestor_juegos_windows.instalar())
+                except (OSError, ValueError) as error:
+                    resultado.put(str(error))
+
+            def revisar():
+                try:
+                    codigo = resultado.get_nowait()
+                except queue.Empty:
+                    self.after(200, revisar)
+                    return
+                boton.state(["!disabled"])
+                avisos = {
+                    0: "Complementos listos.",
+                    gestor_juegos_windows.REINICIAR: "Complementos listos. Reinicia Windows para aplicar los cambios.",
+                    gestor_juegos_windows.CON_ERRORES: "Quedaron complementos pendientes. Puedes volver a intentar.",
+                    gestor_juegos_windows.CANCELADO: "Se canceló el permiso de administrador.",
+                    21: "Ya hay una instalación de complementos en curso.",
+                }
+                estado.set(avisos.get(codigo, f"No se pudo completar la instalación ({codigo})."))
+
+            threading.Thread(target=trabajar, daemon=True).start()
+            self.after(200, revisar)
+
+        boton.configure(command=instalar)
+        if not gestor_juegos_windows.windows_compatible():
+            boton.state(["disabled"])
+            estado.set("Disponible en Windows 10 y 11 de 64 bits (x64).")
+
 
     def configurar(self):
         def abrir(raiz):

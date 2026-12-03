@@ -242,6 +242,12 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+### Gestor Arcade Tecnoticis 57 · Complementos para juegos de Windows
+
+- En **Configurar RetroBat → Complementos de Windows**, el botón **Instalar complementos…** prepara este PC con una sola aprobación de administrador.
+- Instala Visual C++ x86 y x64 (2005, 2008, 2010, 2012, 2013 y v14), DirectX de junio de 2010, .NET Framework 3.5 y 4.8, XNA 4.0 y OpenAL, y activa DirectPlay. Requiere internet y muestra el resultado de cada componente, incluido un reinicio pendiente.
+- Se verificó la integración del menú y el comando de instalación sin modificar Windows. Queda pendiente la instalación completa en un arcade de prueba.
+
 ### Gestor Arcade Tecnoticis 43 · Respaldo incremental
 
 - En **Migrar RetroBat**, el destino puede ser otra instalación o una carpeta de respaldo, incluso nueva.
