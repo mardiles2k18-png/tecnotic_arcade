@@ -1,0 +1,7 @@
+{
+  "cloudflare": {
+    "url": "https://github.com/cloudflare/skills",
+    "ruta": "skills/cloudflare",
+    "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+  }
+}

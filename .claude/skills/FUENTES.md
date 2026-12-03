@@ -49,7 +49,7 @@ Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentaci√
 | `accessibility` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/accessibility | MIT |
 | `seo` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/seo | MIT |
 | `best-practices` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/best-practices | MIT |
-| `cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/ff191de7d903/skills/cloudflare | Apache-2.0 |
+| `cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/47dfc2ce969b/skills/cloudflare | Apache-2.0 |
 | `wrangler` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/ff191de7d903/skills/wrangler | Apache-2.0 |
 | `nextjs-on-cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/ff191de7d903/skills/nextjs-on-cloudflare | Apache-2.0 |
 | `web-design-guidelines` | disenador-grafico | Estudio | https://github.com/vercel-labs/agent-skills/tree/5a37a6329fba/skills/web-design-guidelines | MIT (declarada en cada skill) |
