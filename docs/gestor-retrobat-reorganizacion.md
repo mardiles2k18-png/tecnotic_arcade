@@ -242,6 +242,12 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+### Gestor Arcade Tecnoticis 58 · Instalar RetroBat desde Inicio
+
+- Al abrir el portable, el Gestor comprueba primero si hay una actualización propia. Si sigue abierto y no detecta RetroBat en la carpeta guardada, en la habitual o en el registro de Windows, ofrece descargar el instalador estable oficial. La acción también queda disponible en **Inicio → Instalar RetroBat…**.
+- Muestra el tamaño antes de descargar y verifica el SHA-256 antes de abrir el instalador. La ventana oficial permite elegir la carpeta, revisar la licencia y completar la instalación. Al terminar, el Gestor detecta RetroBat y guarda su ruta.
+- Se prueban la selección del instalador, la verificación de integridad y la detección posterior con una instalación simulada.
+
 ### Gestor Arcade Tecnoticis 57 · Complementos para juegos de Windows
 
 - En **Configurar RetroBat → Complementos de Windows**, el botón **Instalar complementos…** prepara este PC con una sola aprobación de administrador.

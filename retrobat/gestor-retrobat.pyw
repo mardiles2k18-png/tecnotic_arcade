@@ -40,6 +40,7 @@ from gestor_temas_ui import PanelTemas
 from gestor_medios_ui import PanelMedios
 from gestor_categorias_ui import PanelCategorias
 import gestor_complementos
+import gestor_instalar_retrobat
 import gestor_juegos_windows
 import gestor_cargar_estilos
 import threading
@@ -95,6 +96,7 @@ class Gestor(tk.Tk):
         self.geometry("1120x760")
         self.minsize(850, 580)
         self.raiz = tk.StringVar()
+        self._instalacion_retrobat_ofrecida = False
         self.origen = tk.StringVar()
         self.categoria = tk.StringVar()
         self.sistema = tk.StringVar()
@@ -167,6 +169,8 @@ class Gestor(tk.Tk):
             row=4, column=0, sticky="w", pady=8)
         ttk.Button(inicio, text="Versiones de RetroBat", command=lambda: webbrowser.open(RELEASES_RETROBAT)).grid(
             row=4, column=1, sticky="w", padx=8)
+        self.boton_instalar_retrobat = ttk.Button(inicio, text="Instalar RetroBat…", command=self.instalar_retrobat)
+        self.boton_instalar_retrobat.grid(row=4, column=2, sticky="w", padx=8)
         ttk.Button(inicio, text="Preparar un juego…", command=self.preparar_juego).grid(
             row=5, column=0, sticky="w", pady=8)
         ttk.Label(inicio, text="Abre la Biblioteca: elige un sistema y un juego para ver sus pasos (emulador, "
@@ -316,18 +320,60 @@ class Gestor(tk.Tk):
             return
         predeterminada = Path("C:/RetroBat")
         en_c = (predeterminada / "retrobat.exe").is_file()
-        if en_c and not (self.raiz.get() and (Path(self.raiz.get()) / "retrobat.exe").is_file()):
-            self.raiz.set(predeterminada.as_posix())
+        detectada = gestor_instalar_retrobat.detectar(self.raiz.get())
+        if detectada:
+            self.raiz.set(detectada.as_posix())
+        disponible = not detectada and gestor_juegos_windows.windows_compatible()
+        self.boton_instalar_retrobat.state(["!disabled" if disponible else "disabled"])
         self.estado_ruta.set(rf"C:\RetroBat · {'Instalación detectada' if en_c else 'Sin instalación detectada'}")
-        if self.raiz.get() and (Path(self.raiz.get()) / "retrobat.exe").is_file():
+        if detectada:
             self.cargar_sistemas()
         else:
-            self.estado_instalacion.set("RetroBat no se detectó. Si está en otra unidad, elige su carpeta.")
+            self.estado_instalacion.set("RetroBat no se detectó. Puedes instalarlo o elegir la carpeta donde ya lo tienes.")
             self.version_disponible.set("Pendiente de detectar la instalación.")
             self.sistemas = {}
             self.selector["values"] = ()
             self.sistema.set("")
             self.limpiar_paneles_biblioteca()
+
+    def ofrecer_instalacion_retrobat(self):
+        if (not self._instalacion_retrobat_ofrecida and not self.ocupado
+                and self.boton_instalar_retrobat.instate(["!disabled"])):
+            self.instalar_retrobat()
+
+    def instalar_retrobat(self):
+        if self.ocupado or not gestor_juegos_windows.windows_compatible():
+            return
+        if gestor_instalar_retrobat.detectar(self.raiz.get()):
+            self.comprobar_sistema()
+            return
+
+        self._instalacion_retrobat_ofrecida = True
+
+        def confirmar(paquete):
+            tamano = tamano_visible(paquete[2])
+            if not messagebox.askyesno(
+                "Instalar RetroBat",
+                f"No se detectó RetroBat en este PC. ¿Descargar el instalador oficial ({tamano}) y abrirlo?\n\n"
+                "Si ya tienes RetroBat en otra carpeta, pulsa No y elige esa carpeta en Inicio.",
+                parent=self,
+            ):
+                self.estado.set("Puedes instalar RetroBat desde Inicio.")
+                return
+
+            def terminar(raiz):
+                if raiz is None:
+                    self.estado.set("Instalación de RetroBat cancelada.")
+                    return
+                self.raiz.set(raiz.as_posix())
+                self.cargar_sistemas(guardar=True)
+
+            self.ejecutar(
+                lambda informar: gestor_instalar_retrobat.descargar_e_instalar(paquete, informar=informar),
+                terminar, "Descargando RetroBat…", con_progreso=True,
+            )
+
+        self.ejecutar(gestor_instalar_retrobat.consultar, confirmar, "Buscando el instalador oficial de RetroBat…")
 
     def guardar_instalacion(self, raiz):
         # Conserva las demás preferencias (por ejemplo, los estilos excluidos).
@@ -590,8 +636,9 @@ class Gestor(tk.Tk):
             try:
                 disponible = futuro.result()
             except (OSError, ValueError):
-                return
+                disponible = None
             if not disponible:
+                self.ofrecer_instalacion_retrobat()
                 return
             version = disponible[0]
 
@@ -688,6 +735,7 @@ class Gestor(tk.Tk):
         self.panel_teknoparrot.limpiar()
         try:
             raiz = self.raiz_retrobat()
+            self.boton_instalar_retrobat.state(["disabled"])
             self.estado_instalacion.set(f"Instalado · {raiz}")
             en_c = (Path("C:/RetroBat") / "retrobat.exe").is_file()
             self.estado_ruta.set(rf"C:\RetroBat · {'Instalación detectada' if en_c else 'Sin instalación detectada'}")
@@ -698,6 +746,8 @@ class Gestor(tk.Tk):
             self.estado_instalacion.set(f"Instalado · {self.raiz.get()}\n{error}" if instalado else str(error))
             if not instalado:
                 self.version_disponible.set("Pendiente de detectar la instalación.")
+                if gestor_juegos_windows.windows_compatible() and not gestor_instalar_retrobat.detectar():
+                    self.boton_instalar_retrobat.state(["!disabled"])
             return
         self.selector["values"] = sorted(self.sistemas)
         self.estado.set(f"{len(self.sistemas)} sistemas de RetroBat. Elige la carpeta de juegos para verificar.")
@@ -1312,7 +1362,7 @@ class Gestor(tk.Tk):
 
         threading.Thread(target=trabajar, name="complemento-ffmpeg", daemon=True).start()
         self.after(500, consultar)
-        if faltaba:
+        if faltaba and self.boton_instalar_retrobat.instate(["disabled"]):
             messagebox.showinfo(TITULO, (
                 "El Gestor necesita el complemento FFmpeg para convertir música m4a, aac, wma y opus a OGG." + chr(10) * 2 +
                 "Se está instalando en segundo plano: si hay internet se descarga y, si no, se instala la copia "
