@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-03 — Codex · Gestor 59 con migración por categorías
+
+- Hecho: la migración muestra las categorías del sistema y permite marcar una categoría o ajustar la selección juego por juego. Para los juegos sin ficha se consultan los títulos de RetroBat, las categorías de CatVer y las listas de libretro.
+- Verificado: pasaron 213 pruebas y se omitieron 4. Una prueba en la ventana de Windows reconoció `sf2.zip` como Street Fighter II con los catálogos públicos y copió únicamente los dos juegos elegidos. Se publicó el portable, se verificó la descarga y el arranque local, y se actualizó el acceso del Escritorio.
+- Pendiente: probar la migración con la biblioteca real. Algunos sets divididos de MAME requieren copiar también el ZIP padre o la BIOS que está en la carpeta de juegos.
+- Notas para el otro agente: código en `codex/gestor-arcade-33`, commit `87785d6`. [Portable 59](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-59-87785d6)
+
 ## 2026-12-03 — Codex · Cierre de sesión del Gestor 58
 
 - Hecho: en un PC sin una instalación detectada de RetroBat, el Gestor ofrece descargar y abrir el instalador oficial. La opción también aparece en **Inicio → Instalar RetroBat…**. Verifica el SHA-256 y guarda la carpeta detectada al terminar.
