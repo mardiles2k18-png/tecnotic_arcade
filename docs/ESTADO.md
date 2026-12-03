@@ -48,10 +48,10 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Probar la instalación de RetroBat desde el Gestor 58 en un PC limpio y **Complementos de Windows** en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
-2. Validar RetroBat en el equipo real. Revisar Fighting y Vertical Arcade en el menú principal (sin duplicados, rutas reconocidas y juegos sin estilo), la importación de intros y música (MP3 y M4A, duración y música por sistema), y los logos y pantallas de carga de los cuatro temas. Probar también importar y retirar un tema.
-3. Validar en el equipo dedicado el arranque, el PIN, la restauración del Modo arcade y la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
-4. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` y revisar la bitácora si falla. Validar la consolidación desde discos reales y la migración entre instalaciones. Revisar el disco E: si vuelven los errores del 26 de noviembre.
+1. Probar **Migrar RetroBat** del Gestor 59 con la biblioteca real. Verificar que aparecen las categorías de MAME, copiar una categoría con juegos elegidos y comprobar que abren en RetroBat. Revisar el ZIP padre y las BIOS si algún juego de un set dividido no arranca. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` y revisar la bitácora y el disco E: si vuelven los errores del 26 de noviembre.
+2. Probar la instalación de RetroBat desde el Gestor 59 en un PC limpio y **Complementos de Windows** en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
+3. Validar RetroBat en el equipo real. Revisar Fighting y Vertical Arcade en el menú principal (sin duplicados, rutas reconocidas y juegos sin estilo), la importación de intros y música, y los logos y pantallas de carga de los cuatro temas. Probar también importar y retirar un tema.
+4. Validar en el equipo dedicado el arranque, el PIN, la restauración del Modo arcade y la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
 5. Revisar el PR #4 y verificar el paso de una versión anterior a la 41 desde el actualizador.
 
 ## Bloqueos o dudas abiertas
