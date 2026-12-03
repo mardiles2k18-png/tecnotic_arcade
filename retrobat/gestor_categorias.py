@@ -129,8 +129,8 @@ def _recurso(raiz, nombre):
     return None
 
 
-def cargar_generos(raiz):
-    archivo = _recurso(raiz, "genres.xml")
+def cargar_generos(raiz, *, archivo=None):
+    archivo = archivo or _recurso(raiz, "genres.xml")
     if archivo is None:
         raise ValueError("No se encontró la lista de géneros de RetroBat (emulationstation\\resources\\genres.xml).")
     generos, nombres = {}, {}
@@ -178,15 +178,15 @@ def ids_de_genero(texto, generos, nombres):
                     encontrados.add(nombres[trozo.strip()])
     for identificador in list(encontrados):
         padre = generos.get(identificador)
-        while padre is not None and padre.padre:
+        while padre is not None and padre.padre and padre.padre not in encontrados:
             encontrados.add(padre.padre)
             padre = generos.get(padre.padre)
     return frozenset(encontrados)
 
 
-def cargar_arcade(raiz):
+def cargar_arcade(raiz, *, archivo=None):
     """ROMs arcade: id → (nombre real, clon de, vertical). Vacío si la instalación no trae la lista."""
-    archivo = _recurso(raiz, "arcaderoms.xml")
+    archivo = archivo or _recurso(raiz, "arcaderoms.xml")
     roms = {}
     if archivo is None:
         return roms

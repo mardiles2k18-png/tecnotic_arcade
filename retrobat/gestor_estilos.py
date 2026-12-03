@@ -22,11 +22,14 @@ import zipfile
 import zlib
 
 import gestor_complementos
-from gestor_categorias import (GENEROS_EXCLUIDOS, NOMBRES_ARCADE, RUN_AND_GUN, _es_arcade, cargar_arcade,
+from gestor_categorias import (GENEROS_EXCLUIDOS, NOMBRES_ARCADE, RUN_AND_GUN, _es_arcade, _recurso, cargar_arcade,
                                cargar_generos, clave_titulo, ids_de_genero, titulo_base)
 
 CATVER_URL = "https://raw.githubusercontent.com/AntoPISA/MAME_SupportFiles/main/catver.ini/catver.ini"
 LIBRETRO_URL = "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/genre/"
+GENEROS_URL = "https://raw.githubusercontent.com/RetroBat-Official/EmulationStation/master/resources/genres.xml"
+ARCADE_URL = ("https://raw.githubusercontent.com/RetroBat-Official/retrobat/main/"
+              "system/templates/emulationstation/arcaderoms.xml")
 VIGENCIA = 30 * 24 * 3600
 REINTENTO = 6 * 3600  # tras una descarga fallida no se vuelve a intentar en 6 horas
 LIMITE = 20_000_000
@@ -127,6 +130,8 @@ class Estilo:
     adulto: bool = False
     no_juego: bool = False
     fuente: str = ""  # «ficha», «catver», «libretro» o «» (sin datos)
+    etiqueta: str = ""  # categoría del catálogo si no existe en la lista de géneros de RetroBat
+    titulo: str = ""
 
 
 def carpeta_estilos():
@@ -213,14 +218,14 @@ def _con_padres(ids, generos):
             continue
         salida.add(identificador)
         padre = generos[identificador].padre
-        while padre and padre in generos:
+        while padre and padre in generos and padre not in salida:
             salida.add(padre)
             padre = generos[padre].padre
     return frozenset(salida)
 
 
 def leer_dat_libretro(archivo):
-    """(nombre normalizado → estilo, CRC → estilo) de una lista clrmamepro de libretro."""
+    """Índices por nombre normalizado y CRC con el título y el género de libretro."""
     por_nombre, por_crc = {}, {}
     texto = Path(archivo).read_text(encoding="utf-8", errors="replace")
     for bloque in re.finditer(r"game\s*\((.*?)\n\)", texto, re.DOTALL):
@@ -229,12 +234,13 @@ def leer_dat_libretro(archivo):
         if not genero:
             continue
         genero = genero.group(1).strip()
-        nombre = re.search(r'\bcomment\s+"([^"]+)"', cuerpo) or re.search(r'\bname\s+"([^"]+)"', cuerpo)
+        coincidencia = re.search(r'\bcomment\s+"([^"]+)"', cuerpo) or re.search(r'\bname\s+"([^"]+)"', cuerpo)
+        nombre = coincidencia.group(1) if coincidencia else ""
         if nombre:
-            por_nombre.setdefault(clave_titulo(nombre.group(1)), genero)
-            por_nombre.setdefault("~" + clave_titulo(titulo_base(nombre.group(1))), genero)
+            por_nombre.setdefault(clave_titulo(nombre), (nombre, genero))
+            por_nombre.setdefault("~" + clave_titulo(titulo_base(nombre)), ("", genero))
         for crc in re.findall(r"\bcrc\s+([0-9A-Fa-f]{8})", cuerpo):
-            por_crc.setdefault(crc.upper(), genero)
+            por_crc.setdefault(crc.upper(), (nombre, genero))
     return por_nombre, por_crc
 
 
@@ -280,15 +286,55 @@ def _crc(ruta):
 class Clasificador:
     """Decide el estilo de cada juego con las fichas, catver.ini y las listas de libretro."""
 
-    def __init__(self, raiz, *, descargar=True, abrir=None, carpeta=None):
+    def __init__(self, raiz, *, descargar=True, abrir=None, carpeta=None, raices_alternas=(), recursos_en_linea=False):
         self.raiz = Path(raiz)
-        self.generos, self.nombres = cargar_generos(self.raiz)
-        self.roms = cargar_arcade(self.raiz)
         self.descargar, self.abrir, self.carpeta = descargar, abrir, carpeta
+        self._raices = (self.raiz, *raices_alternas)
+        self._recursos_en_linea = recursos_en_linea
         self._catver = None
         self._dats = {}
         self._destino = {}
+        self._roms = None
         self.faltan = set()  # listas que no se pudieron bajar ni había guardadas
+        if recursos_en_linea:
+            self.generos, self.nombres = self._cargar_recurso("genres.xml", GENEROS_URL, cargar_generos, ({}, {}))
+        else:
+            self.generos, self.nombres = cargar_generos(self.raiz)
+
+    def _cargar_recurso(self, nombre, url, cargar, vacio):
+        for raiz in self._raices:
+            try:
+                archivo = _recurso(raiz, nombre)
+                if archivo is not None:
+                    resultado = cargar(raiz, archivo=archivo)
+                    if resultado != vacio:
+                        return resultado
+            except (OSError, ValueError, ET.ParseError):
+                continue
+        try:
+            archivo = lista_al_dia(url, nombre, descargar=self.descargar, abrir=self.abrir, carpeta=self.carpeta)
+            if archivo is not None:
+                resultado = cargar(self.raiz, archivo=archivo)
+                if resultado != vacio:
+                    return resultado
+        except (OSError, ValueError, ET.ParseError):
+            pass
+        self.faltan.add(nombre)
+        return vacio
+
+    @property
+    def roms(self):
+        if self._roms is None:
+            if self._recursos_en_linea:
+                self._roms = self._cargar_recurso("arcaderoms.xml", ARCADE_URL, cargar_arcade, {})
+            else:
+                self._roms = cargar_arcade(self.raiz)
+        return self._roms
+
+    def datos_arcade(self, sistema, ruta):
+        if _es_arcade(sistema.identificador) or _es_arcade(Path(sistema.carpeta).name):
+            return self.roms.get(Path(ruta).stem.casefold())
+        return None
 
     # ---------------------------------------------------------------- listas externas
     @property
@@ -325,7 +371,7 @@ class Clasificador:
         """Estilo del juego. `sistema` es un gestor_core.Sistema; `genero`, el texto de su ficha si la hay."""
         ruta = Path(ruta)
         arcade = _es_arcade(sistema.identificador) or _es_arcade(Path(sistema.carpeta).name)
-        rom = self.roms.get(ruta.stem.casefold()) if arcade else None
+        rom = self.datos_arcade(sistema, ruta)
         vertical = bool(rom and rom[2])
         if not genero and buscar_destino:
             genero = self.fichas_destino(sistema).get(ruta.name.casefold(), ("", "", False))[1]
@@ -339,21 +385,22 @@ class Clasificador:
                 texto = self.catver.get(rom[1])  # clon: estilo del juego original
             if texto:
                 ids, adulto, no_juego = estilo_catver(texto, self.generos)
-                return Estilo(ids, vertical, adulto, no_juego, "catver")
+                etiqueta = re.sub(r"\s*\*\s*mature\s*\*", "", texto, flags=re.IGNORECASE).strip()
+                return Estilo(ids, vertical, adulto, no_juego, "catver", etiqueta.split("/")[0].strip())
             return Estilo(frozenset(), vertical)
         por_nombre, por_crc = self.dat(sistema.identificador)
         if por_nombre or por_crc:
-            texto = (por_nombre.get(clave_titulo(ruta.stem))
-                     or por_nombre.get("~" + clave_titulo(titulo_base(ruta.stem))))
-            if texto is None and por_crc:
+            registro = (por_nombre.get(clave_titulo(ruta.stem))
+                        or por_nombre.get("~" + clave_titulo(titulo_base(ruta.stem))))
+            if registro is None and por_crc:
                 crc = _crc(ruta)
-                texto = por_crc.get(crc) if crc else None
-            if texto:
+                registro = por_crc.get(crc) if crc else None
+            if registro:
+                titulo, texto = registro
                 identificador = LIBRETRO_A_GENERO.get(texto.casefold())
                 ids = (_con_padres((identificador,), self.generos) if identificador
                        else ids_de_genero(texto, self.generos, self.nombres))
-                if ids:
-                    return Estilo(ids, False, 413 in ids, False, "libretro")
+                return Estilo(ids, False, 413 in ids, False, "libretro", texto, titulo)
         return Estilo()
 
     # ---------------------------------------------------------------- nombres y categorías

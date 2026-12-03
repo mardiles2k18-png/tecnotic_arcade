@@ -5,6 +5,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, mock
 from xml.etree import ElementTree as ET
+import zipfile
+import zlib
 
 import gestor_migracion
 from gestor_migracion import PARCIAL, aplicar_migracion, comparar_instalaciones, preparar_migracion
@@ -43,6 +45,93 @@ class MigracionTest(TestCase):
 
     def sistema(self, comparacion, clave="snes"):
         return next(sistema for sistema in comparacion.sistemas if sistema.clave == clave)
+
+    def test_categorias_de_mame_desde_catalogos_sin_fichas(self):
+        origen = self.origen.parent / "MAME"
+        destino = self.destino.parent / "Respaldo nuevo"
+        for nombre in ("sf2.zip", "mk.zip", "outrun.zip", "desconocido.zip", "1942.zip"):
+            self.escribir(origen, nombre, nombre)
+        datos = self.origen.parent / "Catalogos"
+        generos = self.escribir(datos, "genres.xml", """<genres>
+            <genre><id>14</id><nom_en>Fighting</nom_en></genre>
+            <genre><id>28</id><nom_en>Racing</nom_en></genre>
+            <genre><id>79</id><nom_en>Shoot'em Up</nom_en></genre>
+        </genres>""")
+        arcade = self.escribir(datos, "arcaderoms.xml", """<arcade>
+            <rom id="sf2" name="Street Fighter II"/>
+            <rom id="1942" name="1942" vert="true"/>
+        </arcade>""")
+        catver = self.escribir(datos, "catver.ini",
+                               "[Category]\nsf2=Fighter / Versus\nmk=Fighter / Versus\n"
+                               "outrun=Driving / Race\n1942=Shooter / Flying Vertical\n")
+        listas = {"genres.xml": generos, "arcaderoms.xml": arcade, "catver.ini": catver}
+        with mock.patch("gestor_estilos.lista_al_dia", side_effect=lambda url, nombre, **kw: listas[nombre]):
+            comparacion = comparar_instalaciones(origen, destino, clasificar=True)
+        sistema = self.sistema(comparacion, "mame")
+        juegos = {j.clave: j for j in sistema.juegos}
+        categorias = {nombre: {j.clave for j in grupo} for nombre, grupo in sistema.categorias.items()}
+        self.assertEqual(juegos["sf2.zip"].nombre, "Street Fighter II")
+        self.assertEqual(categorias["Fighting"], {"sf2.zip", "mk.zip"})
+        self.assertEqual(categorias["Racing"], {"outrun.zip"})
+        self.assertEqual(categorias["Sin categoría"], {"desconocido.zip"})
+        self.assertEqual(categorias["Vertical Arcade"], categorias["Shoot'em Up"])
+
+        for seleccion, esperados in (
+            (None, set(juegos)),
+            (categorias["Fighting"], {"sf2.zip", "mk.zip"}),
+            (categorias["Fighting"] - {"mk.zip"}, {"sf2.zip"}),
+            (categorias["Vertical Arcade"] | categorias["Shoot'em Up"], {"1942.zip"}),
+        ):
+            with self.subTest(seleccion=seleccion):
+                plan = preparar_migracion(comparacion, {"mame": seleccion})
+                self.assertCountEqual((a.destino.name for a in plan.archivos), esperados)
+
+    def test_sin_internet_conserva_categoria_y_nombre_de_ficha(self):
+        origen = self.origen.parent / "MAME"
+        destino = self.destino.parent / "Respaldo nuevo"
+        self.escribir(origen, "sf2.zip", b"rom")
+        self.escribir(origen, "gamelist.xml", """<gameList>
+            <game><path>./sf2.zip</path><name>Mi Street Fighter</name><genre>Lucha</genre></game>
+        </gameList>""")
+        with mock.patch("gestor_estilos.lista_al_dia", return_value=None):
+            comparacion = comparar_instalaciones(origen, destino, clasificar=True)
+        sistema = self.sistema(comparacion, "mame")
+        self.assertEqual(sistema.juegos[0].nombre, "Mi Street Fighter")
+        self.assertEqual(sistema.categorias, {"Lucha": list(sistema.juegos)})
+
+    def test_categoria_de_consola_reconoce_zip_renombrado_por_crc(self):
+        origen = self.origen.parent / "SNES"
+        destino = self.destino.parent / "Respaldo nuevo"
+        archivo = self.escribir(origen, "Mi juego.zip", b"")
+        contenido = b"ROM de prueba"
+        with zipfile.ZipFile(archivo, "w") as comprimido:
+            comprimido.writestr("juego.sfc", contenido)
+        datos = self.origen.parent / "Catalogos"
+        generos = self.escribir(datos, "genres.xml",
+                               "<genres><genre><id>7</id><nom_en>Platform</nom_en></genre></genres>")
+        dat = self.escribir(datos, "snes.dat", f'''game (
+    name "Super Mario World (USA)"
+    genre "Platform"
+    rom ( name "Super Mario World (USA).sfc" size {len(contenido)} crc {zlib.crc32(contenido):08X} )
+)
+''')
+        with mock.patch("gestor_estilos.lista_al_dia", side_effect=[generos, dat]):
+            comparacion = comparar_instalaciones(origen, destino, clasificar=True)
+        sistema = self.sistema(comparacion)
+        self.assertEqual(sistema.categorias, {"Platform": list(sistema.juegos)})
+        self.assertEqual(sistema.juegos[0].nombre, "Super Mario World (USA)")
+
+    def test_ficha_invalida_de_sistema_incompatible_no_frena_la_migracion(self):
+        solo_snes = SISTEMAS.split("<system><name>megadrive")[0] + "</systemList>"
+        self.escribir(self.destino, "emulationstation/.emulationstation/es_systems.cfg", solo_snes)
+        self.escribir(self.origen, "roms/megadrive/Juego.md", b"otro juego")
+        self.escribir(self.origen, "roms/megadrive/gamelist.xml", "<gameList><game")
+        self.escribir(self.origen, "roms/snes/Juego.sfc", b"juego nuevo")
+        with mock.patch("gestor_estilos.lista_al_dia", return_value=None):
+            comparacion = comparar_instalaciones(self.origen, self.destino, clasificar=True)
+        self.assertEqual(self.sistema(comparacion, "megadrive").estado, "no_compatible")
+        plan = preparar_migracion(comparacion, {"snes": None})
+        self.assertEqual([a.destino.name for a in plan.archivos], ["Juego.sfc"])
 
     def test_conflicto_conserva_destino_y_reemplazo_explicito_crea_respaldo(self):
         ruta = "roms/snes/Mario.sfc"

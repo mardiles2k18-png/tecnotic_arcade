@@ -5,7 +5,7 @@ import threading
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from gestor_migracion import aplicar_migracion, carpeta_migraciones, comparar_instalaciones, preparar_migracion
+from gestor_migracion import SIN_CATEGORIA, aplicar_migracion, carpeta_migraciones, comparar_instalaciones, preparar_migracion
 
 
 ESTADOS_SISTEMA = {
@@ -36,10 +36,14 @@ def _tamano(bytes_totales):
         valor /= 1024
 
 
-def _tabla(padre, columnas):
+def _tabla(padre, columnas, *, arbol=None):
     marco = ttk.Frame(padre)
     marco.pack(fill="both", expand=True)
-    tabla = ttk.Treeview(marco, columns=tuple(columna[0] for columna in columnas), show="headings", height=8)
+    tabla = ttk.Treeview(marco, columns=tuple(columna[0] for columna in columnas),
+                         show="tree headings" if arbol else "headings", height=8)
+    if arbol:
+        tabla.heading("#0", text=arbol)
+        tabla.column("#0", width=215, minwidth=155, stretch=True)
     for clave, titulo, ancho, expandir in columnas:
         tabla.heading(clave, text=titulo)
         tabla.column(clave, width=ancho, minwidth=ancho, stretch=expandir,
@@ -64,6 +68,8 @@ class PanelMigracion(ttk.Frame):
         self.comparacion = None
         self.sistemas = {}
         self.juegos = {}
+        self.categorias = {}
+        self.migrables = set()
         self.sistema_mostrado = None
         self.marcados = {}
         self.reemplazos = set()
@@ -98,7 +104,7 @@ class PanelMigracion(ttk.Frame):
         paneles = ttk.Panedwindow(self, orient="horizontal")
         paneles.pack(fill="both", expand=True)
         panel_sistemas = ttk.Labelframe(paneles, text="Sistemas", padding=8)
-        panel_juegos = ttk.Labelframe(paneles, text="Juegos del sistema", padding=8)
+        panel_juegos = ttk.Labelframe(paneles, text="Categorías y juegos del sistema", padding=8)
         paneles.add(panel_sistemas, weight=2)
         paneles.add(panel_juegos, weight=3)
         self.tabla_sistemas = _tabla(panel_sistemas, (
@@ -109,17 +115,16 @@ class PanelMigracion(ttk.Frame):
             ("destino", "Destino", 53, False),
             ("faltan", "Faltan", 49, False),
         ))
-        self.boton_todos = ttk.Button(panel_juegos, text="Seleccionar todos", command=self.alternar_todos)
+        self.boton_todos = ttk.Button(panel_juegos, text="Seleccionar todos los juegos", command=self.alternar_todos)
         self.boton_todos.pack(anchor="w", pady=(0, 4))
         self.tabla_juegos = _tabla(panel_juegos, (
             ("migrar", "Migrar", 48, False),
-            ("nombre", "Juego", 140, True),
             ("estado", "Estado", 145, False),
-        ))
+        ), arbol="Categoría / Juego")
         self.tabla_sistemas.bind("<<TreeviewSelect>>", self.mostrar_juegos)
         self.tabla_juegos.bind("<<TreeviewSelect>>", self.actualizar_controles)
         for tabla, accion in ((self.tabla_sistemas, self.alternar_sistema),
-                              (self.tabla_juegos, self.alternar_juego)):
+                              (self.tabla_juegos, self.alternar_fila_juegos)):
             tabla.bind("<ButtonRelease-1>", lambda evento, a=accion: self.marcar_con_clic(evento, a))
             tabla.bind("<space>", lambda evento, a=accion: self.marcar_con_tecla(evento, a))
 
@@ -153,6 +158,8 @@ class PanelMigracion(ttk.Frame):
         self.sistema_mostrado = None
         self.sistemas.clear()
         self.juegos.clear()
+        self.categorias.clear()
+        self.migrables.clear()
         self.marcados.clear()
         self.reemplazos.clear()
         self.incluir_bios.set(False)
@@ -211,7 +218,7 @@ class PanelMigracion(ttk.Frame):
                 self.app.informe("Avisos de la comparación", comparacion.avisos)
 
         self.app.ejecutar(
-            lambda informar: comparar_instalaciones(origen, destino, informar, referencia=referencia),
+            lambda informar: comparar_instalaciones(origen, destino, informar, referencia=referencia, clasificar=True),
             mostrar, "Verificando la migración…", con_progreso=True,
         )
 
@@ -230,6 +237,12 @@ class PanelMigracion(ttk.Frame):
     def mostrar_juegos(self, _=None):
         sistema = self.sistema_actual()
         if sistema is self.sistema_mostrado:
+            seleccion = self.seleccion_juegos(sistema) if sistema else set()
+            for fila, claves in self.categorias.items():
+                disponibles = claves & self.migrables
+                elegidos = claves & seleccion
+                marca = ("◩" if disponibles - elegidos else "☑") if elegidos else ("☐" if disponibles else "")
+                self.tabla_juegos.set(fila, "migrar", marca)
             for fila, juego in self.juegos.items():
                 self.tabla_juegos.set(fila, "migrar", self.marca_juego(sistema, juego))
                 self.tabla_juegos.set(fila, "estado", self.estado_juego(sistema, juego))
@@ -237,22 +250,26 @@ class PanelMigracion(ttk.Frame):
             return
         self.sistema_mostrado = sistema
         self.juegos.clear()
+        self.categorias.clear()
+        self.migrables = {j.clave for j in sistema.juegos if j.estado in MIGRABLES} if sistema else set()
         self.tabla_juegos.delete(*self.tabla_juegos.get_children())
         if sistema is not None:
-            for indice, juego in enumerate(sistema.juegos):
-                fila = str(indice)
-                self.juegos[fila] = juego
-                self.tabla_juegos.insert("", "end", iid=fila, values=(
-                    self.marca_juego(sistema, juego), juego.nombre, self.estado_juego(sistema, juego),
-                ))
-            detalle = f"BIOS pendientes: {sistema.bios_pendientes}. Se incluyen imágenes y vídeos asociados."
-            if not self.comparacion.origen_retrobat and sistema.carpeta_origen:
+            for nombre, juegos in sorted(sistema.categorias.items(), key=lambda grupo: (grupo[0] == SIN_CATEGORIA,
+                                                                                       grupo[0].casefold())):
+                categoria = self.tabla_juegos.insert("", "end", text=f"{nombre} ({len(juegos)})")
+                self.categorias[categoria] = {juego.clave for juego in juegos}
+                for juego in juegos:
+                    fila = self.tabla_juegos.insert(categoria, "end", text=juego.nombre)
+                    self.juegos[fila] = juego
+            detalle = (f"Abre una categoría para elegir juegos. BIOS pendientes: {sistema.bios_pendientes}. "
+                       "Se incluyen imágenes y vídeos asociados.")
+            if not self.comparacion.origen_retrobat and sistema.carpeta_origen and sistema._destino:
                 destino = sistema._destino.carpeta.relative_to(self.comparacion.destino)
                 detalle = f"{sistema.carpeta_origen.name} → {sistema.nombre} ({destino})\n{detalle}"
             self.detalle_juegos.set(detalle)
         else:
             self.detalle_juegos.set("")
-        self.actualizar_controles()
+        self.mostrar_juegos()
 
     def estado_juego(self, sistema, juego):
         if (sistema.clave, juego.clave) in self.reemplazos:
@@ -315,6 +332,25 @@ class PanelMigracion(ttk.Frame):
             seleccion.clear()
         else:
             seleccion.update(disponibles)
+        self.guardar_seleccion(sistema, seleccion)
+
+    def alternar_fila_juegos(self, fila):
+        if fila not in self.categorias:
+            self.alternar_juego(fila)
+            return
+        sistema = self.sistema_actual()
+        if self.app.ocupado or sistema is None or not self.puede_migrar(sistema):
+            return
+        claves = self.categorias[fila]
+        disponibles = claves & self.migrables
+        seleccion = self.seleccion_juegos(sistema)
+        if disponibles - seleccion:
+            seleccion.update(disponibles)
+        elif claves & seleccion:
+            self.reemplazos.difference_update((sistema.clave, clave) for clave in claves)
+            seleccion.difference_update(claves)
+        else:
+            return
         self.guardar_seleccion(sistema, seleccion)
 
     def alternar_juego(self, fila):
@@ -406,7 +442,7 @@ class PanelMigracion(ttk.Frame):
             self.boton_reemplazar.configure(text="Reemplazar juego con respaldo…")
         disponibles = {j.clave for j in sistema.juegos if j.estado in MIGRABLES} if sistema else set()
         todos = disponibles and disponibles <= self.seleccion_juegos(sistema)
-        self.boton_todos.configure(text="Desmarcar todos" if todos else "Seleccionar todos")
+        self.boton_todos.configure(text="Desmarcar todos los juegos" if todos else "Seleccionar todos los juegos")
         hay_bios = self.comparacion is not None and self.comparacion.bios_compartidas_pendientes
         for boton, habilitado in (
             (self.boton_todos, disponibles and self.puede_migrar(sistema)),

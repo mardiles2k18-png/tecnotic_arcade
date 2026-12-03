@@ -16,9 +16,11 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 from gestor_biblioteca import catalogo_juegos
+from gestor_categorias import ESPECIALES, NOMBRES_ARCADE
 from gestor_core import (ALIAS_SISTEMAS, CARPETAS_MULTIMEDIA, Sistema, catalogo_bios, copiar_archivo, nombre_seguro,
                          publicar, sistemas_instalados, archivo_sistemas_retrobat)
 from gestor_duplicados import es_enlace_respaldo, marca_archivo, mismo_archivo, sha256
+from gestor_estilos import Clasificador, NO_ES_JUEGO
 
 
 CAMPOS_MEDIOS = frozenset({
@@ -27,6 +29,7 @@ CAMPOS_MEDIOS = frozenset({
     "music", "audio", "sounds", "image2", "image3", "physicalmedia",
 })
 DESCRIPTORES = frozenset({".cue", ".gdi", ".m3u", ".m3u8", ".ccd", ".mds"})
+SIN_CATEGORIA = "Sin categoría"
 FORMATOS_RESPALDO = {
     "naomi": ".zip .7z .lst .dat",
     "naomi2": ".zip .7z .lst .dat",
@@ -62,6 +65,7 @@ class JuegoMigracion:
     _archivos: tuple = field(default=(), repr=False)
     _catalogo: object = field(default=None, repr=False)
     en_destino: bool = False
+    categorias: tuple[str, ...] = (SIN_CATEGORIA,)
 
 
 @dataclass(frozen=True)
@@ -77,6 +81,14 @@ class SistemaMigracion:
     _catalogo_destino: bytes | None = field(default=None, repr=False)
     _carpetas: tuple = field(default=(), repr=False)
     carpeta_origen: Path | None = None
+
+    @property
+    def categorias(self):
+        grupos = defaultdict(list)
+        for juego in self.juegos:
+            for categoria in juego.categorias:
+                grupos[categoria].append(juego)
+        return dict(grupos)
 
     @property
     def conteo(self):
@@ -282,6 +294,14 @@ def _leer_catalogo(sistema):
             if relativa is not None:
                 indice.setdefault(_clave(relativa.relative_to(sistema.carpeta)), []).append(etiqueta)
     return archivo, original, lista, indice
+
+
+def _fichas_opcionales(sistema, avisos):
+    try:
+        return _leer_catalogo(sistema)[3]
+    except (OSError, ValueError, ET.ParseError):
+        avisos.append(f"{sistema.nombre}: no se pudieron leer las fichas para mostrar sus categorías.")
+        return {}
 
 
 def _inventario(sistema):
@@ -498,7 +518,8 @@ def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos, i
     return JuegoMigracion(clave_destino, titulo, estado, tuple(archivos + medios), ficha, en_destino=otra is not None)
 
 
-def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales=mismo_archivo):
+def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales=mismo_archivo,
+                     *, clasificar=None):
     por_tamano = defaultdict(list)
     huellas = {}
     for clave, ruta in archivos_d.items():
@@ -520,10 +541,48 @@ def _comparar_juegos(origen, destino, archivos_o, archivos_d, fichas_o, fichas_d
                     otra = candidata
                     usados.add(clave_d)
                     break
-        juegos.append(_juego(origen, destino, clave, ruta, otra, fichas_o, fichas_d, avisos, iguales))
-    juegos.extend(JuegoMigracion(k, ruta.stem, "solo_destino", en_destino=True)
-                  for k, ruta in archivos_d.items() if k not in usados)
+        juego = _juego(origen, destino, clave, ruta, otra, fichas_o, fichas_d, avisos, iguales)
+        if clasificar:
+            ficha_o = next(iter(fichas_o.get(clave, ())), None)
+            ficha_d = next(iter(fichas_d.get(juego.clave, ())), None) if otra is not None else None
+            juego = clasificar(origen, ruta, juego, ficha_o, ficha_d)
+        juegos.append(juego)
+    for clave, ruta in archivos_d.items():
+        if clave in usados:
+            continue
+        juego = JuegoMigracion(clave, ruta.stem, "solo_destino", en_destino=True)
+        ficha = next(iter(fichas_d.get(clave, ())), None)
+        juegos.append(clasificar(destino, ruta, juego, ficha) if clasificar else juego)
     return juegos
+
+
+def _clasificar_juegos(clasificador, avisos):
+    especiales = {clave: nombre for clave, nombre, _ in ESPECIALES}
+    fallos = set()
+
+    def clasificar(sistema, ruta, juego, ficha, ficha_destino=None):
+        fichas = [nodo for nodo in (ficha, ficha_destino) if nodo is not None]
+        genero = next((texto for nodo in fichas if (texto := nodo.findtext("genre", "").strip())), "")
+        nombre = next((texto for nodo in fichas if (texto := nodo.findtext("name", "").strip())), "")
+        try:
+            datos = clasificador.datos_arcade(sistema, ruta)
+            estilo = clasificador.estilo(sistema, ruta, genero)
+        except (OSError, ValueError, ET.ParseError):
+            if sistema.identificador not in fallos:
+                fallos.add(sistema.identificador)
+                avisos.append(f"{sistema.nombre}: no se pudo leer la información de categoría de algunos juegos.")
+            return replace(juego, nombre=nombre or juego.nombre, categorias=(genero or SIN_CATEGORIA,))
+        nombre = nombre or estilo.titulo or (datos[0] if datos else juego.nombre)
+        categorias = [NOMBRES_ARCADE.get(i) or clasificador.generos[i].nombre_en or clasificador.generos[i].nombre_es
+                      for i in clasificador.principales(estilo)]
+        categorias.extend(especiales[clave] for clave in clasificador.categorias(estilo) if clave in especiales)
+        if estilo.no_juego:
+            categorias = [NO_ES_JUEGO]
+        elif not clasificador.principales(estilo) and (estilo.etiqueta or genero):
+            categorias.insert(0, estilo.etiqueta or genero)
+        return replace(juego, nombre=nombre, categorias=tuple(dict.fromkeys(categorias)) or (SIN_CATEGORIA,))
+
+    return clasificar
 
 
 def _medios_sistema(origen, destino):
@@ -605,7 +664,7 @@ def _biblioteca_externa(raiz, modelos, avisos, *, inferir=True):
     return sistemas
 
 
-def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
+def comparar_instalaciones(origen, destino, informar=None, *, referencia=None, clasificar=False):
     origen, destino, carpeta_respaldo, origen_retrobat = _rutas_instalaciones(origen, destino)
     avisos = []
     sistemas_d = {} if carpeta_respaldo else sistemas_instalados(destino)
@@ -630,6 +689,15 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
     iguales = _comparador(destino, _leer_diario(destino))
     resultados = []
     vistos = set()
+    clasificador = clasificar_juego = None
+    if clasificar and (sistemas_o or sistemas_d):
+        if informar:
+            informar(0, len(sistemas_o), "Cargando los catálogos de categorías…")
+        raices = tuple(dict.fromkeys(raiz for raiz in (origen if origen_retrobat else None,
+                                                      destino if not carpeta_respaldo else None, referencia) if raiz))
+        clasificador = Clasificador(raices[0] if raices else origen, raices_alternas=raices[1:],
+                                    recursos_en_linea=True)
+        clasificar_juego = _clasificar_juegos(clasificador, avisos)
     for i, (clave, clave_d) in enumerate(_correspondencias(sistemas_o, sistemas_d)):
         if informar:
             informar(i + 1, len(sistemas_o), "Comparando sistemas y juegos…")
@@ -642,6 +710,10 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
         if d is None:
             avisos.append(f"{s.nombre}: el sistema no está definido en el RetroBat de destino.")
             juegos = tuple(JuegoMigracion(k, ruta.stem, "no_disponible") for k, ruta in sorted(archivos_o.items()))
+            if clasificar_juego:
+                fichas_o = _fichas_opcionales(s, avisos)
+                juegos = tuple(clasificar_juego(s, archivos_o[j.clave], j,
+                                                next(iter(fichas_o.get(j.clave, ())), None)) for j in juegos)
             resultados.append(SistemaMigracion(clave, s.nombre, "no_compatible", juegos, 0))
             continue
         _local(destino, d.carpeta)
@@ -650,7 +722,8 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
         _, _, _, fichas_o = _leer_catalogo(s)
         _, catalogo_d, _, fichas_d = _leer_catalogo(d)
         bios = _bios(origen, destino, s, datos_bios, avisos, iguales) if origen_retrobat else ()
-        juegos = _comparar_juegos(s, d, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales)
+        juegos = _comparar_juegos(s, d, archivos_o, archivos_d, fichas_o, fichas_d, avisos, iguales,
+                                 clasificar=clasificar_juego)
         extras = list(_medios_sistema(s, d))
         cargas = Path("system") / "loadingscreens"
         extras.extend(_carpeta_faltante(origen, destino, cargas / s.identificador))
@@ -675,7 +748,14 @@ def comparar_instalaciones(origen, destino, informar=None, *, referencia=None):
             archivos = _inventario(d)
             if archivos:
                 juegos = tuple(JuegoMigracion(k, r.stem, "solo_destino", en_destino=True) for k, r in sorted(archivos.items()))
+                if clasificar_juego:
+                    fichas = _fichas_opcionales(d, avisos)
+                    juegos = tuple(clasificar_juego(d, archivos[j.clave], j,
+                                                    next(iter(fichas.get(j.clave, ())), None)) for j in juegos)
                 resultados.append(SistemaMigracion(clave, d.nombre, "solo_destino", juegos, 0))
+    if clasificador and clasificador.faltan:
+        avisos.append("Algunos títulos o categorías pueden faltar. No se pudieron cargar estas listas: "
+                      + ", ".join(sorted(clasificador.faltan)) + ".")
     bios_compartidas = tuple(_carpeta_faltante(origen, destino, Path("bios")))
     return Comparacion(origen, destino, tuple(sorted(resultados, key=lambda s: s.nombre.casefold())),
                        tuple(dict.fromkeys(avisos)), carpeta_respaldo, bios_compartidas, origen_retrobat)
