@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 58:** publicado y con acceso verificado en el Escritorio. En un PC sin RetroBat, ofrece descargar y abrir el instalador estable oficial. También se puede iniciar desde **Inicio → Instalar RetroBat…**. Verifica el archivo por SHA-256 y detecta la instalación al terminar. Pasaron 209 pruebas y se omitieron 4. Una copia aislada de la 57 descargó la 58, la verificó, se cerró y actualizó su acceso de prueba. Falta probar una instalación oficial completa en un PC limpio. Código en codex/gestor-arcade-33, commit c7dfef3. [Portable 58](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-58-c7dfef3)
+
 - **Gestor 57:** publicado y con acceso verificado en el Escritorio. En **Configurar RetroBat → Complementos de Windows → Instalar complementos…** prepara Visual C++ x86 y x64, DirectX clásico, .NET Framework 3.5 y 4.8, XNA 4.0, OpenAL y DirectPlay. Usa internet y pide permiso de administrador una vez. Pasaron 205 pruebas y se omitieron 4. Se verificaron el menú, las descargas y el arranque del portable. Falta ejecutar la instalación completa en el arcade. Código en codex/gestor-arcade-33, commit d4b39f3. [Portable 57](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-57-d4b39f3)
 
 - **Gestor 56:** publicado y en el Escritorio. «Categoría» quedó solo para el estilo de juego (lo que aparece en el menú de RetroBat) y «carpeta» para las subcarpetas de un sistema, en Cargar sistemas, Biblioteca y BIOS. Código en codex/gestor-arcade-33, commit f362a63. Pasaron 212 pruebas y se omitieron 4.
@@ -44,7 +46,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Probar **Complementos de Windows** del Gestor 57 en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
+1. Probar la instalación de RetroBat desde el Gestor 58 en un PC limpio y **Complementos de Windows** en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
 2. Validar RetroBat en el equipo real. Revisar Fighting y Vertical Arcade en el menú principal (sin duplicados, rutas reconocidas y juegos sin estilo), la importación de intros y música (MP3 y M4A, duración y música por sistema), y los logos y pantallas de carga de los cuatro temas. Probar también importar y retirar un tema.
 3. Validar en el equipo dedicado el arranque, el PIN, la restauración del Modo arcade y la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
 4. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` y revisar la bitácora si falla. Validar la consolidación desde discos reales y la migración entre instalaciones. Revisar el disco E: si vuelven los errores del 26 de noviembre.
