@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-03 — Codex · Cierre de sesión del Gestor 58
+
+- Hecho: en un PC sin una instalación detectada de RetroBat, el Gestor ofrece descargar y abrir el instalador oficial. La opción también aparece en **Inicio → Instalar RetroBat…**. Verifica el SHA-256 y guarda la carpeta detectada al terminar.
+- Verificado: pasaron 209 pruebas y se omitieron 4. El portable compiló y se publicó en GitHub. Una copia aislada del Gestor 57 descargó y verificó la 58, se cerró y actualizó su acceso de prueba. El acceso oficial del Escritorio apunta al nuevo portable.
+- Pendiente: completar la instalación de RetroBat en un PC limpio y probar los complementos y los juegos de Windows en el arcade.
+- Notas para el otro agente: turno libre. Código en la rama codex/gestor-arcade-33, commit c7dfef3. [Portable 58](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-58-c7dfef3)
+
 ## 2026-12-03 — Codex · Cierre de sesión del Gestor 57
 
 - Hecho: se confirmó que el Gestor 56 solo instalaba FFmpeg. El 57 añade **Configurar RetroBat → Complementos de Windows**, con instalación automática de los componentes compartidos y un resumen de lo instalado, lo pendiente y los reinicios necesarios. Se publicó el portable y se verificó el nuevo acceso en el Escritorio.
