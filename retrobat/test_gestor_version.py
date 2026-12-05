@@ -4,7 +4,7 @@ from gestor_version import NOMBRE, NOMBRE_PORTABLE, TITULO, VERSION
 
 
 class VersionGestorTest(unittest.TestCase):
-    def test_identidad_version_61(self):
-        self.assertEqual((NOMBRE, VERSION), ("Gestor Arcade Tecnoticis", 61))
-        self.assertEqual(TITULO, "Gestor Arcade Tecnoticis 61")
-        self.assertEqual(NOMBRE_PORTABLE, "Gestor-Arcade-Tecnoticis-61")
+    def test_identidad_version_62(self):
+        self.assertEqual((NOMBRE, VERSION), ("Gestor Arcade Tecnoticis", 62))
+        self.assertEqual(TITULO, "Gestor Arcade Tecnoticis 62")
+        self.assertEqual(NOMBRE_PORTABLE, "Gestor-Arcade-Tecnoticis-62")

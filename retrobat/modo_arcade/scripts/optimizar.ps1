@@ -79,7 +79,14 @@ foreach ($op in ($Opciones -split ',' | ForEach-Object { $_.Trim() } | Where-Obj
                 "   antivirus restaurado"
             }
         }
-        'gamebar'    { Valor 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' 0; "   Xbox Game Bar y grabación de juegos" }
+        'gamebar'    {
+            Valor 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\GameDVR' 'AllowGameDVR' 0
+            # Sin estos valores, Windows muestra «Necesitas una aplicación nueva… ms-gamingoverlay».
+            Valor 'HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR' 'AppCaptureEnabled' 0
+            Valor 'HKCU:\System\GameConfigStore' 'GameDVR_Enabled' 0
+            Valor 'HKCU:\Software\Microsoft\GameBar' 'UseNexusForGameBarEnabled' 0
+            "   Xbox Game Bar, grabación de juegos y botón Xbox del control"
+        }
         'notificaciones' {
             Valor 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' 'DisableNotificationCenter' 1
             Valor 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications' 'NoToastApplicationNotification' 1

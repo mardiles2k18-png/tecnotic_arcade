@@ -2409,6 +2409,16 @@ class Gestor(tk.Tk):
         self.operar(abrir)
 
 
+def evitar_aviso_barra_juegos(app):
+    """Sin la Barra de juegos de Xbox, Windows interrumpe los juegos con un aviso de ms-gamingoverlay."""
+    import gestor_barra_juegos
+    try:
+        if gestor_barra_juegos.evitar_aviso():
+            app.estado.set("Se desactivó el aviso de la Barra de juegos de Xbox en este equipo.")
+    except OSError:
+        pass
+
+
 if __name__ == "__main__":
     if os.name != "nt":
         raise SystemExit("El gestor se ejecuta en Windows.")
@@ -2515,6 +2525,7 @@ if __name__ == "__main__":
             raise SystemExit(1) from None
     else:
         app = Gestor()
+        app.after(1000, lambda: evitar_aviso_barra_juegos(app))
         app.after(1200, app.revisar_complementos)
         if getattr(sys, "frozen", False):
             app.after(750, app.buscar_actualizacion_gestor)
