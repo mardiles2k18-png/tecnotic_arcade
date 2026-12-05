@@ -1,6 +1,6 @@
 # Estado actual
 
-**Turno:** libre
+**Turno:** Claude (BIOS para todos los sistemas tipo MAME, rama claude/bios-sistemas)
 **Última actualización:** 2026-12-05
 
 ## En qué estamos
