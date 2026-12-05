@@ -58,7 +58,7 @@ class PanelBiblioteca(ttk.Frame):
         ttk.Button(barra, text="Actualizar", command=self.actualizar).pack(side="right")
         resumen = ttk.Frame(self)
         resumen.pack(fill="x", pady=(6, 4))
-        ttk.Button(resumen, text="Diagnóstico MAME…", command=self.diagnostico_mame).pack(side="right")
+        ttk.Button(resumen, text="Diagnóstico arcade…", command=self.diagnostico_mame).pack(side="right")
         ttk.Label(resumen, textvariable=self.resumen).pack(side="left")
 
         division = ttk.PanedWindow(self, orient="horizontal")

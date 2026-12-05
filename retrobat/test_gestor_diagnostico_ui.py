@@ -26,3 +26,17 @@ class BibliotecaDiagnostico(unittest.TestCase):
                 filas = list(csv.DictReader(entrada, delimiter=";"))
             self.assertEqual([f["Estado"] for f in filas], ["Arranque comprobado", "Sin comprobar"])
             self.assertNotEqual(filas[0]["Ruta"], filas[1]["Ruta"])
+
+
+class SistemasArcade(unittest.TestCase):
+    def test_lista_juegos_de_otros_sistemas_y_detecta_el_sistema(self):
+        from gestor_diagnostico_ui import sistema_de, sistemas_disponibles
+        with tempfile.TemporaryDirectory() as directorio:
+            raiz = Path(directorio)
+            (raiz / "roms/cps2").mkdir(parents=True)
+            (raiz / "roms/cps2/sfa.zip").touch()
+            (raiz / "roms/psx").mkdir(parents=True)
+            self.assertEqual(sistemas_disponibles(raiz), ["cps2"])
+            self.assertEqual([j.name for j in archivos_mame(raiz, "cps2")], ["sfa.zip"])
+            self.assertEqual(sistema_de(raiz, raiz / "roms/cps2/sfa.zip"), "cps2")
+            self.assertEqual(sistema_de(raiz, None), "mame")
