@@ -23,8 +23,8 @@ class PanelCategorias(ttk.Frame):
         ttk.Label(self, wraplength=900, text=(
             "Marca las categorías que quieres ver en el arcade, por ejemplo Fighting o Vertical Arcade. Aparecen en "
             "el menú principal junto a los sistemas, con su nombre de arcade en inglés. Cada "
-            "juego aparece una sola vez: si hay varias versiones, se usa la de arcade y, entre ellas, la "
-            "original de Mundo o USA.")).pack(fill="x")
+            "juego aparece una sola vez. «Revisar juegos» tiene en cuenta las pruebas de arranque de esta sesión. "
+            "Se prefiere una copia que arrancó y, en caso de empate, la versión de arcade de Mundo o USA.")).pack(fill="x")
         abajo = ttk.Frame(self)
         abajo.pack(side="bottom", fill="x")
         ttk.Label(abajo, textvariable=self.detalle, wraplength=900).pack(fill="x", pady=6)
@@ -74,8 +74,10 @@ class PanelCategorias(ttk.Frame):
             self.activas = set(estado["activas"])
             self.elecciones = estado["elecciones"]
 
+            diagnosticos = dict(self.app.diagnosticos_mame)
+
             def tarea(informar):
-                analisis = analizar(raiz, self.elecciones, informar)
+                analisis = analizar(raiz, self.elecciones, informar, diagnosticos=diagnosticos)
                 try:
                     # Las categorías guardadas con el Gestor 52 quedaban dentro de «Colecciones».
                     corregido = asegurar_menu_principal(raiz)
@@ -181,11 +183,13 @@ class PanelCategorias(ttk.Frame):
             "Cada juego muestra sus versiones; la marcada con ✔ es la que se verá en la categoría. Haz doble "
             "clic en otra versión para usarla. Tu elección se recuerda al guardar.")).pack(fill="x")
         solo_repetidos = tk.BooleanVar(value=True)
-        arbol = ttk.Treeview(cuerpo, columns=("version", "sistema"), show="tree headings")
+        arbol = ttk.Treeview(cuerpo, columns=("version", "sistema", "arranque"), show="tree headings")
         arbol.heading("#0", text="Juego")
         arbol.heading("version", text="Versión")
         arbol.heading("sistema", text="Sistema")
-        arbol.column("#0", width=330)
+        arbol.heading("arranque", text="Última prueba")
+        arbol.column("#0", width=225)
+        arbol.column("arranque", width=150)
         arbol.column("version", width=380)
         arbol.column("sistema", width=120, anchor="center")
         filas = {}
@@ -201,7 +205,10 @@ class PanelCategorias(ttk.Frame):
                 for version in grupo.versiones:
                     marca = "✔ " if version is grupo.elegido else "    "
                     hijo = arbol.insert(padre, "end", text="",
-                                        values=(marca + version.nombre, version.sistema))
+                                        values=(marca + version.nombre, version.sistema, {
+                                            "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
+                                            "verificado": "Archivos verificados",
+                                        }.get(version.arranque, "Sin probar")))
                     filas[hijo] = (grupo, version)
 
         def elegir(_):
@@ -209,6 +216,11 @@ class PanelCategorias(ttk.Frame):
             if par is None:
                 return
             grupo, version = par
+            if version.prioridad_arranque > min(v.prioridad_arranque for v in grupo.versiones):
+                messagebox.showinfo("Versiones", "Hay otra copia con mejor resultado de arranque. "
+                                    "Repite las pruebas y vuelve a revisar los juegos para actualizar la selección.",
+                                    parent=ventana)
+                return
             grupo.elegido = version
             self.elecciones[grupo.clave] = version.clave
             for otra in self.analisis.categorias:  # el mismo juego puede estar en varias categorías

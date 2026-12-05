@@ -8,6 +8,7 @@ from xml.etree.ElementTree import ParseError
 
 from gestor_biblioteca import (agrupar_por_estilo, editar_nombre, eliminar_juego, eliminar_juegos, estilos_juegos,
                                plan_eliminar)
+import gestor_diagnostico_ui
 from gestor_duplicados import Entrada, guardar_respaldo, marca_archivo
 from gestor_estilos import NO_ES_JUEGO, SIN_ESTILO
 from gestor_preparar import SIN_CARPETA, categoria_juego, juegos_instalados
@@ -55,7 +56,10 @@ class PanelBiblioteca(ttk.Frame):
         ttk.Button(barra, text="Verificar y gestionar duplicados…", command=app.ver_duplicados).pack(
             side="right", padx=6)
         ttk.Button(barra, text="Actualizar", command=self.actualizar).pack(side="right")
-        ttk.Label(self, textvariable=self.resumen).pack(anchor="w", pady=(6, 4))
+        resumen = ttk.Frame(self)
+        resumen.pack(fill="x", pady=(6, 4))
+        ttk.Button(resumen, text="Diagnóstico MAME…", command=self.diagnostico_mame).pack(side="right")
+        ttk.Label(resumen, textvariable=self.resumen).pack(side="left")
 
         division = ttk.PanedWindow(self, orient="horizontal")
         division.pack(fill="both", expand=True)
@@ -90,6 +94,10 @@ class PanelBiblioteca(ttk.Frame):
         self.refrescar_botones()
 
     # ------------------------------------------------------------------ datos
+    def diagnostico_mame(self):
+        juego = self.filas_juego.get(self.seleccion())
+        self.app.operar(lambda raiz: gestor_diagnostico_ui.abrir(self.app, raiz, getattr(juego, "ruta", None)))
+
     def limpiar(self):
         self.raiz = None
         self.sistemas = {}

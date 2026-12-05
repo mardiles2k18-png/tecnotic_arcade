@@ -48,6 +48,7 @@ from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
                          comprobar_actualizacion, enlace_busqueda, importar_bios_locales, revisar_bios_mame)
+from gestor_duplicados import diagnostico_entrada, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
                                marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
@@ -111,6 +112,8 @@ class Gestor(tk.Tk):
         self.executor_version = ThreadPoolExecutor(max_workers=1)
         self.consulta_version = None
         self.revision_version = None
+        self.diagnosticos_mame = {}
+        self.raiz_diagnosticos = None
         self.estados_bios = {}
         self.ocupado = False
         self.revision_pendiente = None
@@ -588,6 +591,9 @@ class Gestor(tk.Tk):
         raiz = Path(self.raiz.get())
         if not self.raiz.get() or not (raiz / "retrobat.exe").is_file():
             raise ValueError("Selecciona la carpeta que contiene retrobat.exe.")
+        if self.raiz_diagnosticos != raiz.resolve():
+            self.diagnosticos_mame = {}
+            self.raiz_diagnosticos = raiz.resolve()
         return raiz
 
     def iniciar_modo_arcade(self, panel):
@@ -1412,14 +1418,17 @@ class Gestor(tk.Tk):
         self.operar(revisar)
 
     def gestionar_duplicados(self, raiz, grupos):
+        from gestor_diagnostico_mame import diagnosticar
+
         ventana = tk.Toplevel(self)
         ventana.title("Gestionar duplicados de RetroBat")
         ventana.geometry("1220x660")
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Marca las copias que quieres conservar. En los grupos revisados, las copias sin marcar "
-                 "se retirarán al aplicar. Los grupos sin ninguna marca quedan intactos.",
+            text="En grupos con MAME, selecciona una fila y pulsa «Probar grupo MAME» para ver qué copia arranca. "
+                 "Se conservan también las posibles dependencias. En los demás grupos, marca las copias que "
+                 "quieres conservar antes de aplicar la selección.",
         ).pack(fill="x")
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
@@ -1436,10 +1445,10 @@ class Gestor(tk.Tk):
         cuerpo.rowconfigure(0, weight=1)
         cuerpo.columnconfigure(0, weight=1)
         tabla = ttk.Treeview(cuerpo, show="tree headings", selectmode="browse",
-                             columns=("conservar", "sistema", "tamano", "decision", "ruta", "destino"))
+                             columns=("conservar", "arranque", "sistema", "tamano", "decision", "motivo", "ruta", "destino"))
         for campo, titulo, ancho in (("#0", "Juego / versión", 295), ("conservar", "Conservar", 86),
-                                     ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
-                                     ("decision", "Decisión", 105), ("ruta", "Entrada de RetroBat", 430),
+                                     ("arranque", "Última prueba", 154), ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
+                                     ("decision", "Decisión", 136), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
                                      ("destino", "Archivo o destino", 430)):
             tabla.heading(campo, text=titulo)
             tabla.column(campo, width=ancho, minwidth=70, stretch=False,
@@ -1454,6 +1463,10 @@ class Gestor(tk.Tk):
         tabla.tag_configure("conservar", foreground="#17643D")
         tabla.tag_configure("retirar", foreground="#854021")
         por_fila, por_grupo = {}, {}
+        rutas_protegidas = {
+            entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
+            for entrada in grupo.entradas
+        }
 
         def actualizar_decisiones():
             conservar, retirar = plan_duplicados(grupos, marcadas)
@@ -1461,10 +1474,22 @@ class Gestor(tk.Tk):
             for item, entrada in por_fila.items():
                 marcada = entrada.ruta in marcadas
                 decision = "Conservar" if marcada else "Retirar" if entrada.ruta in pendientes else "Por decidir"
-                tabla.set(item, "conservar", "☑" if marcada else "☐")
+                if entrada.ruta in rutas_protegidas:
+                    prueba = diagnostico_entrada(self.diagnosticos_mame, entrada)
+                    estado = prueba["estado"] if prueba else "sin_probar"
+                    marcada = estado == "arranca"
+                    decision = "Conservar" if marcada else "Protegida"
+                    tabla.set(item, "arranque", {
+                        "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
+                        "verificado": "Auditoría correcta", "sin_probar": "Sin probar",
+                    }.get(estado, "Sin probar"))
+                    tabla.set(item, "motivo", prueba["motivo"] if prueba else "")
+                    tabla.set(item, "conservar", "☑" if marcada else "—")
+                else:
+                    tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
-            detalle = f"{len(grupos)} grupos · {len(marcadas)} marcadas · {len(retirar)} por retirar"
+            detalle = f"{len(grupos)} grupos · {len(retirar)} por retirar"
             if len(por_grupo) != len(grupos):
                 detalle += f" · {len(por_grupo)} visibles"
             resumen.set(detalle)
@@ -1481,11 +1506,11 @@ class Gestor(tk.Tk):
                 if consulta and not any(consulta in clave_titulo(nombre) for nombre in coincidencias):
                     continue
                 padre = tabla.insert("", "end", text=grupo.nombre, open=True, tags=("grupo",),
-                                     values=("", "", "", "", grupo.evidencia, f"{len(grupo.entradas)} copias"))
+                                     values=("", "", "", "", "", grupo.evidencia, f"{len(grupo.entradas)} copias", ""))
                 por_grupo[padre] = grupo
                 for entrada in grupo.entradas:
                     item = tabla.insert(padre, "end", text=entrada.ruta.name, values=(
-                        "", entrada.sistema.nombre, tamano_visible(entrada.bytes), "", str(entrada.ruta),
+                        "", "", entrada.sistema.nombre, tamano_visible(entrada.bytes), "", "", str(entrada.ruta),
                         str(entrada.archivo) if entrada.archivo else "Destino no encontrado",
                     ))
                     por_fila[item] = entrada
@@ -1495,6 +1520,8 @@ class Gestor(tk.Tk):
             if self.ocupado or item not in por_fila:
                 return
             ruta = por_fila[item].ruta
+            if ruta in rutas_protegidas:
+                return
             if ruta in marcadas:
                 marcadas.remove(ruta)
             else:
@@ -1516,11 +1543,49 @@ class Gestor(tk.Tk):
 
         def marcar_sistema():
             item = tabla.focus()
-            if not self.ocupado and item in por_fila:
+            if not self.ocupado and item in por_fila and por_fila[item].ruta not in rutas_protegidas:
                 sistema = por_fila[item].sistema
                 grupo = por_grupo[tabla.parent(item)]
                 marcadas.update(entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema)
                 actualizar_decisiones()
+
+        def grupo_seleccionado():
+            item = tabla.focus()
+            return por_grupo.get(tabla.parent(item) if item in por_fila else item)
+
+        def habilitar_prueba(*_):
+            grupo = grupo_seleccionado()
+            disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
+            probar.configure(state="normal" if disponible else "disabled")
+
+        def probar_grupo():
+            grupo = grupo_seleccionado()
+            if self.ocupado or not grupo:
+                return
+            copias = [e for e in grupo.entradas if e.sistema.es_mame]
+
+            def tarea(informar):
+                resultados = []
+                for indice, entrada in enumerate(copias):
+                    informar(indice, len(copias), f"Probando {entrada.ruta.name} ({indice + 1} de {len(copias)})…")
+                    try:
+                        marca = marca_archivo(entrada.ruta)
+                        if marca != entrada.marca:
+                            raise ValueError("La copia cambió. Actualiza la búsqueda de duplicados.")
+                        resultado = diagnosticar(raiz, entrada.ruta, probar=True)
+                    except (OSError, ValueError) as error:
+                        marca = entrada.marca
+                        resultado = {"ruta": str(entrada.ruta), "estado": "sin_probar", "motivo": str(error)}
+                    resultados.append((entrada.ruta, marca, resultado))
+                return resultados
+
+            def terminar(resultados):
+                for ruta, marca, resultado in resultados:
+                    registrar_diagnostico(self.diagnosticos_mame, ruta, marca, resultado)
+                if ventana.winfo_exists():
+                    actualizar_decisiones()
+
+            self.ejecutar(tarea, terminar, "Probando el arranque del grupo…", con_progreso=True)
 
         def aplicar_lote():
             if self.ocupado:
@@ -1580,6 +1645,9 @@ class Gestor(tk.Tk):
 
         aplicar = ttk.Button(acciones, text="Aplicar selección…", command=aplicar_lote)
         aplicar.pack(side="left", padx=(0, 6))
+        probar = ttk.Button(acciones, text="Probar grupo MAME", command=probar_grupo, state="disabled")
+        probar.pack(side="left", padx=(0, 6))
+        tabla.bind("<<TreeviewSelect>>", habilitar_prueba)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")
         tabla.bind("<Button-1>", marcar_casilla)

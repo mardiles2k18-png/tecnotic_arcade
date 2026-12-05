@@ -139,6 +139,23 @@ class CategoriasTest(unittest.TestCase):
     def test_cuenta_los_juegos_sin_estilo(self):
         self.assertEqual(self.analisis().sin_genero, 1)
 
+    def test_conserva_la_version_que_arranco_al_guardar_y_volver_a_revisar(self):
+        from gestor_duplicados import marca_archivo
+        mundo = self.raiz / "roms/mame/sf2.zip"
+        japon = self.raiz / "roms/mame/sf2j.zip"
+        cache = {ruta: (marca_archivo(ruta), {"estado": estado}) for ruta, estado in
+                 [(mundo, "falla"), (japon, "arranca")]}
+        clave = cat.clave_grupo("Street Fighter II: The World Warrior")
+        preferidas = {clave: "mame/sf2.zip"}
+        analisis = cat.analizar(self.raiz, preferidas, diagnosticos=cache)
+        self.assertIn("mame/sf2j.zip", self.elegidos(analisis, "g14"))
+        cat.guardar(self.raiz, analisis, {"g14"}, preferidas)
+        guardadas = cat.estado_guardado(self.raiz)["elecciones"]
+        self.assertEqual(guardadas[clave], "mame/sf2j.zip")
+        self.assertIn("mame/sf2j.zip", self.elegidos(self.analisis(guardadas), "g14"))
+        self.assertTrue(mundo.exists())
+        self.assertTrue(japon.exists())
+
     def test_la_eleccion_del_usuario_manda(self):
         analisis = self.analisis({cat.clave_grupo("Street Fighter II: The World Warrior"): "snes/sf2.sfc"})
         self.assertIn("snes/sf2.sfc", self.elegidos(analisis, "g14"))

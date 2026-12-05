@@ -1,0 +1,130 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from gestor_core import Sistema
+from gestor_duplicados import (Entrada, Grupo, diagnostico_entrada, marca_archivo, plan_duplicados,
+                               registrar_diagnostico, retirar_entradas)
+
+
+class PruebasRepetidosMame(unittest.TestCase):
+    def setUp(self):
+        self.temporal = TemporaryDirectory()
+        self.addCleanup(self.temporal.cleanup)
+        self.raiz = Path(self.temporal.name)
+        self.cache = {}
+
+    def entrada(self, sistema, nombre):
+        carpeta = self.raiz / "roms" / sistema
+        ruta = carpeta / nombre
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_bytes(b"contenido")
+        return Entrada(Sistema(sistema, sistema, carpeta, frozenset({".zip"})), ruta, ruta, marca_archivo(ruta))
+
+    def diagnosticar(self, entrada, estado, proteger=True):
+        resultado = {"ruta": str(entrada.ruta), "estado": estado, "motivo": estado, "proteger": proteger}
+        self.assertTrue(registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, resultado))
+        return resultado
+
+    def test_copia_probada_se_distingue_de_fallida_sin_retirar_dependencias(self):
+        buena = self.entrada("mame", "naves/juego.zip")
+        mala = self.entrada("mame", "otra/juego.zip")
+        self.diagnosticar(buena, "arranca")
+        self.diagnosticar(mala, "falla")
+        self.assertEqual(diagnostico_entrada(self.cache, buena)["estado"], "arranca")
+        self.assertEqual(diagnostico_entrada(self.cache, mala)["estado"], "falla")
+        grupo = Grupo("juego", "Nombre", (buena, mala))
+        for marcadas in ({buena.ruta}, {mala.ruta}, set()):
+            self.assertEqual(plan_duplicados([grupo], marcadas)[1], [])
+        with self.assertRaises(ValueError):
+            retirar_entradas(self.raiz, [mala], [buena])
+        self.assertTrue(buena.ruta.exists())
+
+    def test_no_reutiliza_el_resultado_de_otra_copia_o_de_un_archivo_que_cambio(self):
+        a = self.entrada("mame", "a/juego.zip")
+        b = self.entrada("mame", "b/juego.zip")
+        resultado = self.diagnosticar(a, "arranca")
+        self.assertIsNone(diagnostico_entrada(self.cache, b))
+        self.assertFalse(registrar_diagnostico(self.cache, b.ruta, b.marca, resultado))
+        a.ruta.write_bytes(b"contenido cambiado")
+        self.assertFalse(registrar_diagnostico(self.cache, a.ruta, a.marca, resultado))
+        self.assertIsNone(diagnostico_entrada(self.cache, a))
+
+    def test_grupo_mixto_nunca_propone_retirar_otro_sistema_por_marcar_mame(self):
+        arcade = self.entrada("mame", "juego.zip")
+        consola = self.entrada("snes", "juego.zip")
+        grupo = Grupo("juego", "Nombre", (arcade, consola))
+        self.assertEqual(plan_duplicados([grupo], {arcade.ruta})[1], [])
+        self.assertEqual(plan_duplicados([grupo], {consola.ruta})[1], [])
+
+    def test_grupos_ajenos_a_mame_mantienen_la_seleccion_manual(self):
+        a = self.entrada("snes", "uno/juego.zip")
+        b = self.entrada("snes", "dos/juego.zip")
+        self.assertEqual(plan_duplicados([Grupo("juego", "Nombre", (a, b))], {a.ruta}), ([a], [b]))
+
+    def test_colecciones_prefieren_la_copia_probada_con_el_mismo_nombre_en_otra_carpeta(self):
+        from gestor_categorias import Juego, agrupar
+        a = self.entrada("mame", "uno/juego.zip")
+        b = self.entrada("mame", "dos/juego.zip")
+        versiones = [Juego("mame", entrada.ruta, "Juego", frozenset(), False, True, False, "Juego",
+                           entrada.ruta.relative_to(entrada.sistema.carpeta).as_posix(), estado)
+                     for entrada, estado in [(a, "falla"), (b, "arranca")]]
+        grupo = agrupar(versiones, {"juego": "mame/uno/juego.zip"})[0]
+        self.assertEqual(grupo.elegido.ruta, b.ruta)
+        self.assertNotEqual(versiones[0].clave, versiones[1].clave)
+    def test_ventana_marca_la_copia_que_arranca_y_muestra_el_motivo_de_la_otra(self):
+        import runpy
+        import tkinter as tk
+        from tkinter import ttk
+        from unittest.mock import patch
+
+        gestor = runpy.run_path(str(Path(__file__).with_name("gestor-retrobat.pyw")))["Gestor"]
+        try:
+            app = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(str(error))
+        app.withdraw()
+        self.addCleanup(app.destroy)
+        app.ocupado = False
+        app.diagnosticos_mame = {}
+        app.ejecutar = lambda tarea, fin, *_, **__: fin(tarea(lambda *_: None))
+        buena = self.entrada("mame", "a/juego.zip")
+        mala = self.entrada("mame", "b/juego.zip")
+        grupo = Grupo("juego", "Coinciden por nombre", (buena, mala))
+
+        def resultado(raiz, rom, *, probar):
+            self.assertTrue(probar)
+            return {"ruta": str(rom), "estado": "arranca" if rom == buena.ruta else "falla",
+                    "motivo": "Emulador listo" if rom == buena.ruta else "Falta BIOS", "proteger": True}
+
+        def controles(padre):
+            for hijo in padre.winfo_children():
+                yield hijo
+                yield from controles(hijo)
+
+        with patch("gestor_diagnostico_mame.diagnosticar", side_effect=resultado) as simulado:
+            gestor.gestionar_duplicados(app, self.raiz, [grupo])
+            tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+            boton = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Probar grupo MAME")
+            padre, = tabla.get_children()
+            tabla.focus(padre)
+            tabla.selection_set(padre)
+            app.update()
+            boton.invoke()
+            self.assertEqual(simulado.call_count, 2)
+            bien, mal = tabla.get_children(padre)
+            self.assertEqual(tabla.set(bien, "arranque"), "Arranque comprobado")
+            self.assertEqual(tabla.set(bien, "conservar"), "☑")
+            self.assertEqual(tabla.set(mal, "motivo"), "Falta BIOS")
+            self.assertEqual(tabla.set(mal, "decision"), "Protegida")
+
+    def test_una_auditoria_somera_no_borra_un_arranque_del_mismo_motor(self):
+        entrada = self.entrada("mame", "juego.zip")
+        previo = dict(ruta=str(entrada.ruta), estado="arranca", motor="MAME actual", motivo="Inició")
+        registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, previo)
+        auditoria = {**previo, "estado": "verificado", "motivo": "Datos correctos"}
+        registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, auditoria, solo_archivos=True)
+        self.assertEqual(diagnostico_entrada(self.cache, entrada), previo)
+        otro = {**auditoria, "motor": "FBNeo"}
+        registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, otro, solo_archivos=True)
+        self.assertEqual(diagnostico_entrada(self.cache, entrada), otro)

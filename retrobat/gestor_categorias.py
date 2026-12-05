@@ -19,6 +19,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 
 from gestor_core import nombre_seguro, sistemas_instalados
+from gestor_duplicados import marca_archivo
 from gestor_teknoparrot_pantalla import guardar_ajustes, leer_ajustes
 
 # Sistemas arcade: sus versiones siempre van primero en las categorías.
@@ -68,10 +69,16 @@ class Juego:
     arcade: bool
     clon: bool
     titulo: str
+    relativa: str = ""
+    arranque: str = "sin_probar"
 
     @property
     def clave(self):
-        return f"{self.sistema}/{self.ruta.name}"
+        return f"{self.sistema}/{self.relativa or self.ruta.name}"
+
+    @property
+    def prioridad_arranque(self):
+        return 0 if self.arranque == "arranca" else 2 if self.arranque == "falla" else 1
 
 
 @dataclass
@@ -228,7 +235,7 @@ def _leer_gamelist(sistema):
     return fichas
 
 
-def leer_juegos(raiz, clasificador, informar=lambda *_: None):
+def leer_juegos(raiz, clasificador, informar=lambda *_: None, diagnosticos=None):
     """Juegos visibles de todos los sistemas con su estilo (ficha, catver.ini o libretro)."""
     roms = clasificador.roms
     sistemas = sistemas_instalados(Path(raiz))
@@ -241,6 +248,8 @@ def leer_juegos(raiz, clasificador, informar=lambda *_: None):
         arcade = _es_arcade(sistema.identificador) or _es_arcade(identificador)
         # Juegos con ficha y, además, archivos sueltos de la carpeta (RetroBat también los muestra).
         rutas = set(fichas)
+        if diagnosticos:
+            rutas.update(ruta for ruta in diagnosticos if ruta.is_relative_to(sistema.carpeta))
         for archivo in sistema.carpeta.iterdir():
             if archivo.is_file() and archivo.suffix.casefold() in sistema.extensiones:
                 rutas.add(archivo.resolve())
@@ -257,8 +266,16 @@ def leer_juegos(raiz, clasificador, informar=lambda *_: None):
                 sin_genero += 1
             padre = rom[1] if rom else None
             titulo = roms[padre][0] if padre and padre in roms else (rom[0] if rom else nombre)
+            estado = "sin_probar"
+            previo = diagnosticos.get(ruta) if diagnosticos else None
+            if previo:
+                try:
+                    if previo[0] == marca_archivo(ruta):
+                        estado = previo[1]["estado"]
+                except OSError:
+                    pass
             juegos.append(Juego(identificador, ruta, nombre, estilo.ids, estilo.vertical, arcade,
-                                bool(padre), titulo_base(titulo)))
+                                bool(padre), titulo_base(titulo), ruta.relative_to(sistema.carpeta).as_posix(), estado))
     return juegos, sin_genero
 
 
@@ -277,8 +294,13 @@ def agrupar(juegos, elecciones):
         grupos.setdefault(clave_titulo(juego.titulo), []).append(juego)
     salida = []
     for clave, versiones in grupos.items():
-        versiones.sort(key=_prioridad)
-        elegido = next((v for v in versiones if v.clave == elecciones.get(clave)), versiones[0])
+        versiones.sort(key=lambda juego: (juego.prioridad_arranque, _prioridad(juego)))
+        mejores = [v for v in versiones if v.prioridad_arranque == versiones[0].prioridad_arranque]
+        anterior = elecciones.get(clave)
+        elegido = next((v for v in mejores if v.clave == anterior), None)
+        if elegido is None:
+            # El Gestor 59 guardaba solo sistema/nombre, incluso para juegos en subcarpetas.
+            elegido = next((v for v in mejores if f"{v.sistema}/{v.ruta.name}" == anterior), mejores[0])
         salida.append(Grupo(clave, versiones[0].titulo, versiones, elegido))
     return sorted(salida, key=lambda grupo: grupo.titulo.casefold())
 
@@ -317,12 +339,12 @@ def _pertenece(categoria, juego):
     return int(categoria.clave[1:]) in juego.generos
 
 
-def analizar(raiz, elecciones, informar=lambda *_: None, clasificador=None):
+def analizar(raiz, elecciones, informar=lambda *_: None, clasificador=None, *, diagnosticos=None):
     if clasificador is None:
         from gestor_estilos import Clasificador  # importación diferida: gestor_estilos usa este módulo
         informar(0, None, "Preparando las listas de estilos…")
         clasificador = Clasificador(raiz)
-    juegos, sin_genero = leer_juegos(raiz, clasificador, informar)
+    juegos, sin_genero = leer_juegos(raiz, clasificador, informar, diagnosticos)
     categorias = lista_categorias(clasificador.generos)
     for categoria in categorias:
         categoria.grupos = agrupar([j for j in juegos if _pertenece(categoria, j)], elecciones)
@@ -489,6 +511,17 @@ def guardar(raiz, analisis, activas, elecciones):
     if config.findall("string[@name='CollectionSystemsAuto']"):  # si no existe, RetroBat usa sus valores
         fijar("CollectionSystemsAuto", ",".join(automaticas))
     guardar_ajustes(raiz, archivo, original, config)
+
+    # La elección comprobada también debe sobrevivir al cierre de la sesión de diagnóstico.
+    elecciones = dict(elecciones)
+    comprobadas = {}
+    for categoria in nuevas:
+        for grupo in categoria.grupos:
+            if len(grupo.versiones) > 1 and grupo.elegido.arranque == "arranca":
+                comprobadas.setdefault(grupo.clave, []).append(grupo.elegido.clave)
+    for clave, versiones in comprobadas.items():
+        if elecciones.get(clave) not in versiones:
+            elecciones[clave] = versiones[0]
 
     estado_archivo = _archivo_estado(raiz)
     estado_archivo.parent.mkdir(parents=True, exist_ok=True)

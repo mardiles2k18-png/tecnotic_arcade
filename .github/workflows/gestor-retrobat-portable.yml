@@ -64,6 +64,13 @@ jobs:
         run: python -m unittest discover -s retrobat -p test_gestor_migracion.py -v
       - name: Probar el reconocimiento de juegos de TeknoParrot
         run: python -m unittest discover -s retrobat -p test_gestor_teknoparrot_carga.py -v
+      - name: Probar diagnóstico de juegos MAME, duplicados y reparación local
+        run: |
+          python -m unittest discover -s retrobat -p test_gestor_diagnostico*.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s retrobat -p test_gestor_duplicados_mame.py -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s retrobat -p test_gestor_reparacion_neogeo.py -v
       - name: Probar gestión de temas
         run: python -m unittest discover -s retrobat -p test_gestor_temas.py -v
       - name: Probar intros y música

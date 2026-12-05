@@ -242,6 +242,10 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+### Gestor Arcade Tecnoticis 60 · Diagnóstico MAME
+
+En Biblioteca se revisan archivos ZIP y 7z por carpeta y se prueba el arranque en el motor instalado. Repetidos y Categorías usan esa evidencia al indicar qué copia conservar. La reparación local recuperó la BIOS necesaria para Aero Fighters 3 y se comprobó su arranque durante diez segundos. [Investigación y alcance](investigacion/2026-12-04-diagnostico-mame.md)
+
 ### Gestor Arcade Tecnoticis 58 · Instalar RetroBat desde Inicio
 
 - Al abrir el portable, el Gestor comprueba primero si hay una actualización propia. Si sigue abierto y no detecta RetroBat en la carpeta guardada, en la habitual o en el registro de Windows, ofrece descargar el instalador estable oficial. La acción también queda disponible en **Inicio → Instalar RetroBat…**.
