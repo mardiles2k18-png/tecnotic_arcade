@@ -255,10 +255,43 @@ def unir_coincidencias(grupos):
     return sorted(resultado, key=lambda g: (g.nombre.casefold(), g.evidencia))
 
 
+def registrar_diagnostico(cache, rom, marca_previa, resultado, *, solo_archivos=False):
+    """Solo asocia la prueba a la copia exacta que se abrió."""
+    ruta = Path(rom)
+    if not resultado.get("ruta") or Path(resultado["ruta"]) != ruta:
+        return False
+    try:
+        vigente = marca_archivo(ruta) == marca_previa
+    except OSError:
+        vigente = False
+    if not vigente:
+        cache.pop(ruta, None)
+        return False
+    anterior = cache.get(ruta)
+    if (solo_archivos and resultado["estado"] in {"sin_probar", "verificado"}
+            and anterior and anterior[0] == marca_previa
+            and anterior[1]["estado"] in {"arranca", "falla"}
+            and anterior[1].get("motor") == resultado.get("motor")):
+        return True
+    cache[ruta] = (marca_previa, resultado)
+    return True
+
+
+def diagnostico_entrada(cache, entrada):
+    registro = cache.get(entrada.ruta)
+    if registro and registro[0] == entrada.marca:
+        return registro[1]
+    return None
+
+
 def plan_duplicados(grupos, marcadas):
-    """Devuelve un lote con al menos una copia conservada por grupo intervenido."""
+    """En MAME las coincidencias pueden ser BIOS, conjuntos padre o discos compartidos."""
     conservar, retirar = [], []
     for grupo in grupos:
+        # Para estos grupos se marca la copia que arrancó en la lista. Una coincidencia
+        # de nombre o de hash no demuestra que un tercero pueda prescindir de esa ruta.
+        if any(entrada.sistema.es_mame for entrada in grupo.entradas):
+            continue
         protegidas = [entrada for entrada in grupo.entradas if entrada.ruta in marcadas]
         if protegidas and len(protegidas) < len(grupo.entradas):
             conservar.extend(protegidas)
@@ -431,6 +464,8 @@ def guardar_respaldo(raiz, rutas, *, mover, incluir_windows=False):
 def retirar_entradas(raiz, conservar, retirar):
     if not conservar or not retirar:
         raise ValueError("Debe quedar al menos una copia en la biblioteca.")
+    if any(entrada.sistema.es_mame for entrada in (*conservar, *retirar)):
+        raise ValueError("Un grupo de MAME puede incluir archivos que necesita otro juego. Se conservan sus copias.")
     protegidas = {entrada.ruta for entrada in conservar}
     elegidas = {entrada.ruta for entrada in retirar}
     if protegidas & elegidas:
@@ -442,10 +477,6 @@ def retirar_entradas(raiz, conservar, retirar):
         ruta = entrada.ruta
         if entrada.sistema.identificador != "windows" and requiere_importacion_manual(ruta):
             raise ValueError(f"{ruta.name} tiene un formato con archivos asociados. Revísalo manualmente.")
-        if entrada.sistema.es_mame and ruta.suffix.lower() in {".zip", ".7z"}:
-            otra = ruta.with_suffix(".7z" if ruta.suffix.lower() == ".zip" else ".zip")
-            if not otra.exists() or otra in elegidas:
-                rutas.extend(discos_mame(ruta))
     return guardar_respaldo(raiz, sorted(set(rutas)), mover=True)
 
 

@@ -1,0 +1,410 @@
+"""Diagnóstico de los juegos arcade (MAME, FBNeo, CPS, Neo Geo, NAOMI…) desde el Gestor."""
+
+from pathlib import Path
+from queue import Empty, Queue
+from threading import Event
+from xml.etree import ElementTree
+import csv
+import os
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
+from gestor_diagnostico_mame import diagnosticar
+from gestor_duplicados import marca_archivo, registrar_diagnostico
+import gestor_piezas
+
+
+ESTADOS = {
+    "arranca": "Arranque comprobado",
+    "falla": "Falla detectada",
+    "verificado": "Archivos verificados",
+    "sin_probar": "Sin comprobar",
+}
+MEDIOS = {"images", "videos", "manuals", "music", "downloaded_images", "screenshots", "media"}
+
+
+NOMBRES_SISTEMA = {"mame": "MAME", "fbneo": "FinalBurn Neo", "cps1": "Capcom CPS-1", "cps2": "Capcom CPS-2",
+                   "cps3": "Capcom CPS-3", "neogeo": "Neo Geo", "naomi": "Sega NAOMI",
+                   "naomi2": "Sega NAOMI 2", "atomiswave": "Sammy Atomiswave"}
+
+
+def sistemas_disponibles(raiz):
+    return [s for s in gestor_piezas.SISTEMAS if (Path(raiz) / "roms" / s).is_dir()]
+
+
+def archivos_mame(raiz, sistema="mame"):
+    base = Path(raiz) / "roms" / sistema
+    if not base.is_dir():
+        raise ValueError(f"Esta instalación no tiene la carpeta roms/{sistema}.")
+    juegos = []
+    def fallo(error):
+        raise error
+    for carpeta, subcarpetas, nombres in os.walk(base, onerror=fallo):
+        subcarpetas[:] = [c for c in subcarpetas if c.casefold() not in MEDIOS and not c.startswith(".")]
+        juegos.extend(Path(carpeta) / nombre for nombre in nombres
+                      if Path(nombre).suffix.casefold() in {".zip", ".7z"})
+    return sorted(juegos, key=lambda ruta: (ruta.stem.casefold(), str(ruta).casefold()))
+
+
+def nombres_mame(raiz, sistema="mame"):
+    base = Path(raiz) / "roms" / sistema
+    try:
+        xml = ElementTree.parse(base / "gamelist.xml")
+    except (OSError, ElementTree.ParseError):
+        return {}
+    return {base / juego.findtext("path"): juego.findtext("name")
+            for juego in xml.iter("game") if juego.findtext("path") and juego.findtext("name")}
+
+
+def guardar_informe(destino, juegos, nombres, resultados):
+    with Path(destino).open("w", newline="", encoding="utf-8-sig") as archivo:
+        salida = csv.writer(archivo, delimiter=";")
+        salida.writerow(("Juego", "Ruta", "Estado", "Motor", "Motivo", "Evidencia"))
+        for i, ruta in enumerate(juegos):
+            res = resultados.get(i, {})
+            campos = (nombres.get(ruta, ruta.stem), str(ruta),
+                      ESTADOS.get(res.get("estado"), ESTADOS["sin_probar"]),
+                      res.get("motor", ""), res.get("motivo", ""), res.get("evidencia", ""))
+            salida.writerow("'" + str(v) if str(v).lstrip().startswith(("=", "+", "-", "@")) else v
+                            for v in campos)
+
+
+def sistema_de(raiz, elegido):
+    try:
+        return Path(elegido).resolve().relative_to((Path(raiz) / "roms").resolve()).parts[0]
+    except (ValueError, IndexError, TypeError, OSError):
+        return "mame"
+
+
+def abrir(gestor, raiz, elegido=None, sistema=None):
+    raiz = raiz.resolve()
+    disponibles = sistemas_disponibles(raiz)
+    if not disponibles:
+        messagebox.showinfo("Diagnóstico arcade", "Esta instalación no tiene carpetas de juegos arcade.")
+        return
+    sistema = sistema or sistema_de(raiz, elegido)
+    if sistema not in disponibles:
+        sistema = "mame" if "mame" in disponibles else disponibles[0]
+    gestor.ejecutar(lambda: (archivos_mame(raiz, sistema), nombres_mame(raiz, sistema)),
+                    lambda datos: PanelDiagnostico(gestor, raiz, *datos, elegido=elegido, sistema=sistema),
+                    f"Leyendo juegos de {NOMBRES_SISTEMA[sistema]}…")
+
+
+def motivo_piezas(piezas):
+    malas = [p for p in piezas if p.estado not in ("Lista", "Presente (7z, sin verificar)")]
+    if not malas:
+        return ""
+    return "Faltan piezas: " + ", ".join(f"{p.nombre}.zip ({p.tipo})" for p in malas)
+
+
+class PanelDiagnostico(tk.Toplevel):
+    def __init__(self, gestor, raiz, juegos, nombres, elegido=None, sistema="mame"):
+        super().__init__(gestor)
+        self.sistema = sistema
+        self.title(f"Diagnóstico arcade · {NOMBRES_SISTEMA[sistema]}")
+        self.geometry("980x620")
+        self.gestor = gestor
+        self.raiz = raiz
+        self.catalogo = None
+        self.cache = gestor.diagnosticos_mame
+        self.juegos = juegos
+        self.nombres = nombres
+        self.resultados = {}
+        for i, ruta in enumerate(juegos):
+            previo = self.cache.get(ruta)
+            if previo:
+                try:
+                    if marca_archivo(ruta) == previo[0]:
+                        self.resultados[i] = previo[1]
+                except OSError:
+                    pass
+        self.cancelar = Event()
+        self.eventos = Queue()
+        self.trabajando = False
+        self.filtro = tk.StringVar()
+        self.estado = tk.StringVar(value="Todos")
+        self.avance = tk.StringVar(value=f"{len(juegos)} archivos en roms/{sistema}")
+        marco = ttk.Frame(self, padding=10)
+        marco.pack(fill="both", expand=True)
+        filtros = ttk.Frame(marco)
+        filtros.pack(fill="x")
+        ttk.Label(filtros, text="Sistema").pack(side="left")
+        self.eleccion = tk.StringVar(value=NOMBRES_SISTEMA[sistema])
+        selector = ttk.Combobox(filtros, textvariable=self.eleccion, state="readonly", width=18,
+                                values=[NOMBRES_SISTEMA[s] for s in sistemas_disponibles(raiz)])
+        selector.pack(side="left", padx=(4, 10))
+        selector.bind("<<ComboboxSelected>>", lambda _: self.cambiar_sistema())
+        ttk.Label(filtros, text="Buscar").pack(side="left")
+        ttk.Entry(filtros, textvariable=self.filtro).pack(side="left", fill="x", expand=True, padx=6)
+        ttk.Button(filtros, text="Guardar informe…", command=self.guardar).pack(side="right")
+        ttk.Combobox(filtros, textvariable=self.estado, state="readonly",
+                     values=["Todos", *ESTADOS.values()]).pack(side="left")
+        self.tabla = ttk.Treeview(marco, columns=("ruta", "estado", "motivo"), show="headings",
+                                  selectmode="extended", height=13)
+        for col, titulo, ancho in (("ruta", "Juego y carpeta", 330), ("estado", "Estado", 150),
+                                   ("motivo", "Motivo", 360)):
+            self.tabla.heading(col, text=titulo)
+            self.tabla.column(col, width=ancho)
+        scroll = ttk.Scrollbar(marco, orient="vertical", command=self.tabla.yview)
+        self.tabla.configure(yscrollcommand=scroll.set)
+        scroll.pack(side="right", fill="y")
+        self.tabla.pack(fill="both", expand=True, pady=6)
+        botones = ttk.Frame(marco)
+        botones.pack(fill="x")
+        acciones = [("Revisar lista", lambda: self.iniciar(False, True))]
+        if sistema == "mame":
+            acciones += [("Probar selección", lambda: self.iniciar(True, False)),
+                         ("Probar lista", lambda: self.iniciar(True, True))]
+        acciones += [("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar)]
+        for texto, accion in acciones:
+            ttk.Button(botones, text=texto, command=accion).pack(side="left", padx=(0, 4))
+        ttk.Label(marco, textvariable=self.avance).pack(anchor="w", pady=4)
+        self.detalle = tk.Text(marco, height=5, wrap="word", state="disabled")
+        self.detalle.pack(fill="x")
+        self.tabla.bind("<<TreeviewSelect>>", lambda _: self.mostrar_detalle())
+        self.filtro.trace_add("write", lambda *_: self.filtrar())
+        self.estado.trace_add("write", lambda *_: self.filtrar())
+        self.protocol("WM_DELETE_WINDOW", self.cerrar)
+        self.filtrar()
+        if elegido in juegos:
+            item = str(juegos.index(elegido))
+            self.tabla.selection_set(item)
+            self.tabla.see(item)
+
+    def cerrar(self):
+        self.cancelar.set()
+        self.destroy()
+
+    def cambiar_sistema(self):
+        elegido = next(s for s, n in NOMBRES_SISTEMA.items() if n == self.eleccion.get())
+        if elegido == self.sistema or self.gestor.ocupado:
+            self.eleccion.set(NOMBRES_SISTEMA[self.sistema])
+            return
+        self.cerrar()
+        abrir(self.gestor, self.raiz, sistema=elegido)
+
+    def cargar_catalogo(self, informar):
+        if self.catalogo is None:
+            try:
+                self.catalogo = gestor_piezas.catalogo_para(self.raiz, self.sistema, informar)
+            except (OSError, ValueError, KeyError, StopIteration) as error:
+                raise ValueError("No se pudo obtener el catálogo del emulador. Revisa la conexión a "
+                                 f"internet y vuelve a intentar. ({error})") from error
+        return self.catalogo
+
+    def fila(self, i):
+        ruta = self.juegos[i]
+        resultado = self.resultados.get(i, {})
+        relativa = ruta.relative_to(self.raiz / "roms" / self.sistema).as_posix()
+        nombre = self.nombres.get(ruta)
+        return (f"{nombre} · {relativa}" if nombre else relativa,
+                ESTADOS.get(resultado.get("estado"), ESTADOS["sin_probar"]), resultado.get("motivo", ""))
+
+    def visible(self, fila):
+        return (self.estado.get() in ("Todos", fila[1]) and
+                self.filtro.get().casefold() in " ".join(fila).casefold())
+
+    def filtrar(self):
+        seleccion = self.tabla.selection()
+        self.tabla.delete(*self.tabla.get_children())
+        for i in range(len(self.juegos)):
+            fila = self.fila(i)
+            if self.visible(fila):
+                self.tabla.insert("", "end", iid=str(i), values=fila)
+        self.tabla.selection_set([s for s in seleccion if self.tabla.exists(s)])
+
+    def mostrar_detalle(self):
+        seleccion = self.tabla.selection()
+        resultado = self.resultados.get(int(seleccion[0]), {}) if seleccion else {}
+        lineas = [resultado.get("motor"), resultado.get("motivo"), resultado.get("evidencia")]
+        self.detalle.configure(state="normal")
+        self.detalle.delete("1.0", "end")
+        self.detalle.insert("1.0", "\n".join(str(v) for v in lineas if v))
+        self.detalle.configure(state="disabled")
+
+    def iniciar(self, probar, lista):
+        if self.gestor.ocupado:
+            return
+        ids = [int(i) for i in (self.tabla.get_children() if lista else self.tabla.selection())]
+        if not ids:
+            messagebox.showinfo(self.title(), "Selecciona al menos un juego.", parent=self)
+            return
+        if probar and len(ids) > 1 and not messagebox.askyesno(
+                self.title(), f"¿Probar el arranque de {len(ids)} archivos uno por uno? Puedes detener la lista.",
+                parent=self):
+            return
+        self.trabajando = True
+        self.cancelar.clear()
+        self.avance.set("Preparando diagnóstico…")
+
+        def trabajar(informar):
+            try:
+                catalogo = self.cargar_catalogo(informar)
+            except ValueError as error:
+                catalogo = None
+                aviso = str(error)
+            for numero, i in enumerate(ids, 1):
+                if self.cancelar.is_set():
+                    break
+                ruta = self.juegos[i]
+                informar(numero - 1, len(ids), "Probando juegos" if probar else "Revisando archivos")
+                marca = None
+                try:
+                    marca = marca_archivo(ruta)
+                    if self.sistema == "mame":
+                        resultado = diagnosticar(self.raiz, ruta, probar=probar)
+                    else:
+                        resultado = {"ruta": str(ruta), "estado": "verificado",
+                                     "motivo": "Juego y piezas completos según el catálogo del emulador."}
+                    piezas = (gestor_piezas.revisar_juego(self.raiz, self.sistema, ruta, catalogo)
+                              if catalogo is not None else None)
+                    if catalogo is None:
+                        resultado.setdefault("evidencia", aviso)
+                        if self.sistema != "mame":
+                            resultado.update(estado="sin_probar", motivo=aviso)
+                    elif piezas is None and self.sistema != "mame":
+                        resultado.update(estado="sin_probar",
+                                         motivo="El catálogo del emulador no reconoce este nombre de archivo.")
+                    elif piezas and motivo_piezas(piezas):
+                        faltan = motivo_piezas(piezas)
+                        if resultado.get("estado") != "arranca":
+                            resultado["estado"] = "falla"
+                        resultado["motivo"] = (f"{faltan}. {resultado.get('motivo', '')}".strip()
+                                               if self.sistema == "mame" else f"{faltan}. Usa «Reparar piezas…».")
+                except (ValueError, OSError) as error:
+                    resultado = {"ruta": str(ruta), "estado": "sin_probar", "motivo": str(error)}
+                self.eventos.put((i, marca, resultado, numero, len(ids), probar))
+
+        def terminar(*_):
+            self.trabajando = False
+            if self.winfo_exists():
+                self.recibir()
+                prefijo = "Detenido" if self.cancelar.is_set() else "Listo"
+                self.avance.set(f"{prefijo} · {self.avance.get()}")
+
+        self.gestor.ejecutar(trabajar, terminar, con_progreso=True, al_fallar=terminar)
+        self.after(120, self.recibir)
+
+    def recibir(self):
+        try:
+            while True:
+                i, marca, res, numero, total, probado = self.eventos.get_nowait()
+                ruta = self.juegos[i]
+                if marca is not None:
+                    if registrar_diagnostico(self.cache, ruta, marca, res, solo_archivos=not probado):
+                        res = self.cache[ruta][1]
+                    else:
+                        res = {"estado": "sin_probar", "motivo": "El archivo cambió durante la revisión."}
+                self.resultados[i] = res
+                fila = self.fila(i)
+                if self.tabla.exists(str(i)):
+                    if self.visible(fila):
+                        self.tabla.item(str(i), values=fila)
+                    else:
+                        self.tabla.delete(str(i))
+                elif self.visible(fila):
+                    self.tabla.insert("", "end", iid=str(i), values=fila)
+                self.avance.set(f"{numero} de {total} · {ruta.name}")
+        except Empty:
+            pass
+        self.mostrar_detalle()
+        if self.trabajando:
+            self.after(120, self.recibir)
+
+    def guardar(self):
+        destino = filedialog.asksaveasfilename(parent=self, defaultextension=".csv",
+                                               initialfile=f"Diagnóstico {NOMBRES_SISTEMA[self.sistema]}.csv",
+                                               filetypes=[("Informe CSV", "*.csv")])
+        if destino:
+            try:
+                guardar_informe(destino, self.juegos, self.nombres, self.resultados)
+            except OSError as error:
+                messagebox.showerror(self.title(), str(error), parent=self)
+
+    def reparar(self):
+        if self.gestor.ocupado:
+            return
+        ids = self.tabla.selection() or self.tabla.get_children()
+        if not ids:
+            messagebox.showinfo(self.title(), "No hay juegos en la lista.", parent=self)
+            return
+        rutas = [self.juegos[int(i)] for i in ids]
+        alcance = "el juego elegido" if len(rutas) == 1 else f"los {len(rutas)} juegos de la lista"
+        if not messagebox.askyesno(
+                self.title(), f"¿Buscar y armar las piezas compartidas (BIOS, dispositivos y juegos padre) "
+                f"que necesita {alcance}?\n\nSe usan chips verificados de tus propios archivos. "
+                "Los ZIP de los juegos no se modifican y lo que se complete queda respaldado.", parent=self):
+            return
+        extras = []
+        if messagebox.askyesno(self.title(), "¿Quieres buscar también en otra carpeta, por ejemplo un disco "
+                               "con tu colección de ROMs?", parent=self):
+            carpeta = filedialog.askdirectory(parent=self, title="Carpeta con más ROMs")
+            if carpeta:
+                extras.append(Path(carpeta))
+
+        def trabajar(informar):
+            catalogo = self.cargar_catalogo(informar)
+            piezas = gestor_piezas.reparar_juegos(self.raiz, self.sistema, rutas, catalogo, informar,
+                                                  extras=extras, cancelar=self.cancelar)
+            alternativos = []
+            if self.sistema == "mame":
+                con_falta = {j.casefold() for p in piezas if p.estado in ("Falta", "Incompleta", "Dañada")
+                             for j in p.juegos}
+                candidatos = [r for r in rutas if r.stem.casefold() in con_falta]
+                if candidatos:
+                    try:
+                        fb = gestor_piezas.catalogo_fbneo(informar)
+                        alternativos = [r for r in candidatos if gestor_piezas.funciona_con_fbneo(self.raiz, r, fb)]
+                    except (OSError, ValueError):
+                        alternativos = []  # Sin catálogo de FBNeo no se sugiere el cambio.
+            return piezas, alternativos
+
+        def terminar(datos):
+            piezas, alternativos = datos
+            self.cache.clear()
+            self.resultados.clear()
+            if not self.winfo_exists():
+                return
+            self.filtrar()
+            texto = gestor_piezas.informe_texto(piezas)
+            if alternativos:
+                texto += (f"\n\n{len(alternativos)} juego(s) con piezas pendientes en MAME están completos "
+                          "para FinalBurn Neo: " + ", ".join(r.stem for r in alternativos[:12])
+                          + ("…" if len(alternativos) > 12 else ""))
+            InformePiezas(self, texto)
+            if alternativos and messagebox.askyesno(
+                    self.title(), f"¿Copiar esos {len(alternativos)} juegos al sistema FinalBurn Neo para jugarlos "
+                    "desde ahí? El original se queda en MAME.", parent=self):
+                fb = gestor_piezas.catalogo_fbneo(lambda *a: None)
+                self.gestor.ejecutar(
+                    lambda: sum(len(gestor_piezas.copiar_a_fbneo(self.raiz, r, fb)) for r in alternativos),
+                    lambda n: messagebox.showinfo(self.title(), f"Se copiaron {n} archivo(s) a roms/fbneo. "
+                                                  "Actualiza la lista de juegos en RetroBat.", parent=self),
+                    "Copiando juegos a FinalBurn Neo…")
+
+        self.cancelar.clear()
+        self.gestor.ejecutar(trabajar, terminar, "Buscando piezas en tus archivos…", con_progreso=True)
+
+
+class InformePiezas(tk.Toplevel):
+    def __init__(self, padre, texto):
+        super().__init__(padre)
+        self.title("Resultado de la reparación")
+        self.geometry("760x420")
+        marco = ttk.Frame(self, padding=10)
+        marco.pack(fill="both", expand=True)
+        caja = tk.Text(marco, wrap="word")
+        caja.insert("1.0", texto)
+        caja.configure(state="disabled")
+        caja.pack(fill="both", expand=True)
+        botones = ttk.Frame(marco)
+        botones.pack(fill="x", pady=(8, 0))
+        ttk.Button(botones, text="Guardar informe…", command=lambda: self.guardar(texto)).pack(side="left")
+        ttk.Button(botones, text="Cerrar", command=self.destroy).pack(side="right")
+
+    def guardar(self, texto):
+        destino = filedialog.asksaveasfilename(parent=self, defaultextension=".txt",
+                                               initialfile="Piezas que faltan.txt",
+                                               filetypes=[("Texto", "*.txt")])
+        if destino:
+            Path(destino).write_text(texto, encoding="utf-8")
