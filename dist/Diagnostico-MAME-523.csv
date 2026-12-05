@@ -1,0 +1,1275 @@
+﻿Juego;Ruta;Estado;Motor;Motivo;Evidencia;Selección en RetroBat
+1941: Counter Attack;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\1941.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 41em_30.11f, 41em_35.11h, 41em_31.12f, 41em_36.12h, yi24b.1a, iob1.11e;"41em_30.11f NOT FOUND (tried in 1941)
+41em_35.11h NOT FOUND (tried in 1941)
+41em_31.12f NOT FOUND (tried in 1941)
+41em_36.12h NOT FOUND (tried in 1941)
+yi24b.1a NOT FOUND (tried in 1941)
+iob1.11e NOT FOUND (tried in 1941)
+[libretro ERROR] 41em_30.11f NOT FOUND (tried in 1941)";Automática para ZIP. El resultado corresponde al núcleo probado.
+1942;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\1942.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: 1942
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+1943 Kai: Midway Kaisen;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\1943kai.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: 1943kai
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+19XX : The War Against Destiny;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\19xx.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound 19xx)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound 19xx)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Three Wonders;E:\RetroBat\roms\mame\Plataformas\3wonders.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: 3wonders
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+aburner2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\aburner2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aburner2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+After Burner II;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\aburner2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aburner2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ace Driver : Racing Evolution;E:\RetroBat\roms\mame\Carreras\acedrive.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c74.bin;"c74.bin NOT FOUND (tried in namcoc74 acedrive)
+[libretro ERROR] c74.bin NOT FOUND (tried in namcoc74 acedrive)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Aero Fighters;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\aerofgt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aerofgt
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Aero Fighters;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\aerofgt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aerofgt
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Air Assault;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\airass.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: airass
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Air Combat 22;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\airco22b.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: airco22b
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Air Combat 22;E:\RetroBat\roms\mame\Simulador de Vuelo\airco22b.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: airco22b
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Airwolf;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\airwolf.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: airwolf
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Ajax;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\ajax.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ajax
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Aliens;E:\RetroBat\roms\mame\beat 'em up\aliens.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aliens
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Alligator Hunt;E:\RetroBat\roms\mame\shooter\aligator.7z;Falla detectada;RetroArch · núcleo mame;MAME no encontró: mu.6_4769_pal16l8.bin, mu.6_585b_palce16v8.bin, mu.c5_3a65_pal16r8.bin;"mu.6_4769_pal16l8.bin NOT FOUND (tried in aligator)
+mu.6_585b_palce16v8.bin NOT FOUND (tried in aligator)
+mu.c5_3a65_pal16r8.bin NOT FOUND (tried in aligator)
+[libretro ERROR] mu.6_4769_pal16l8.bin NOT FOUND (tried in aligator)";Configuración: RetroArch · núcleo mame
+Alpha Mission II;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\alpham2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: alpham2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Art of Fighting;E:\RetroBat\roms\mame\Lucha\aof.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Art of Fighting;E:\RetroBat\roms\mame\Lucha\aof.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Art of Fighting 2;E:\RetroBat\roms\mame\Lucha\aof2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aof2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Art of Fighting 3 : The Path of the Warrior;E:\RetroBat\roms\mame\Lucha\aof3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aof3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Armored Warriors;E:\RetroBat\roms\mame\beat 'em up\armwar.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: armwar.key, dl-1425.bin;"armwar.key NOT FOUND (tried in armwar)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound armwar)
+[libretro ERROR] armwar.key NOT FOUND (tried in armwar)";Automática para ZIP. El resultado corresponde al núcleo probado.
+ASO: Armored Scrum Object;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\aso.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: aso
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Asterix;E:\RetroBat\roms\mame\beat 'em up\asterix.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: asterix
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Alien Storm;E:\RetroBat\roms\mame\beat 'em up\astorm.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: astorm
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Alien vs. Predator;E:\RetroBat\roms\mame\beat 'em up\avsp.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: avsp.key, dl-1425.bin;"avsp.key NOT FOUND (tried in avsp)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound avsp)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Alien vs. Predator;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\avsp.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: avp.14m, avp.16m, avp.18m, avp.20m, avsp.key, dl-1425.bin;"avp.14m NOT FOUND (tried in avsp)
+avp.16m NOT FOUND (tried in avsp)
+avp.18m NOT FOUND (tried in avsp)
+avp.20m NOT FOUND (tried in avsp)
+avsp.key NOT FOUND (tried in avsp)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound avsp)
+[libretro ERROR] avp.14m NOT FOUND (tried in avsp)";Automática para ZIP. El resultado corresponde al núcleo probado.
+b2b;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\b2b.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: b2b
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bang Bang Busters;E:\RetroBat\roms\mame\Plataformas\b2b.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: b2b
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Battle Circuit;E:\RetroBat\roms\mame\beat 'em up\batcir.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: batcir.key, dl-1425.bin;"batcir.key NOT FOUND (tried in batcir)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound batcir)
+[libretro ERROR] batcir.key NOT FOUND (tried in batcir)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Armed Police Batrider;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\batrider.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: batrider
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+bayroute;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\bayroute.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bayroute
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bay Route;E:\RetroBat\roms\mame\shoot 'em up\bayroute.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 315-5298.b9;"315-5298.b9 NOT FOUND (tried in bayroute)
+[libretro ERROR] 315-5298.b9 NOT FOUND (tried in bayroute)";Automática para ZIP. El resultado corresponde al núcleo probado.
+New Dyna Blaster - Global Quest;E:\RetroBat\roms\mame\Plataformas\bbmanw.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bbmanw
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bionic Commando;E:\RetroBat\roms\mame\shoot 'em up\bionicc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ts.2f;"ts.2f NOT FOUND (tried in bionicc)
+[libretro ERROR] ts.2f NOT FOUND (tried in bionicc)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Blazing Star;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\blazstar.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: blazstar
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bloody Roar 2: Bringer of the New Age;E:\RetroBat\roms\mame\Lucha\bldyror2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bldyror2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Black Tiger;E:\RetroBat\roms\mame\shoot 'em up\blktiger.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: blktiger
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Blood Bros.;E:\RetroBat\roms\mame\shooter\bloodbro.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bloodbro
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Blade Master;E:\RetroBat\roms\mame\beat 'em up\bmaster.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: m92_a-3m-.ic11, m92_a-7j-.ic41, m92_a-9j-.ic51, m92_b-2l-.ic7, m92_b-7h-a.ic43;"m92_a-3m-.ic11 NOT FOUND (tried in bmaster)
+m92_a-7j-.ic41 NOT FOUND (tried in bmaster)
+m92_a-9j-.ic51 NOT FOUND (tried in bmaster)
+m92_b-2l-.ic7 NOT FOUND (tried in bmaster)
+m92_b-7h-a.ic43 NOT FOUND (tried in bmaster)
+[libretro ERROR] m92_a-3m-.ic11 NOT FOUND (tried in bmaster)";Automática para ZIP. El resultado corresponde al núcleo probado.
+bmaster;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\bmaster.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bmaster
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bosconian;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\bosco.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bos5_1.3p, bos5_2.3m, bos5_3.2m, bos5_4.2l, bos5_5.3f, bos5_6.3j, 50xx.bin, 51xx.bin, 52xx.bin, 54xx.bin;"bos5_1.3p NOT FOUND (tried in bosco)
+bos5_2.3m NOT FOUND (tried in bosco)
+bos5_3.2m NOT FOUND (tried in bosco)
+bos5_4.2l NOT FOUND (tried in bosco)
+bos5_5.3f NOT FOUND (tried in bosco)
+bos5_6.3j NOT FOUND (tried in bosco)
+50xx.bin NOT FOUND (tried in namco50 bosco)
+51xx.bin NOT FOUND (tried in namco51 bosco)
+52xx.bin NOT FOUND (tried in namco52 bosco)
+54xx.bin NOT FOUND (tried in namco54 bosco)
+[libretro ERROR] bos5_1.3p NOT FOUND (tried in bosco)";Automática para ZIP. El resultado corresponde al núcleo probado.
+bosco;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\bosco.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 50xx.bin, 51xx.bin, 52xx.bin, 54xx.bin;"50xx.bin NOT FOUND (tried in namco50 bosco)
+51xx.bin NOT FOUND (tried in namco51 bosco)
+52xx.bin NOT FOUND (tried in namco52 bosco)
+54xx.bin NOT FOUND (tried in namco54 bosco)
+[libretro ERROR] 50xx.bin NOT FOUND (tried in namco50 bosco)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Breakers;E:\RetroBat\roms\mame\Lucha\breakers.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: breakers
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Breakers Revenge;E:\RetroBat\roms\mame\Lucha\breakrev.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: breakrev
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Brave Blade;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\brvblade.7z;Falla detectada;RetroArch · núcleo mame;MAME no encontró: m534002c-61.ic353, mg01.ic652, 78081g503.ic655;"m534002c-61.ic353 NOT FOUND (tried in brvblade coh1002m)
+mg01.ic652 NOT FOUND (tried in brvblade coh1002m)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in brvblade coh1002m)
+[libretro ERROR] m534002c-61.ic353 NOT FOUND (tried in brvblade coh1002m)";Configuración: RetroArch · núcleo mame
+Battletoads;E:\RetroBat\roms\mame\beat 'em up\btoads.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: btoads
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bubble Bobble II;E:\RetroBat\roms\mame\Plataformas\bublbob2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bublbob2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bubble Bobble;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\bublbobl.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: bublbobl
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Cabal;E:\RetroBat\roms\mame\shooter\cabal.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cabal
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Capcom vs. SNK: Millennium Fight 2000;E:\RetroBat\roms\mame\Lucha\capsnk.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sp5001-a.bin;"sp5001-a.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+[libretro ERROR] sp5001-a.bin NOT FOUND (tried in jvs13551 capsnk naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+capsnk;E:\RetroBat\roms\mame\no corren en mame\capsnk.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576h.ic27, 315-6188.ic31, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-21576h.ic27 NOT FOUND (tried in capsnk naomi)
+315-6188.ic31 NOT FOUND (tried in capsnk naomi)
+main_eeprom.bin NOT FOUND (tried in capsnk naomi)
+x76f100_eeprom.bin NOT FOUND (tried in capsnk naomi)
+315-6146.bin NOT FOUND (tried in mie capsnk naomi)
+sp5001.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+sp5001-b.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+sp5002-a.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+315-6215.bin NOT FOUND (tried in jvs13551 capsnk naomi)
+[libretro ERROR] epr-21576h.ic27 NOT FOUND (tried in capsnk naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Captain America And The Avengers;E:\RetroBat\roms\mame\beat 'em up\captaven.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: captaven
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+captaven;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\captaven.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: captaven
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Captain Commando;E:\RetroBat\roms\mame\beat 'em up\captcomm.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: captcomm
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Carrier Air Wing;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\cawing.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cawing
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Carrier Air Wing;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\cawing.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cawing
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Crude Buster;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\cbuster.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cbuster
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+charlien;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\charlien.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: charlien
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Charlie Ninja;E:\RetroBat\roms\mame\Plataformas\charlien.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: charlien
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Circus Charlie;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\circusc.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: circusc
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Caveman Ninja;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\cninja.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cninja
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Commando;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\commando.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: commando
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Gryzor;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\contra.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: contra
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+cosmccop;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\cosmccop.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cosmccop
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Cosmic Cop;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\cosmccop.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: cosmccop
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Cosmo Gang the Video;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\cosmogng.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 04544191.6n;"04544191.6n NOT FOUND (tried in cosmogng)
+[libretro ERROR] 04544191.6n NOT FOUND (tried in cosmogng)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Crazy Taxi;E:\RetroBat\roms\mame\Carreras\crzytaxi.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576h.ic27, 315-6188.ic31, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-21576h.ic27 NOT FOUND (tried in crzytaxi naomi)
+315-6188.ic31 NOT FOUND (tried in crzytaxi naomi)
+main_eeprom.bin NOT FOUND (tried in crzytaxi naomi)
+x76f100_eeprom.bin NOT FOUND (tried in crzytaxi naomi)
+315-6146.bin NOT FOUND (tried in mie crzytaxi naomi)
+sp5001.bin NOT FOUND (tried in jvs13551 crzytaxi naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 crzytaxi naomi)
+sp5001-b.bin NOT FOUND (tried in jvs13551 crzytaxi naomi)
+sp5002-a.bin NOT FOUND (tried in jvs13551 crzytaxi naomi)
+315-6215.bin NOT FOUND (tried in jvs13551 crzytaxi naomi)
+[libretro ERROR] epr-21576h.ic27 NOT FOUND (tried in crzytaxi naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Capcom Sports Club;E:\RetroBat\roms\mame\Derportes\csclubh.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: csclubh.key, dl-1425.bin;"csclubh.key NOT FOUND (tried in csclubh csclub)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound csclubh csclub)
+[libretro ERROR] csclubh.key NOT FOUND (tried in csclubh csclub)";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Combatribes;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ctribe.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ctribe
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Cybattler;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\cybattlr.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Cybattler;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\cybattlr.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Cyberbots : Fullmetal Madness;E:\RetroBat\roms\mame\Lucha\cybots.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cybots.key, dl-1425.bin;"cybots.key NOT FOUND (tried in cybots)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound cybots)
+[libretro ERROR] cybots.key NOT FOUND (tried in cybots)";Automática para ZIP. El resultado corresponde al núcleo probado.
+UFO Robo Dangar;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\dangar.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dangar
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Fallen Angels;E:\RetroBat\roms\mame\Lucha\daraku.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: daraku
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Darwin 4078;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\darwin.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: darwin
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Daytona USA 2: Battle on the Edge;E:\RetroBat\roms\mame\no corren en mame\daytona2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-18022.ic2;"epr-18022.ic2 NOT FOUND (tried in segabill daytona2)
+[libretro ERROR] epr-18022.ic2 NOT FOUND (tried in segabill daytona2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+dbreed;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\dbreed.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dbreed
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dragon Breed;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\dbreed.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dbreed
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dragonball Z 2 - Super Battle;E:\RetroBat\roms\mame\Lucha\dbz2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dbz2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+DoDonPachi;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\ddonpach.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ddonpach
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Double Dragon;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ddragon.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 21j-1.26, 21a-3.24, 21j-4.23;"21j-1.26 NOT FOUND (tried in ddragon)
+21a-3.24 NOT FOUND (tried in ddragon)
+21j-4.23 NOT FOUND (tried in ddragon)
+[libretro ERROR] 21j-1.26 NOT FOUND (tried in ddragon)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Double Dragon 2 - The Revenge;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ddragon2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ddragon2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Double Dragon 3 - The Rosetta Stone;E:\RetroBat\roms\mame\beat 'em up\ddragon3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ddragon3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dungeons & Dragons: Shadow over Mystara;E:\RetroBat\roms\mame\beat 'em up\ddsom.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ddsom.key, dl-1425.bin;"ddsom.key NOT FOUND (tried in ddsom)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound ddsom)
+[libretro ERROR] ddsom.key NOT FOUND (tried in ddsom)";Automática para ZIP. El resultado corresponde al núcleo probado.
+desertwr;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\desertwr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: desertwr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Desert War;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\desertwr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: desertwr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Devastators;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\devstors.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: devstors
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+devstors;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\devstors.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: devstors
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Diet Go Go;E:\RetroBat\roms\mame\Plataformas\dietgo.7z;Falla detectada;RetroArch · núcleo mame;MAME no encontró: may-04_w78_9235kd011.14a, may-05_w79_9235kd019.16a, pal16l8b_vd-00.6h, pal16l8b_vd-01.7h, pal16r6a_vd-02.11h;"may-04_w78_9235kd011.14a NOT FOUND (tried in dietgo)
+may-05_w79_9235kd019.16a NOT FOUND (tried in dietgo)
+pal16l8b_vd-00.6h NOT FOUND (NO GOOD DUMP KNOWN) (tried in dietgo)
+pal16l8b_vd-01.7h NOT FOUND (NO GOOD DUMP KNOWN) (tried in dietgo)
+pal16r6a_vd-02.11h NOT FOUND (NO GOOD DUMP KNOWN) (tried in dietgo)
+[libretro ERROR] may-04_w78_9235kd011.14a NOT FOUND (tried in dietgo)";Configuración: RetroArch · núcleo mame
+Dig Dug;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\digdug.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: digdug
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+digdug;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\digdug.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 51xx.bin, 53xx.bin;"51xx.bin NOT FOUND (tried in namco51 digdug)
+53xx.bin NOT FOUND (tried in namco53 digdug)
+[libretro ERROR] 51xx.bin NOT FOUND (tried in namco51 digdug)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Cadillacs and Dinosaurs;E:\RetroBat\roms\mame\beat 'em up\dino.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;dl-1425.bin NOT FOUND (tried in qsound_hle qsound dino);Automática para ZIP. El resultado corresponde al núcleo probado.
+Dj Boy;E:\RetroBat\roms\mame\beat 'em up\djboy.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: djboy.4b, djboy.5y, bs06.1b;"djboy.4b NOT FOUND (tried in djboy)
+djboy.5y NOT FOUND (tried in djboy)
+bs06.1b NOT FOUND (tried in djboy)
+[libretro ERROR] djboy.4b NOT FOUND (tried in djboy)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Donkey Kong;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\dkong.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dkong
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Demon Front;E:\RetroBat\roms\mame\shoot 'em up\dmnfrnt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dmnfrnt
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Double Dragon;E:\RetroBat\roms\mame\Lucha\doubledr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: doubledr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dragoon Might;E:\RetroBat\roms\mame\Lucha\dragoona.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dragoona
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Bad Dudes vs. Dragonninja;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\drgninjab.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: drgninjab
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dragon Spirit;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\dspirit.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dspirit
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Darkstalkers: The Night Warriors;E:\RetroBat\roms\mame\Lucha\dstlk.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dstlk.key, dl-1425.bin;"dstlk.key NOT FOUND (tried in dstlk)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound dstlk)
+[libretro ERROR] dstlk.key NOT FOUND (tried in dstlk)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dunk Mania;E:\RetroBat\roms\mame\Derportes\dunkmnia.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dunkmnia
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dyna Gear;E:\RetroBat\roms\mame\beat 'em up\dynagear.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dynagear
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Dyna Gear;E:\RetroBat\roms\mame\shoot 'em up\dynagear.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dynagear
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Dynasty Wars;E:\RetroBat\roms\mame\beat 'em up\dynwar.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: dynwar
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+E-swat - Cyber Police;E:\RetroBat\roms\mame\shoot 'em up\eswat.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: eswat
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mat Mania;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\excthour.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: excthour
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Exed Exes;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\exedexes.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: exedexes
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Exerion;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\exerion.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: exerion
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+explbrkr;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\explbrkr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: explbrkr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Explosive Breaker;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\explbrkr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: explbrkr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fatal Fury Special;E:\RetroBat\roms\mame\Lucha\fatfursp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fatfursp
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fatal Fury : Wild Ambition;E:\RetroBat\roms\mame\Lucha\fatfurwa.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios_export.bin, from1.bin, rom1.bin, tmp87ph40an.bin, lvs-ioj-br9020f.u2, lvs-igx-br9020f.u3, lvs-jam-br9020f.u3;"bios_export.bin NOT FOUND (tried in fatfurwa hng64)
+from1.bin NOT FOUND (tried in fatfurwa hng64)
+rom1.bin NOT FOUND (tried in fatfurwa hng64)
+tmp87ph40an.bin NOT FOUND (tried in fatfurwa hng64)
+lvs-ioj-br9020f.u2 NOT FOUND (tried in fatfurwa hng64)
+lvs-igx-br9020f.u3 NOT FOUND (tried in fatfurwa hng64)
+lvs-jam-br9020f.u3 NOT FOUND (tried in fatfurwa hng64)
+[libretro ERROR] bios_export.bin NOT FOUND (tried in fatfurwa hng64)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fatal Fury : King of Fighters;E:\RetroBat\roms\mame\Lucha\fatfury1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fatfury1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+fatfury1;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\fatfury1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fatfury1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fatal Fury 2;E:\RetroBat\roms\mame\Lucha\fatfury2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 047-p1.p1;"047-p1.p1 NOT FOUND (tried in fatfury2 neogeo)
+[libretro ERROR] 047-p1.p1 NOT FOUND (tried in fatfury2 neogeo)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fatal Fury 3: Road to the Final Victory;E:\RetroBat\roms\mame\Lucha\fatfury3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fatfury3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Final Fight;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ffight.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ffight
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Final Fight 2;E:\RetroBat\roms\mame\beat 'em up\ffight2b.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ffight2b
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Fighting Hawk;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\fhawk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fhawk
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Finalizer - Super Transformation;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\finalizr.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: finalizr
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Finalizer - Super Transformation;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\finalizrb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: finalizrb
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Finest Hour;E:\RetroBat\roms\mame\beat 'em up\finehour.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: finehour
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Finest Hour;E:\RetroBat\roms\mame\shoot 'em up\finehour.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: finehour
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Flower;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\flower.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: flower
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Forgotten Worlds;E:\RetroBat\roms\mame\beat 'em up\forgottn.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: forgottn
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Forgotten Worlds;E:\RetroBat\roms\mame\shoot 'em up\forgottn.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: forgottn
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Flying Shark;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\fshark.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: fshark
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+funkyjet;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\funkyjet.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: funkyjet
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Funky Jet;E:\RetroBat\roms\mame\Plataformas\funkyjet.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Funky Jet;E:\RetroBat\roms\mame\Plataformas\funkyjet.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Galaga;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\galaga.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 51xx.bin, 54xx.bin;"51xx.bin NOT FOUND (tried in namco51 galaga)
+54xx.bin NOT FOUND (tried in namco54 galaga)
+[libretro ERROR] 51xx.bin NOT FOUND (tried in namco51 galaga)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Gaplus;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\galaga3m.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 62xx.bin, 56xx.bin, 58xx.bin;"62xx.bin NOT FOUND (tried in namco62 galaga3m gaplus)
+56xx.bin NOT FOUND (NO GOOD DUMP KNOWN) (tried in namco56 galaga3m gaplus)
+58xx.bin NOT FOUND (NO GOOD DUMP KNOWN) (tried in namco58 galaga3m gaplus)
+[libretro ERROR] 62xx.bin NOT FOUND (tried in namco62 galaga3m gaplus)";Automática para ZIP. El resultado corresponde al núcleo probado.
+galaga3m;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\galaga3m.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 62xx.bin, 56xx.bin, 58xx.bin;"62xx.bin NOT FOUND (tried in namco62 galaga3m gaplus)
+56xx.bin NOT FOUND (NO GOOD DUMP KNOWN) (tried in namco56 galaga3m gaplus)
+58xx.bin NOT FOUND (NO GOOD DUMP KNOWN) (tried in namco58 galaga3m gaplus)
+[libretro ERROR] 62xx.bin NOT FOUND (tried in namco62 galaga3m gaplus)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Galaga '88;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\galaga88.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: galaga88
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Galaxian;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\galaxian.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: galaxian
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Garou: Mark of the Wolves;E:\RetroBat\roms\mame\Lucha\garou.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: garou
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+garou;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\garou.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: garou
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Golden Axe - The Duel;E:\RetroBat\roms\mame\Lucha\gaxeduel.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in gaxeduel stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill gaxeduel stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in gaxeduel stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+gaxeduel;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\gaxeduel.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in gaxeduel stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill gaxeduel stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in gaxeduel stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Green Beret;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gberet.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gberet
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Gemini Wing;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gemini.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gemini
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Gemini Wing;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\geminib.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: geminib
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Guilty Gear Isuka;E:\RetroBat\roms\mame\Lucha\ggisuka.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in ggisuka awbios)
+bios1.ic23 NOT FOUND (tried in ggisuka awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in ggisuka awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Guilty Gear X;E:\RetroBat\roms\mame\Lucha\ggx.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sp5001-a.bin;"sp5001-a.bin NOT FOUND (tried in jvs13551 ggx naomi)
+[libretro ERROR] sp5001-a.bin NOT FOUND (tried in jvs13551 ggx naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Guilty Gear X Ver. 1.5;E:\RetroBat\roms\mame\Lucha\ggx15.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in ggx15 awbios)
+bios1.ic23 NOT FOUND (tried in ggx15 awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in ggx15 awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ghouls'n Ghosts;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ghouls.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ghouls
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+G.I. Joe;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gijoe.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gijoe
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+G.I. Joe;E:\RetroBat\roms\mame\shooter\gijoeu.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gijoeu
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ghosts'n Goblins;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gng.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: mm_c_04, mm_c_03, mm_c_05;"mm_c_04 NOT FOUND (tried in gng)
+mm_c_03 NOT FOUND (tried in gng)
+mm_c_05 NOT FOUND (tried in gng)
+[libretro ERROR] mm_c_04 NOT FOUND (tried in gng)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Golden Axe;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\goldnaxe.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: goldnaxe
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Golden Axe;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\goldnaxeb2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: goldnaxeb2
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Voltage Fighter Gowcaizer;E:\RetroBat\roms\mame\Lucha\gowcaizr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gowcaizr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+grdforce;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\grdforce.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in grdforce stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill grdforce stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in grdforce stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Guardian Force;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\grdforce.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in grdforce stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill grdforce stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in grdforce stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Groove on Fight - Gouketsuji Ichizoku 3;E:\RetroBat\roms\mame\Lucha\groovef.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in groovef stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill groovef stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in groovef stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+gunforc2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\gunforc2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gunforc2
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+GunForce II;E:\RetroBat\roms\mame\shoot 'em up\gunforc2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gunforc2
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Gun.Smoke;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gunsmoke.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gunsmoke
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Gyruss;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\gyruss.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gyruss
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+gyruss;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\gyruss.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: gyruss
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+hachamf;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\hachamf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 82s129.ic51, 82s135.ic50, nmk004.bin;"82s129.ic51 NOT FOUND (tried in hachamf)
+82s135.ic50 NOT FOUND (tried in hachamf)
+nmk004.bin NOT FOUND (tried in nmk004 hachamf)
+[libretro ERROR] 82s129.ic51 NOT FOUND (tried in hachamf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Hacha Mecha Fighter;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\hachamf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: nmk-113.bin, 82s129.ic51, 82s135.ic50;"nmk-113.bin NOT FOUND (tried in hachamf)
+82s129.ic51 NOT FOUND (tried in hachamf)
+82s135.ic50 NOT FOUND (tried in hachamf)
+[libretro ERROR] nmk-113.bin NOT FOUND (tried in hachamf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Hangzo;E:\RetroBat\roms\mame\beat 'em up\hangzo.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hangzo
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Hammerin' Harry;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\hharry.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hharry
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+hotd2;E:\RetroBat\roms\mame\no corren en mame\hotd2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sp5001-a.bin, epr-20006a.ic2, epr-21262.ic2;"sp5001-a.bin NOT FOUND (tried in jvs13551 hotd2 hod2bios)
+epr-20006a.ic2 NOT FOUND (tried in gunsense hotd2 hod2bios)
+epr-21262.ic2 NOT FOUND (tried in gunsense hotd2 hod2bios)
+[libretro ERROR] sp5001-a.bin NOT FOUND (tried in jvs13551 hotd2 hod2bios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+hotdogst;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\hotdogst.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hotdogst
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Hotdog Storm;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\hotdogst.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hotdogst
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Hard Times;E:\RetroBat\roms\mame\shooter\hrdtimes.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hrdtimes
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Hyper Street Fighter II: The Anniversary Edition;E:\RetroBat\roms\mame\Lucha\hsf2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound hsf2)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound hsf2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Heavy Unit;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\hvyunit.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hvyunit
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+hvyunit;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\hvyunit.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: hvyunit
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+ikaruga;E:\RetroBat\roms\mame\no corren en mame\ikaruga\ikaruga.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576e.ic27, main_eeprom.bin, x76f100_eeprom.bin, gdl-0010.chd, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin, 315-6301.ic11, 315-6334.ic11, 317-0352-exp.pic, 317-0422-jpn.pic, 317-unknown.pic, fpr-23489c.ic14, dimmspd.bin, 93c46.bin;"epr-21576e.ic27 NOT FOUND (tried in ikaruga naomigd)
+main_eeprom.bin NOT FOUND (tried in ikaruga naomigd)
+x76f100_eeprom.bin NOT FOUND (tried in ikaruga naomigd)
+gdl-0010.chd NOT FOUND (tried in ikaruga naomigd)
+315-6146.bin NOT FOUND (tried in mie ikaruga naomigd)
+sp5001.bin NOT FOUND (tried in jvs13551 ikaruga naomigd)
+sp5001-a.bin NOT FOUND (tried in jvs13551 ikaruga naomigd)
+sp5001-b.bin NOT FOUND (tried in jvs13551 ikaruga naomigd)
+sp5002-a.bin NOT FOUND (tried in jvs13551 ikaruga naomigd)
+315-6215.bin NOT FOUND (tried in jvs13551 ikaruga naomigd)
+315-6301.ic11 NOT FOUND (tried in segadimm ikaruga naomigd)
+315-6334.ic11 NOT FOUND (tried in segadimm ikaruga naomigd)
+317-0352-exp.pic NOT FOUND (tried in segadimm ikaruga naomigd)
+317-0422-jpn.pic NOT FOUND (tried in segadimm ikaruga naomigd)
+317-unknown.pic NOT FOUND (tried in segadimm ikaruga naomigd)
+fpr-23489c.ic14 NOT FOUND (tried in segadimm ikaruga naomigd)
+dimmspd.bin NOT FOUND (tried in segadimm ikaruga naomigd)
+93c46.bin NOT FOUND (tried in segadimm ikaruga naomigd)
+[libretro ERROR] epr-21576e.ic27 NOT FOUND (tried in ikaruga naomigd)
+dimmspd.bin NOT FOUND (tried in sega[libretro ERROR] Fatal error: Required files are missing, the machine cannot be run.";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ikaruga;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\ikaruga.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+ikaruga-chd;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\ikaruga\ikaruga-chd.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: Game;"[libretro WARN] Game not found: ""ikaruga-chd""";Automática para ZIP. El resultado corresponde al núcleo probado.
+imgfight;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\imgfight.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: imgfight
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Image Fight;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\imgfight.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: imgfight
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+inthunt;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\inthunt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: inthunt
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+In the Hunt;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\inthunt.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: inthunt
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+In the Hunt;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\inthunt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: inthunt
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Space Invaders Part 2;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\invadpt2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: invadpt2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Jail Break;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\jailbrek.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: jailbrek
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+jak_xmenp;E:\RetroBat\roms\mame\beat 'em up\jak_xmenp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: jak_xmenp
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Joe & Mac Returns;E:\RetroBat\roms\mame\Plataformas\joemacr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: joemacr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Jojo's Bizarre Adventure;E:\RetroBat\roms\mame\Lucha\jojobaner1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: jojobaner1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+JoJo's Venture;E:\RetroBat\roms\mame\Lucha\jojonr2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: jojonr2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Jumping Pop;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\jumppop.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: jumppop
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Karnov's Revenge;E:\RetroBat\roms\mame\Lucha\karnovr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: karnovr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Knuckle Bash;E:\RetroBat\roms\mame\beat 'em up\kbash.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kbash
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+kbash;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\kbash.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kbash
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Knuckle Bash 2;E:\RetroBat\roms\mame\beat 'em up\kbash2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kbash2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+kbash2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\kbash2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kbash2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ken Sei Mogura: Street Fighter II;E:\RetroBat\roms\mame\Lucha\kenseim.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kenseim
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2003;E:\RetroBat\roms\mame\Lucha\kf2k3pcb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kf2k3pcb
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+KiKi KaiKai;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\kikikai.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kikikai
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+The Killing Blade;E:\RetroBat\roms\mame\Lucha\killbld.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: killbld
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Killing Blade Plus;E:\RetroBat\roms\mame\Lucha\killbldp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: killbldp
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Killer Instinct;E:\RetroBat\roms\mame\Lucha\kinst.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+kinst-chd;E:\RetroBat\roms\mame\Lucha\kinst\kinst-chd.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: Game;"[libretro WARN] Game not found: ""kinst-chd""";Automática para ZIP. El resultado corresponde al núcleo probado.
+Kizuna Encounter - Super Tag Battle;E:\RetroBat\roms\mame\Lucha\kizuna.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Kizuna Encounter - Super Tag Battle;E:\RetroBat\roms\mame\Lucha\kizuna.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+kizuna;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\kizuna.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kizuna
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Knuckle Heads;E:\RetroBat\roms\mame\Lucha\knckhead.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c70.bin;"c70.bin NOT FOUND (tried in namcoc70 knckhead)
+[libretro ERROR] c70.bin NOT FOUND (tried in namcoc70 knckhead)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Knights of the Round;E:\RetroBat\roms\mame\beat 'em up\knights.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: knights
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Knights of the Round;E:\RetroBat\roms\mame\beat 'em up\knightsb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: knightsb
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Dragons;E:\RetroBat\roms\mame\beat 'em up\kod.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kod
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Dragons;E:\RetroBat\roms\mame\beat 'em up\kodb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kodb
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+kodb;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\kodb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kodb
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2002;E:\RetroBat\roms\mame\Lucha\kof10th.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof10th
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+kof10th;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\kof10th.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof10th
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2000;E:\RetroBat\roms\mame\Lucha\kof2000.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof2000
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2001;E:\RetroBat\roms\mame\Lucha\kof2001.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof2001
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2002;E:\RetroBat\roms\mame\Lucha\kof2002.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof2002
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters 2003;E:\RetroBat\roms\mame\Lucha\kof2003.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof2003
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '94;E:\RetroBat\roms\mame\Lucha\kof94.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof94
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '95;E:\RetroBat\roms\mame\Lucha\kof95.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof95
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '96;E:\RetroBat\roms\mame\Lucha\kof96.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof96
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '97;E:\RetroBat\roms\mame\Lucha\kof97.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof97
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '98 - The Slugfest;E:\RetroBat\roms\mame\Lucha\kof98.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof98
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+King of Fighters '98 - Ultimate Match HERO;E:\RetroBat\roms\mame\Lucha\kof98umh.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof98umh
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters '99 : Millennium Battle;E:\RetroBat\roms\mame\Lucha\kof99.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kof99
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters Neowave;E:\RetroBat\roms\mame\Lucha\kofnw.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in kofnw awbios)
+bios1.ic23 NOT FOUND (tried in kofnw awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in kofnw awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+The King of Fighters XI;E:\RetroBat\roms\mame\Lucha\kofxi.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in kofxi awbios)
+bios1.ic23 NOT FOUND (tried in kofxi awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in kofxi awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Kung-fu Master;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\kungfum.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kungfum
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Renegade;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\kuniokunb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: kuniokunb
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Last Blade;E:\RetroBat\roms\mame\Lucha\lastblad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: lastblad
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+lastblad;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\lastblad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: lastblad
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Last Blade 2;E:\RetroBat\roms\mame\Lucha\lastbld2.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+The Last Blade 2 / Bakumatsu Roman - Dai Ni Maku Gekka no Kenshi;E:\RetroBat\roms\mame\Lucha\lastbld2.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Lethal Enforcers II: Gun Fighters;E:\RetroBat\roms\mame\Para usar con Pistola\le2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 300a01.34k;"300a01.34k NOT FOUND (tried in le2 konamigx)
+[libretro ERROR] 300a01.34k NOT FOUND (tried in le2 konamigx)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Lethal Enforcers;E:\RetroBat\roms\mame\Para usar con Pistola\lethalen.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: lethalen
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+lethalth;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\lethalth.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: lethalth
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Lethal Thunder;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\lethalth.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: lethalth
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+ltswords;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\ltswords.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ltswords
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Lightning Swords;E:\RetroBat\roms\mame\shoot 'em up\ltswords.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ltswords
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Legendary Wings;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\lwings.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Legendary Wings;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\lwings.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Spacefortress Macross;E:\RetroBat\roms\mame\Anime\macross.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: nmk-215.bin, nmk004.bin;"nmk-215.bin NOT FOUND (tried in macross)
+nmk004.bin NOT FOUND (tried in nmk004 macross)
+[libretro ERROR] nmk-215.bin NOT FOUND (tried in macross)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Spacefortress Macross II;E:\RetroBat\roms\mame\Anime\macross2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: macross2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Macross Plus;E:\RetroBat\roms\mame\Anime\macrossp.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: macrossp
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Macross Plus;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\macrossp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: macrossp
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mario Bros.;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\mario.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: tma1-c-7e_e-3.7e, tma1-c-7c_e-3.7c, m58715-051p.5l, tma1-v.7m.7m, tma1-v.7s.7s, tma1-v.7u.7u;"tma1-c-7e_e-3.7e NOT FOUND (tried in mario)
+tma1-c-7c_e-3.7c NOT FOUND (tried in mario)
+m58715-051p.5l NOT FOUND (NO GOOD DUMP KNOWN) (tried in mario)
+tma1-v.7m.7m NOT FOUND (tried in mario)
+tma1-v.7s.7s NOT FOUND (tried in mario)
+tma1-v.7u.7u NOT FOUND (tried in mario)
+[libretro ERROR] tma1-c-7e_e-3.7e NOT FOUND (tried in mario)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Martial Masters;E:\RetroBat\roms\mame\Lucha\martmast.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: martmast
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+martmast;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\martmast.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: pgm_p02s.u20, pgm_t01s.rom, pgm_m01s.rom;"pgm_p02s.u20 NOT FOUND (tried in martmast pgm)
+pgm_t01s.rom NOT FOUND (tried in martmast pgm)
+pgm_m01s.rom NOT FOUND (tried in martmast pgm)
+[libretro ERROR] pgm_p02s.u20 NOT FOUND (tried in martmast pgm)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mat Mania;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\matmania.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: matmania
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+matmania;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\matmania.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: matmania
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mazinger Z;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\mazinger.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mazinger
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+mcatadv;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\mcatadv.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mcatadv
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Magical Cat Adventure;E:\RetroBat\roms\mame\Plataformas\mcatadv.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mcatadv
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mega Man: The Power Battle;E:\RetroBat\roms\mame\Lucha\megaman.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: megaman
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mega Man 2: The Power Fighters (US 960708);E:\RetroBat\roms\mame\Lucha\megaman2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound megaman2)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound megaman2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mercs;E:\RetroBat\roms\mame\shoot 'em up\mercs.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mercs
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metamorphic Force;E:\RetroBat\roms\mame\beat 'em up\metamrph.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: metamrph
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mortal Kombat;E:\RetroBat\roms\mame\Lucha\mk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mk
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mortal Kombat 2;E:\RetroBat\roms\mame\Lucha\mk2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mk2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mortal Kombat 3;E:\RetroBat\roms\mame\Lucha\mk3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mk3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Mortal Kombat 4;E:\RetroBat\roms\mame\Lucha\mk4.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 461_mortal_k_4_25_u76.u76, c32boot.bin;"461_mortal_k_4_25_u76.u76 NOT FOUND (tried in mk4)
+c32boot.bin NOT FOUND (tried in tms320c32 mk4)
+[libretro ERROR] 461_mortal_k_4_25_u76.u76 NOT FOUND (tried in mk4)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Monster Maulers;E:\RetroBat\roms\mame\Lucha\mmaulers.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mmaulers
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+mmaulers;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\mmaulers.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mmaulers
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+mmpork;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\mmpork.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mmpork
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Muchi Muchi Pork!;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\mmpork.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mmpork
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Golden Axe II (Mega Play);E:\RetroBat\roms\mame\beat 'em up\mp_gaxe2a.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 315-5661.ic7, 315-5653.ic56, 315-5651.ic8, 315-5349a.ic54, 315-5654.ic33, 315-5655.ic34;"315-5661.ic7 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5653.ic56 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5651.ic8 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5349a.ic54 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5654.ic33 NOT FOUND (NO GOOD DUMP KNOWN) (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5655.ic34 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+[libretro ERROR] 315-5661.ic7 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)";Automática para ZIP. El resultado corresponde al núcleo probado.
+mp_gaxe2a;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\mp_gaxe2a.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ep15294.ic2, 315-5661.ic7, 315-5653.ic56, 315-5651.ic8, 315-5349a.ic54, 315-5654.ic33, 315-5655.ic34;"ep15294.ic2 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5661.ic7 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5653.ic56 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5651.ic8 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5349a.ic54 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5654.ic33 NOT FOUND (NO GOOD DUMP KNOWN) (tried in mp_gaxe2a mp_gaxe2 megaplay)
+315-5655.ic34 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)
+[libretro ERROR] ep15294.ic2 NOT FOUND (tried in mp_gaxe2a mp_gaxe2 megaplay)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Streets of Rage II (Mega Play);E:\RetroBat\roms\mame\beat 'em up\mp_sor2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 315-5661.ic7, 315-5653.ic56, 315-5651.ic8, 315-5349a.ic54, 315-5654.ic33, 315-5655.ic34;"315-5661.ic7 NOT FOUND (tried in mp_sor2 megaplay)
+315-5653.ic56 NOT FOUND (tried in mp_sor2 megaplay)
+315-5651.ic8 NOT FOUND (tried in mp_sor2 megaplay)
+315-5349a.ic54 NOT FOUND (tried in mp_sor2 megaplay)
+315-5654.ic33 NOT FOUND (NO GOOD DUMP KNOWN) (tried in mp_sor2 megaplay)
+315-5655.ic34 NOT FOUND (tried in mp_sor2 megaplay)
+[libretro ERROR] 315-5661.ic7 NOT FOUND (tried in mp_sor2 megaplay)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug 5;E:\RetroBat\roms\mame\shoot 'em up\ms5pcb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ms5pcb
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel Super Heroes (Euro 951024);E:\RetroBat\roms\mame\Lucha\msh.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound msh)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound msh)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel Super Heroes;E:\RetroBat\roms\mame\Lucha\msha.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: msha.key, dl-1425.bin;"msha.key NOT FOUND (tried in msha msh)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound msha msh)
+[libretro ERROR] msha.key NOT FOUND (tried in msha msh)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel Super Heroes vs. Street Fighter;E:\RetroBat\roms\mame\Lucha\mshvsf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: mshvsf.key, dl-1425.bin;"mshvsf.key NOT FOUND (tried in mshvsf)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound mshvsf)
+[libretro ERROR] mshvsf.key NOT FOUND (tried in mshvsf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter II: Special Champion Edition (MSI Plug & Play) (Europe);E:\RetroBat\roms\mame\Lucha\msi_sf2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: msi_sf2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug - Super Vehicle-001;E:\RetroBat\roms\mame\shoot 'em up\mslug.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mslug
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Metal Slug 2 - Super Vehicle-001/II;E:\RetroBat\roms\mame\shoot 'em up\mslug2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mslug2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug 3;E:\RetroBat\roms\mame\shoot 'em up\mslug3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mslug3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug 4;E:\RetroBat\roms\mame\shoot 'em up\mslug4.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mslug4
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug 6;E:\RetroBat\roms\mame\shoot 'em up\mslug6.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in mslug6 awbios)
+bios1.ic23 NOT FOUND (tried in mslug6 awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in mslug6 awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Metal Slug X - Super Vehicle-001;E:\RetroBat\roms\mame\shoot 'em up\mslugx.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mslugx
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Ms. Pac-Man;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\mspacman.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mspacman
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Magic Sword: Heroic Fantasy;E:\RetroBat\roms\mame\beat 'em up\msword.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: msword
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Magic Sword: Heroic Fantasy;E:\RetroBat\roms\mame\shoot 'em up\msword.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: msword
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel Vs. Capcom: Clash of Super Heroes (US 980123);E:\RetroBat\roms\mame\Lucha\mvsc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound mvsc)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound mvsc)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel vs. Capcom 2: New Age of Heroes;E:\RetroBat\roms\mame\Lucha\mvsc2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 25lc040.ic13s, sp5001-a.bin;"25lc040.ic13s NOT FOUND (tried in mvsc2 naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 mvsc2 naomi)
+[libretro ERROR] 25lc040.ic13s NOT FOUND (tried in mvsc2 naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Marvel vs. Capcom : Clash of Super Heroes;E:\RetroBat\roms\mame\Lucha\mvscu.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound mvscu mvsc)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound mvscu mvsc)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Michael Jackson's Moonwalker;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\mwalk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: mwalk
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+NBA Jam;E:\RetroBat\roms\mame\Derportes\nbajam.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nbajam
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+NBA Jam Extreme;E:\RetroBat\roms\mame\Derportes\nbajamex.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nbajamex
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+NBA Jam Tournament Edition;E:\RetroBat\roms\mame\Derportes\nbajamte.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nbajamte
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ninja Baseball Bat Man;E:\RetroBat\roms\mame\Derportes\nbbatman.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nbbatman
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+nbbatman;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\nbbatman.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nbbatman
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Namco Classic Collection Vol.1;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ncv1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ncv1
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Namco Classic Collection Vol.2;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ncv2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ncv2
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+nebulray;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\nebulray.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c75.bin;"c75.bin NOT FOUND (tried in namcoc75 nebulray)
+[libretro ERROR] c75.bin NOT FOUND (tried in namcoc75 nebulray)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Nebulas Ray;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\nebulray.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c75.bin;"c75.bin NOT FOUND (tried in namcoc75 nebulray)
+[libretro ERROR] c75.bin NOT FOUND (tried in namcoc75 nebulray)";Automática para ZIP. El resultado corresponde al núcleo probado.
+NeoGeo Battle Coliseum;E:\RetroBat\roms\mame\Lucha\ngbc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in ngbc awbios)
+bios1.ic23 NOT FOUND (tried in ngbc awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in ngbc awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+ngbc;E:\RetroBat\roms\mame\no corren en mame\ngbc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in ngbc awbios)
+bios1.ic23 NOT FOUND (tried in ngbc awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in ngbc awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+ngbc;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\ngbc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in ngbc awbios)
+bios1.ic23 NOT FOUND (tried in ngbc awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in ngbc awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ninja Master's: Haō Ninpō Chō;E:\RetroBat\roms\mame\Lucha\ninjamas.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ninjamas
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+nitd;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\nitd.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nitd
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Nightmare in the Dark;E:\RetroBat\roms\mame\Plataformas\nitd.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nitd
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+New Rally X;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\nrallyx.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nrallyx
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+nrallyx;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\nrallyx.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: nrallyx
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Night Warriors: Darkstalkers' Revenge;E:\RetroBat\roms\mame\Lucha\nwarr.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: nwarr.key, dl-1425.bin;"nwarr.key NOT FOUND (tried in nwarr)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound nwarr)
+[libretro ERROR] nwarr.key NOT FOUND (tried in nwarr)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Osman;E:\RetroBat\roms\mame\beat 'em up\osman.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: osman
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Out Run;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\outrun.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: outrun
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Pac-man Plus;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\pacplus.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pacplus
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+pacplus;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\pacplus.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pacplus
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Pang;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\pang.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ym2413_instruments.bin;"ym2413_instruments.bin NOT FOUND (tried in ym2413 pang)
+[libretro ERROR] ym2413_instruments.bin NOT FOUND (tried in ym2413 pang)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Penguin Brothers;E:\RetroBat\roms\mame\Plataformas\penbros.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: penbros
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+Phelios;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\phelios.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ps2_mpr0.mpr0, ps2_mpr1.mpr1;"ps2_mpr0.mpr0 NOT FOUND (tried in phelios)
+ps2_mpr1.mpr1 NOT FOUND (tried in phelios)
+[libretro ERROR] ps2_mpr0.mpr0 NOT FOUND (tried in phelios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Phoenix;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\phoenix.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: phoenix
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+pinkswts;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\pinkswts.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pinkswts
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Pink Sweets: Ibara Sorekara;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\pinkswts.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pinkswts
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+pirates;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\pirates.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pirates
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Pirates;E:\RetroBat\roms\mame\shooter\pirates.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pirates
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Moero Justice Gakuen (JPN) / Project Justice (USA, EXP, KOR, AUS) (Rev A);E:\RetroBat\roms\mame\Lucha\pjustic.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576h.ic27, 315-6188.ic31, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-21576h.ic27 NOT FOUND (tried in pjustic naomi)
+315-6188.ic31 NOT FOUND (tried in pjustic naomi)
+main_eeprom.bin NOT FOUND (tried in pjustic naomi)
+x76f100_eeprom.bin NOT FOUND (tried in pjustic naomi)
+315-6146.bin NOT FOUND (tried in mie pjustic naomi)
+sp5001.bin NOT FOUND (tried in jvs13551 pjustic naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 pjustic naomi)
+sp5001-b.bin NOT FOUND (tried in jvs13551 pjustic naomi)
+sp5002-a.bin NOT FOUND (tried in jvs13551 pjustic naomi)
+315-6215.bin NOT FOUND (tried in jvs13551 pjustic naomi)
+[libretro ERROR] epr-21576h.ic27 NOT FOUND (tried in pjustic naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Star Gladiator 2: Nightmare of Bilstein;E:\RetroBat\roms\mame\Lucha\plsmaswd.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp10.ic652, 78081g503.ic655, cp07, dl-1425.bin;"cp10.ic652 NOT FOUND (tried in plsmaswd coh3002c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in plsmaswd coh3002c)
+cp07 NOT FOUND (tried in plsmaswd coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound plsmaswd coh3002c)
+[libretro ERROR] cp10.ic652 NOT FOUND (tried in plsmaswd coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Pooyan;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\pooyan.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pooyan
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+pooyan;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\pooyan.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pooyan
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+P.O.W.: Prisoners of War;E:\RetroBat\roms\mame\beat 'em up\pow.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pow
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+pow;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\pow.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pow
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Power Instinct;E:\RetroBat\roms\mame\Lucha\powerins.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: powerins
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+prehisle;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\prehisle.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: prehisle
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Prehistoric Isle in 1930;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\prehisle.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: prehisle
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+preisle2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\preisle2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: preisle2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Prehistoric Isle 2;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\preisle2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: preisle2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Power Stone (JPN, USA, EUR, ASI, AUS);E:\RetroBat\roms\mame\Lucha\pstone.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576h.ic27, 315-6188.ic31, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-21576h.ic27 NOT FOUND (tried in pstone naomi)
+315-6188.ic31 NOT FOUND (tried in pstone naomi)
+main_eeprom.bin NOT FOUND (tried in pstone naomi)
+x76f100_eeprom.bin NOT FOUND (tried in pstone naomi)
+315-6146.bin NOT FOUND (tried in mie pstone naomi)
+sp5001.bin NOT FOUND (tried in jvs13551 pstone naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 pstone naomi)
+sp5001-b.bin NOT FOUND (tried in jvs13551 pstone naomi)
+sp5002-a.bin NOT FOUND (tried in jvs13551 pstone naomi)
+315-6215.bin NOT FOUND (tried in jvs13551 pstone naomi)
+[libretro ERROR] epr-21576h.ic27 NOT FOUND (tried in pstone naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Power Stone 2 (JPN, USA, EUR, ASI, AUS);E:\RetroBat\roms\mame\Lucha\pstone2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-21576h.ic27, 315-6188.ic31, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-21576h.ic27 NOT FOUND (tried in pstone2 naomi)
+315-6188.ic31 NOT FOUND (tried in pstone2 naomi)
+main_eeprom.bin NOT FOUND (tried in pstone2 naomi)
+x76f100_eeprom.bin NOT FOUND (tried in pstone2 naomi)
+315-6146.bin NOT FOUND (tried in mie pstone2 naomi)
+sp5001.bin NOT FOUND (tried in jvs13551 pstone2 naomi)
+sp5001-a.bin NOT FOUND (tried in jvs13551 pstone2 naomi)
+sp5001-b.bin NOT FOUND (tried in jvs13551 pstone2 naomi)
+sp5002-a.bin NOT FOUND (tried in jvs13551 pstone2 naomi)
+315-6215.bin NOT FOUND (tried in jvs13551 pstone2 naomi)
+[libretro ERROR] epr-21576h.ic27 NOT FOUND (tried in pstone2 naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Punisher;E:\RetroBat\roms\mame\beat 'em up\punisher.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;"dl-1425.bin NOT FOUND (tried in qsound_hle qsound punisher)
+[libretro ERROR] dl-1425.bin NOT FOUND (tried in qsound_hle qsound punisher)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Power Instinct 2;E:\RetroBat\roms\mame\Lucha\pwrinst2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: pwrinst2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rabbit;E:\RetroBat\roms\mame\Lucha\rabbit.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rabbit
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\raiden.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: raiden
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden II;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\raiden2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: raiden2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden DX;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\raidendx.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: raidendx
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rally X;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\rallyx.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rallyx
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rambo III;E:\RetroBat\roms\mame\shooter\rambo3.7z;Falla detectada;RetroArch · núcleo mame;MAME no encontró: b93-08-pal16l8b.ic11, b93-09-pal16l8b.ic25;"b93-08-pal16l8b.ic11 NOT FOUND (tried in rambo3)
+b93-09-pal16l8b.ic25 NOT FOUND (tried in rambo3)
+[libretro ERROR] b93-08-pal16l8b.ic11 NOT FOUND (tried in rambo3)";Configuración: RetroArch · núcleo mame
+Rastan;E:\RetroBat\roms\mame\beat 'em up\rastan.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rastan
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rave Racer;E:\RetroBat\roms\mame\Carreras\raverace.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c74.bin;"c74.bin NOT FOUND (tried in namcoc74 raverace)
+[libretro ERROR] c74.bin NOT FOUND (tried in namcoc74 raverace)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Real Bout Fatal Fury;E:\RetroBat\roms\mame\Lucha\rbff1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rbff1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Real Bout Fatal Fury 2 - The Newcomers;E:\RetroBat\roms\mame\Lucha\rbff2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rbff2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Real Bout Fatal Fury Special;E:\RetroBat\roms\mame\Lucha\rbffspec.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rbffspec
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+rbisland;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\rbisland.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cchip_upd78c11.bin;"cchip_upd78c11.bin NOT FOUND (tried in cchip rbisland)
+[libretro ERROR] cchip_upd78c11.bin NOT FOUND (tried in cchip rbisland)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rainbow Islands;E:\RetroBat\roms\mame\Plataformas\rbisland.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cchip_b22-15.53, cchip_upd78c11.bin;"cchip_b22-15.53 NOT FOUND (tried in rbisland)
+cchip_upd78c11.bin NOT FOUND (tried in cchip rbisland)
+[libretro ERROR] cchip_b22-15.53 NOT FOUND (tried in rbisland)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden Fighters;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\rdft.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rdft
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden Fighters 2 - Operation Hell Dive;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\rdft2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rdft2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Red Earth;E:\RetroBat\roms\mame\no corren en mame\redearth.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: redearth
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Renegade;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\renegade.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bootstrap.bin;"bootstrap.bin NOT FOUND (tried in m68705p5 renegade)
+[libretro ERROR] bootstrap.bin NOT FOUND (tried in m68705p5 renegade)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Raiden Fighters Jet;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\rfjet.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rfjet
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ridge Racer;E:\RetroBat\roms\mame\Carreras\ridgerac.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c74.bin;"c74.bin NOT FOUND (tried in namcoc74 ridgerac)
+[libretro ERROR] c74.bin NOT FOUND (tried in namcoc74 ridgerac)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ring of Destruction: Slam Masters II;E:\RetroBat\roms\mame\Lucha\ringdest.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: ringdest.key, dl-1425.bin;"ringdest.key NOT FOUND (tried in ringdest)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound ringdest)
+[libretro ERROR] ringdest.key NOT FOUND (tried in ringdest)";Automática para ZIP. El resultado corresponde al núcleo probado.
+RoboCop;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\robocop.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: robocop
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+RoboCop 2;E:\RetroBat\roms\mame\beat 'em up\robocop2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: robocop2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rohga Armor Force;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\rohga1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rohga1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rage of the Dragons;E:\RetroBat\roms\mame\Lucha\rotd.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Rage of the Dragons;E:\RetroBat\roms\mame\Lucha\rotd.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Radiant Silvergun;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\rsgun.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in rsgun stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill rsgun stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in rsgun stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+R-Type;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\rtype.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtype
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+rtype;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\rtype.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtype
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+rtype2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\rtype2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtype2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+R-Type II;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\rtype2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtype2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+rtypeleo;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\rtypeleo.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtypeleo
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+R-Type Leo;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\rtypeleo.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rtypeleo
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+rumblef;E:\RetroBat\roms\mame\no corren en mame\rumblef.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in rumblef awbios)
+bios1.ic23 NOT FOUND (tried in rumblef awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in rumblef awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+rumblef2;E:\RetroBat\roms\mame\no corren en mame\rumblef2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios0.ic23, bios1.ic23;"bios0.ic23 NOT FOUND (tried in rumblef2 awbios)
+bios1.ic23 NOT FOUND (tried in rumblef2 awbios)
+[libretro ERROR] bios0.ic23 NOT FOUND (tried in rumblef2 awbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Run And Gun;E:\RetroBat\roms\mame\Derportes\rungun.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rungun
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Run And Gun 2;E:\RetroBat\roms\mame\Derportes\rungun2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rungun2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rival Schools: United By Fate;E:\RetroBat\roms\mame\Lucha\rvschool.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp10.ic652, 78081g503.ic655, jste_04.2h, cp06, dl-1425.bin;"cp10.ic652 NOT FOUND (tried in rvschool coh3002c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in rvschool coh3002c)
+jste_04.2h NOT FOUND (tried in rvschool coh3002c)
+cp06 NOT FOUND (tried in rvschool coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound rvschool coh3002c)
+[libretro ERROR] cp10.ic652 NOT FOUND (tried in rvschool coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Rygar;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\rygar.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: rygar
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Strikers 1945 III;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\s1945iii.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: s1945iii
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Strikers 1945 Plus;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\s1945p.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: s1945p
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Darius II;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\sagaia.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sagaia
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown : Warrior's Rage;E:\RetroBat\roms\mame\Lucha\sams64_2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: bios_export.bin, from1.bin, rom1.bin, tmp87ph40an.bin, lvs-ioj-br9020f.u2, lvs-igx-br9020f.u3, lvs-jam-br9020f.u3;"bios_export.bin NOT FOUND (tried in sams64_2 hng64)
+from1.bin NOT FOUND (tried in sams64_2 hng64)
+rom1.bin NOT FOUND (tried in sams64_2 hng64)
+tmp87ph40an.bin NOT FOUND (tried in sams64_2 hng64)
+lvs-ioj-br9020f.u2 NOT FOUND (tried in sams64_2 hng64)
+lvs-igx-br9020f.u3 NOT FOUND (tried in sams64_2 hng64)
+lvs-jam-br9020f.u3 NOT FOUND (tried in sams64_2 hng64)
+[libretro ERROR] bios_export.bin NOT FOUND (tried in sams64_2 hng64)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown V Special;E:\RetroBat\roms\mame\Lucha\samsh5sp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsh5sp
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+samsh5sp;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\samsh5sp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsh5sp
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown;E:\RetroBat\roms\mame\Lucha\samsho.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsho
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown II;E:\RetroBat\roms\mame\Lucha\samsho2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsho2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown III;E:\RetroBat\roms\mame\Lucha\samsho3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsho3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown IV - Amakusa's Revenge;E:\RetroBat\roms\mame\Lucha\samsho4.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsho4
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown V;E:\RetroBat\roms\mame\Lucha\samsho5.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsho5
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Samurai Shodown 6 - Tale of the World's Greatest Swordsman;E:\RetroBat\roms\mame\Lucha\samsptk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsptk
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+samsptk;E:\RetroBat\roms\mame\no corren en mame\samsptk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsptk
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+samsptk;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\samsptk.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: samsptk
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Savage Reign;E:\RetroBat\roms\mame\Lucha\savagere.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: savagere
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+savagere;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\savagere.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: savagere
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Exed Exes;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\savgbees.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: savgbees
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Scramble;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\scramble.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: scramble
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter;E:\RetroBat\roms\mame\Lucha\sf.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sf
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter II : The World Warrior;E:\RetroBat\roms\mame\Lucha\sf2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sf2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter II' : Champion Edition;E:\RetroBat\roms\mame\Lucha\sf2ce.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sf2ce
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter II' : Hyper Fighting;E:\RetroBat\roms\mame\Lucha\sf2hf.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sf2hf
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Alpha : Warriors' Dreams;E:\RetroBat\roms\mame\Lucha\sfa.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sfa.key, dl-1425.bin;"sfa.key NOT FOUND (tried in sfa)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfa)
+[libretro ERROR] sfa.key NOT FOUND (tried in sfa)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Alpha 2;E:\RetroBat\roms\mame\Lucha\sfa2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sfa2.key, dl-1425.bin;"sfa2.key NOT FOUND (tried in sfa2)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfa2)
+[libretro ERROR] sfa2.key NOT FOUND (tried in sfa2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Alpha 3;E:\RetroBat\roms\mame\Lucha\sfa3.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sfa3.key, dl-1425.bin;"sfa3.key NOT FOUND (tried in sfa3)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfa3)
+[libretro ERROR] sfa3.key NOT FOUND (tried in sfa3)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter EX;E:\RetroBat\roms\mame\Lucha\sfex.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp01.ic652, 78081g503.ic655, cp04, dl-1425.bin;"cp01.ic652 NOT FOUND (tried in sfex coh1000c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex coh1000c)
+cp04 NOT FOUND (tried in sfex coh1000c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfex coh1000c)
+[libretro ERROR] cp01.ic652 NOT FOUND (tried in sfex coh1000c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter EX2;E:\RetroBat\roms\mame\Lucha\sfex2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 78081g503.ic655, ex2e_04.2h, dl-1425.bin;"78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2 coh3002c)
+ex2e_04.2h NOT FOUND (tried in sfex2 coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfex2 coh3002c)
+[libretro ERROR] 78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2 coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter EX2 Plus;E:\RetroBat\roms\mame\Lucha\sfex2p.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 78081g503.ic655, x2pe_04.2h, dl-1425.bin;"78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2p coh3002c)
+x2pe_04.2h NOT FOUND (tried in sfex2p coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfex2p coh3002c)
+[libretro ERROR] 78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2p coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter EX2 Plus;E:\RetroBat\roms\mame\Lucha\sfex2ph.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 78081g503.ic655, dl-1425.bin;"78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2ph sfex2p coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfex2ph sfex2p coh3002c)
+[libretro ERROR] 78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfex2ph sfex2p coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter EX Plus;E:\RetroBat\roms\mame\Lucha\sfexp.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp01.ic652, 78081g503.ic655, cp04, dl-1425.bin;"cp01.ic652 NOT FOUND (tried in sfexp coh1000c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in sfexp coh1000c)
+cp04 NOT FOUND (tried in sfexp coh1000c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfexp coh1000c)
+[libretro ERROR] cp01.ic652 NOT FOUND (tried in sfexp coh1000c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter III 2nd Impact : Giant Attack;E:\RetroBat\roms\mame\Lucha\sfiii2n.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sfiii2n
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter III 3rd Strike : Fight for the Future;E:\RetroBat\roms\mame\Lucha\sfiii3n.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sfiii3n
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter III : New Generation;E:\RetroBat\roms\mame\Lucha\sfiiin.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sfiiin
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter: The Movie;E:\RetroBat\roms\mame\Lucha\sftm.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sftm
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Zero 2 Alpha;E:\RetroBat\roms\mame\Lucha\sfz2al.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sfz2al.key, dl-1425.bin;"sfz2al.key NOT FOUND (tried in sfz2al)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfz2al)
+[libretro ERROR] sfz2al.key NOT FOUND (tried in sfz2al)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Alpha 3;E:\RetroBat\roms\mame\Lucha\sfz3a.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sfz3a.key, dl-1425.bin;"sfz3a.key NOT FOUND (tried in sfz3a sfa3)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sfz3a sfa3)
+[libretro ERROR] sfz3a.key NOT FOUND (tried in sfz3a sfa3)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Zero 3 Upper;E:\RetroBat\roms\mame\Lucha\sfz3ugd.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+sfz3ugd-chd;E:\RetroBat\roms\mame\Lucha\sfz3ugd-chd.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: Game;"[libretro WARN] Game not found: ""sfz3ugd-chd""";Automática para ZIP. El resultado corresponde al núcleo probado.
+sfz3ugd-chd;E:\RetroBat\roms\mame\Lucha\sfz3ugd\sfz3ugd-chd.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: Game;"[libretro WARN] Game not found: ""sfz3ugd-chd""";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Fighter Alpha : Warriors' Dreams;E:\RetroBat\roms\mame\Lucha\sfzch.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sfzch
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Gem Fighter: Mini Mix;E:\RetroBat\roms\mame\Lucha\sgemf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sgemf.key, dl-1425.bin;"sgemf.key NOT FOUND (tried in sgemf)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound sgemf)
+[libretro ERROR] sgemf.key NOT FOUND (tried in sgemf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Steel Gunner;E:\RetroBat\roms\mame\Para usar con Pistola\sgunner.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sys2mcpu.bin;"sys2mcpu.bin NOT FOUND (tried in namcoc65 sgunner)
+[libretro ERROR] sys2mcpu.bin NOT FOUND (tried in namcoc65 sgunner)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Steel Gunner 2;E:\RetroBat\roms\mame\Para usar con Pistola\sgunner2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c68.bin;"c68.bin NOT FOUND (tried in namcoc68 sgunner2)
+[libretro ERROR] c68.bin NOT FOUND (tried in namcoc68 sgunner2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Shadow Dancer;E:\RetroBat\roms\mame\shoot 'em up\shdancer.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: shdancer
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Shienryu;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\shienryu.7z;Falla detectada;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in shienryu stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill shienryu stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in shienryu stvbios)";Configuración: RetroArch · núcleo mame
+Shinobi;E:\RetroBat\roms\mame\shoot 'em up\shinobi.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: shinobi
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Side Arms - Hyper Dyne;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\sidearms.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Side Arms - Hyper Dyne;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\sidearms.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+The Simpsons;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\simpsons.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: simpsons
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Sky Fox;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\skyfox.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: skyfox
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Saturday Night Slam Masters;E:\RetroBat\roms\mame\Lucha\slammast.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: dl-1425.bin;dl-1425.bin NOT FOUND (tried in qsound_hle qsound slammast);Automática para ZIP. El resultado corresponde al núcleo probado.
+Slap Fight;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\slapfighb3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: slapfighb3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Snow Bros. 2 : With New Elves;E:\RetroBat\roms\mame\Plataformas\snowbro2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: snowbro2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Soccer Brawl;E:\RetroBat\roms\mame\Derportes\socbrawl.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: socbrawl
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Aero Fighters 2;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\sonicwi2.7z;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Configuración: RetroArch · núcleo mame
+Aero Fighters 2;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\sonicwi2.zip;Sin comprobar;RetroArch · núcleo mame;Hay otra copia o un set descomprimido con el mismo nombre en la ruta de MAME.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Aero Fighters 3;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\sonicwi3.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sonicwi3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Soul Calibur II;E:\RetroBat\roms\mame\Lucha\soulclb2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: r27v1602f.7d;"r27v1602f.7d NOT FOUND (tried in soulclb2 sys246)
+[libretro ERROR] r27v1602f.7d NOT FOUND (tried in soulclb2 sys246)";Automática para ZIP. El resultado corresponde al núcleo probado.
+soulclb2;E:\RetroBat\roms\mame\no corren en mame\soulclb2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: r27v1602f.7d;"r27v1602f.7d NOT FOUND (tried in soulclb2 sys246)
+[libretro ERROR] r27v1602f.7d NOT FOUND (tried in soulclb2 sys246)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Soul Calibur;E:\RetroBat\roms\mame\Lucha\soulclbr.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: soc12vera.2l, soc12vera.2p;"soc12vera.2l NOT FOUND (tried in soulclbr)
+soc12vera.2p NOT FOUND (tried in soulclbr)
+[libretro ERROR] soc12vera.2l NOT FOUND (tried in soulclbr)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Soul Edge Ver. II;E:\RetroBat\roms\mame\Lucha\souledge.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: souledge
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Spawn - In The Demon's Hand;E:\RetroBat\roms\mame\beat 'em up\spawn.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sp5001-a.bin;"sp5001-a.bin NOT FOUND (tried in jvs13551 spawn naomi)
+[libretro ERROR] sp5001-a.bin NOT FOUND (tried in jvs13551 spawn naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Spin Master;E:\RetroBat\roms\mame\Plataformas\spinmast.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: spinmast
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Configuración: RetroArch · núcleo mame
+Splatter House;E:\RetroBat\roms\mame\beat 'em up\splatter.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: splatter
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Sega Rally Championship;E:\RetroBat\roms\mame\Carreras\srallyc.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-18022.ic2;"epr-18022.ic2 NOT FOUND (tried in segabill srallyc)
+[libretro ERROR] epr-18022.ic2 NOT FOUND (tried in segabill srallyc)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Real Darwin;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\srdarwin.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: srdarwin
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The Speed Rumbler;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\srumbler.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: srumbler
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Sidekicks;E:\RetroBat\roms\mame\Derportes\ssideki.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ssideki
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Sidekicks 2 - The World Championship;E:\RetroBat\roms\mame\Derportes\ssideki2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ssideki2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Super Sidekicks 3 - The Next Glory;E:\RetroBat\roms\mame\Derportes\ssideki3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ssideki3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+ssideki3;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\ssideki3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ssideki3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Scramble Spirits;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\sspirits.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: sspirits
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Sunset Riders;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\ssriderseaa.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: ssriderseaa
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Star Force;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\starforc.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: starforc
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Star Gladiator Episode I: Final Crusade;E:\RetroBat\roms\mame\Lucha\starglad.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp01.ic652, 78081g503.ic655, cp03, dl-1425.bin;"cp01.ic652 NOT FOUND (tried in starglad coh1000c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in starglad coh1000c)
+cp03 NOT FOUND (tried in starglad coh1000c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound starglad coh1000c)
+[libretro ERROR] cp01.ic652 NOT FOUND (tried in starglad coh1000c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Street Hoop;E:\RetroBat\roms\mame\Derportes\strhoop.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: strhoop
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Strider;E:\RetroBat\roms\mame\beat 'em up\strider.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: strider
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Strider 2;E:\RetroBat\roms\mame\beat 'em up\strider2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp10.ic652, 78081g503.ic655, hr2e_04.2h, cp13, dl-1425.bin;"cp10.ic652 NOT FOUND (tried in strider2 coh3002c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in strider2 coh3002c)
+hr2e_04.2h NOT FOUND (tried in strider2 coh3002c)
+cp13 NOT FOUND (tried in strider2 coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound strider2 coh3002c)
+[libretro ERROR] cp10.ic652 NOT FOUND (tried in strider2 coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vs. Super Mario Bros.;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\suprmrio.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: suprmrio
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+From TV Animation Slam Dunk - Super Slams;E:\RetroBat\roms\mame\Derportes\suprslam.7z;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: suprslam
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Configuración: RetroArch · núcleo mame
+SNK vs. Capcom - SVC Chaos;E:\RetroBat\roms\mame\Lucha\svc.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: svc
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+SVC Chaos - SNK Vs. Capcom;E:\RetroBat\roms\mame\Lucha\svcpcb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: svcpcb
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+swatpolc;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\swatpolc.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: swatpolc
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+SWAT Police;E:\RetroBat\roms\mame\shooter\swatpolc.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: swatpolc
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tech Romancer;E:\RetroBat\roms\mame\Lucha\techromn.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: cp10.ic652, 78081g503.ic655, cp09, dl-1425.bin;"cp10.ic652 NOT FOUND (tried in techromn coh3002c)
+78081g503.ic655 NOT FOUND (NO GOOD DUMP KNOWN) (tried in techromn coh3002c)
+cp09 NOT FOUND (tried in techromn coh3002c)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound techromn coh3002c)
+[libretro ERROR] cp10.ic652 NOT FOUND (tried in techromn coh3002c)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tekken;E:\RetroBat\roms\mame\Lucha\tekken.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: te2verc.2l, te2verc.2j;"te2verc.2l NOT FOUND (tried in tekken)
+te2verc.2j NOT FOUND (tried in tekken)
+[libretro ERROR] te2verc.2l NOT FOUND (tried in tekken)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tekken 2;E:\RetroBat\roms\mame\Lucha\tekken2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: tes2verd.2l, tes2verd.2j, tes1verd.2k, tes1verd.2f;"tes2verd.2l NOT FOUND (tried in tekken2)
+tes2verd.2j NOT FOUND (tried in tekken2)
+tes1verd.2k NOT FOUND (tried in tekken2)
+tes1verd.2f NOT FOUND (tried in tekken2)
+[libretro ERROR] tes2verd.2l NOT FOUND (tried in tekken2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tekken 3;E:\RetroBat\roms\mame\Lucha\tekken3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tekken3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tekken Tag Tournament;E:\RetroBat\roms\mame\Lucha\tektagt.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: teg2verc1.2e, teg2verc1.2j;"teg2verc1.2e NOT FOUND (tried in tektagt)
+teg2verc1.2j NOT FOUND (tried in tektagt)
+[libretro ERROR] teg2verc1.2e NOT FOUND (tried in tektagt)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tenkomori Shooting;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\tenkomor.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tenkomor
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Terminator 2 : Judgment Day;E:\RetroBat\roms\mame\Para usar con Pistola\term2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: term2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Terra Cresta;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\terracre.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: terracre
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Terra Force;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\terrafu.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: terrafu
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Th Strikes Back;E:\RetroBat\roms\mame\beat 'em up\thoop2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 3.c23, 2.c22;"3.c23 NOT FOUND (tried in thoop2)
+2.c22 NOT FOUND (tried in thoop2)
+[libretro ERROR] 3.c23 NOT FOUND (tried in thoop2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+thoop2;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\thoop2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: 3.c23, 2.c22;"3.c23 NOT FOUND (tried in thoop2)
+2.c22 NOT FOUND (tried in thoop2)
+[libretro ERROR] 3.c23 NOT FOUND (tried in thoop2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Thunder Fox;E:\RetroBat\roms\mame\beat 'em up\thundfox.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: thundfox
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+thundfox;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\thundfox.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: thundfox
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tiger Heli;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\tigerh.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: pal16r4a.2e, bootstrap.bin;"pal16r4a.2e NOT FOUND (NO GOOD DUMP KNOWN) (tried in tigerh)
+bootstrap.bin NOT FOUND (tried in m68705p5 tigerh)
+[libretro ERROR] pal16r4a.2e NOT FOUND (NO GOOD DUMP KNOWN) (tried in tigerh)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tiger Road;E:\RetroBat\roms\mame\beat 'em up\tigeroad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tigeroad
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+tigeroad;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\tigeroad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tigeroad
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Teenage Mutant Ninja Turtles;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\tmnt.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tmnt
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Teenage Mutant Ninja Turtles: Turtles in Time;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\tmnt2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tmnt2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+tnzs;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\tnzs.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tnzs
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+The NewZealand Story;E:\RetroBat\roms\mame\Plataformas\tnzs.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tnzs
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Toki;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\toki.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: toki
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tokio;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\tokio.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tokio
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tumble Pop;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\tumblepba.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: tumblepba
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Turret Tower;E:\RetroBat\roms\mame\no corren en mame\turrett.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: turrett
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Tatsunoko Vs Capcom - Cross Generation of Heroes;E:\RetroBat\roms\mame\no corren en mame\tvcapcom.zip;Sin comprobar;RetroArch · núcleo mame;La prueba agotó su tiempo sin confirmar el arranque.;;Automática para ZIP. El resultado corresponde al núcleo probado.
+Twin Cobra;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\twincobr.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: twincobr
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Undercover Cops;E:\RetroBat\roms\mame\beat 'em up\uccops.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: uccops
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ultimate Mortal Kombat 3;E:\RetroBat\roms\mame\Lucha\umk3.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: umk3
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+U.N. Squadron;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\unsquad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: unsquad
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Cop 2;E:\RetroBat\roms\mame\Para usar con Pistola\vcop2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-18022.ic2;"epr-18022.ic2 NOT FOUND (tried in segabill vcop2)
+[libretro ERROR] epr-18022.ic2 NOT FOUND (tried in segabill vcop2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vendetta;E:\RetroBat\roms\mame\beat 'em up\vendetta.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: vendetta
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Fighter;E:\RetroBat\roms\mame\Lucha\vf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: opr14742.bin, opr14743.bin, opr-14744.58, opr-14745.59, opr-14746.62, opr-14747.63, opr14748.bin, 315-5571.bin, 315-5572.bin, 315-5724.bin, epr-14869b.25;"opr14742.bin NOT FOUND (tried in vf)
+opr14743.bin NOT FOUND (tried in vf)
+opr-14744.58 NOT FOUND (tried in vf)
+opr-14745.59 NOT FOUND (tried in vf)
+opr-14746.62 NOT FOUND (tried in vf)
+opr-14747.63 NOT FOUND (tried in vf)
+opr14748.bin NOT FOUND (tried in vf)
+315-5571.bin NOT FOUND (tried in vf)
+315-5572.bin NOT FOUND (tried in vf)
+315-5724.bin NOT FOUND (tried in vf)
+epr-14869b.25 NOT FOUND (tried in model1io vf)
+[libretro ERROR] opr14742.bin NOT FOUND (tried in vf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Fighter 2 (Version 2.1);E:\RetroBat\roms\mame\Lucha\vf2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-18022.ic2;"epr-18022.ic2 NOT FOUND (tried in segabill vf2)
+[libretro ERROR] epr-18022.ic2 NOT FOUND (tried in segabill vf2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Fighter 3;E:\RetroBat\roms\mame\no corren en mame\vf3.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-18022.ic2;"epr-18022.ic2 NOT FOUND (tried in segabill vf3)
+[libretro ERROR] epr-18022.ic2 NOT FOUND (tried in segabill vf3)";Automática para ZIP. El resultado corresponde al núcleo probado.
+vf4evoct;E:\RetroBat\roms\mame\no corren en mame\vf4evoct.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23605c.ic27, main_eeprom.bin, x76f100_eeprom.bin, 315-6146.bin, sp5001.bin, sp5001-a.bin, sp5001-b.bin, sp5002-a.bin, 315-6215.bin;"epr-23605c.ic27 NOT FOUND (tried in vf4evoct naomi2)
+main_eeprom.bin NOT FOUND (tried in vf4evoct naomi2)
+x76f100_eeprom.bin NOT FOUND (tried in vf4evoct naomi2)
+315-6146.bin NOT FOUND (tried in mie vf4evoct naomi2)
+sp5001.bin NOT FOUND (tried in jvs13551 vf4evoct naomi2)
+sp5001-a.bin NOT FOUND (tried in jvs13551 vf4evoct naomi2)
+sp5001-b.bin NOT FOUND (tried in jvs13551 vf4evoct naomi2)
+sp5002-a.bin NOT FOUND (tried in jvs13551 vf4evoct naomi2)
+315-6215.bin NOT FOUND (tried in jvs13551 vf4evoct naomi2)
+[libretro ERROR] epr-23605c.ic27 NOT FOUND (tried in vf4evoct naomi2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Fighter Kids;E:\RetroBat\roms\mame\Lucha\vfkids.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in vfkids stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill vfkids stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in vfkids stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Fighter Remix;E:\RetroBat\roms\mame\Lucha\vfremix.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: epr-23603.ic8, epr-18022.ic2;"epr-23603.ic8 NOT FOUND (tried in vfremix stvbios)
+epr-18022.ic2 NOT FOUND (tried in segabill vfremix stvbios)
+[libretro ERROR] epr-23603.ic8 NOT FOUND (tried in vfremix stvbios)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vampire Hunter 2: Darkstalkers' Revenge;E:\RetroBat\roms\mame\Lucha\vhunt2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: vhunt2.key, dl-1425.bin;"vhunt2.key NOT FOUND (tried in vhunt2)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound vhunt2)
+[libretro ERROR] vhunt2.key NOT FOUND (tried in vhunt2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Ace Driver : Victory Lap;E:\RetroBat\roms\mame\Carreras\victlap.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: c74.bin;"c74.bin NOT FOUND (tried in namcoc74 victlap)
+[libretro ERROR] c74.bin NOT FOUND (tried in namcoc74 victlap)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Victory Road;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\victroad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: victroad
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+victroad;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\victroad.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: victroad
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vigilante;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\vigilant.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: vigilant
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Violent Storm;E:\RetroBat\roms\mame\beat 'em up\viostorm.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: viostorm
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+viprp1;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\viprp1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: viprp1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Viper Phase 1;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\viprp1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: viprp1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vampire Savior: The Lord of Vampire;E:\RetroBat\roms\mame\Lucha\vsav.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: vsav.key, dl-1425.bin;"vsav.key NOT FOUND (tried in vsav)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound vsav)
+[libretro ERROR] vsav.key NOT FOUND (tried in vsav)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Vampire Savior 2 : The Lord of Vampire;E:\RetroBat\roms\mame\Lucha\vsav2.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: vsav2.key, dl-1425.bin;"vsav2.key NOT FOUND (tried in vsav2)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound vsav2)
+[libretro ERROR] vsav2.key NOT FOUND (tried in vsav2)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Virtua Tennis;E:\RetroBat\roms\mame\Derportes\vtennis.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: sp5001-a.bin;"sp5001-a.bin NOT FOUND (tried in jvs13551 vtennis naomi)
+[libretro ERROR] sp5001-a.bin NOT FOUND (tried in jvs13551 vtennis naomi)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Waku Waku 7;E:\RetroBat\roms\mame\Lucha\wakuwak7.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wakuwak7
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+wakuwak7;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\wakuwak7.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wakuwak7
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Warrior Blade - Rastan Saga Episode III;E:\RetroBat\roms\mame\beat 'em up\warriorb.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: warriorb
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Wonder Boy;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\wbdeluxe.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wbdeluxe
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+World Heroes;E:\RetroBat\roms\mame\Lucha\wh1.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wh1
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+World Heroes 2;E:\RetroBat\roms\mame\Lucha\wh2.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wh2
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+World Heroes 2 Jet;E:\RetroBat\roms\mame\Lucha\wh2j.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wh2j
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+World Heroes Perfect;E:\RetroBat\roms\mame\Lucha\whp.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: whp
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Willow;E:\RetroBat\roms\mame\beat 'em up\willow.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: willow
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+WWF: Wrestlemania;E:\RetroBat\roms\mame\Lucha\wwfmania.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wwfmania
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Wwf Wrestlefest;E:\RetroBat\roms\mame\Lucha\wwfwfest.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: wwfwfest
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Xevious 3d/g;E:\RetroBat\roms\mame\shoot 'em up Vertical Naves\xevi3dg.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: xv32verb.2l, xv32verb.2j;"xv32verb.2l NOT FOUND (tried in xevi3dg)
+xv32verb.2j NOT FOUND (tried in xevi3dg)
+[libretro ERROR] xv32verb.2l NOT FOUND (tried in xevi3dg)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Xevious;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\xevious.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: xevious
+Content ran for a total of: 00 hours, 00 minutes, 02 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+ZZZ(notgame):Taito Gnet;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\xiistag.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: xiistag
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+X-Men: Children of the Atom;E:\RetroBat\roms\mame\Lucha\xmcota.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: xmne.03f, xmne.04f, xmne.05b, xmne.10b, xmcota.key, dl-1425.bin;"xmne.03f NOT FOUND (tried in xmcota)
+xmne.04f NOT FOUND (tried in xmcota)
+xmne.05b NOT FOUND (tried in xmcota)
+xmne.10b NOT FOUND (tried in xmcota)
+xmcota.key NOT FOUND (tried in xmcota)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound xmcota)
+[libretro ERROR] xmne.03f NOT FOUND (tried in xmcota)";Automática para ZIP. El resultado corresponde al núcleo probado.
+X-Men;E:\RetroBat\roms\mame\beat 'em up\xmen.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: xmen
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+xmen;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\xmen.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: xmen
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+X-Men vs. Street Fighter;E:\RetroBat\roms\mame\Lucha\xmvsf.zip;Falló en el núcleo probado;RetroArch · núcleo mame;MAME no encontró: xmvsf.key, dl-1425.bin;"xmvsf.key NOT FOUND (tried in xmvsf)
+dl-1425.bin NOT FOUND (tried in qsound_hle qsound xmvsf)
+[libretro ERROR] xmvsf.key NOT FOUND (tried in xmvsf)";Automática para ZIP. El resultado corresponde al núcleo probado.
+Solar Warrior;E:\RetroBat\roms\mame\Flippers 80s y 90s Chile\xsleena.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: xsleena
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+zedblade;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\zedblade.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zedblade
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Zed Blade;E:\RetroBat\roms\mame\shoot 'em up Horizontal Naves\zedblade.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zedblade
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Zero Team Usa;E:\RetroBat\roms\mame\beat 'em up\zeroteam.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zeroteam
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+zeroteam;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\zeroteam.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zeroteam
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+zupapa;E:\RetroBat\roms\mame\Nuevas Roms Falta scrapear\zupapa.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zupapa
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
+Zupapa!;E:\RetroBat\roms\mame\Plataformas\zupapa.zip;Arranque comprobado;RetroArch · núcleo mame;El núcleo ejecutó el juego en la prueba breve.;"Game name: zupapa
+Content ran for a total of: 00 hours, 00 minutes, 03 seconds";Automática para ZIP. El resultado corresponde al núcleo probado.
