@@ -1,11 +1,13 @@
 # Estado actual
 
-**Turno:** Claude (BIOS para todos los sistemas tipo MAME, rama claude/bios-sistemas)
+**Turno:** libre
 **Última actualización:** 2026-12-05
 
 ## En qué estamos
 
-- **Gestor 61 (listo, sin publicar):** «Diagnóstico arcade…» en Biblioteca revisa mame, fbneo, cps1-3, neogeo, naomi, naomi2 y atomiswave con los catálogos oficiales de MAME y FBNeo. «Reparar piezas…» arma BIOS, dispositivos y juegos padre con chips verificados de la propia biblioteca (o de otra carpeta), completa sin borrar, con respaldo en `user/tecnotics-gestor/respaldos-piezas`, y ofrece copiar a FBNeo los juegos que MAME rechaza por `qsound`. Las BIOS comerciales no tienen fuente legal de descarga: el informe dice qué copiar y dónde. 250 pruebas pasan (5 omitidas). Con el respaldo real se pueden armar 23 piezas en MAME (neogeo para 48 juegos), 6 en CPS2, 5 en FBNeo, naomi2 y awbios. Código en `claude/bios-sistemas` (bf3e5e6). Investigación en `docs/investigacion/2026-12-05-piezas-arcade.md`.
+- **Gestor 62:** publicado y con acceso verificado en el Escritorio. Al abrirse, si falta la Barra de juegos de Xbox, apaga la grabación de juegos y el botón Xbox del usuario (sin administrador) para que Windows no interrumpa los juegos con «Necesitas una aplicación nueva para abrir este vínculo a ms-gamingoverlay». La optimización «gamebar» del Modo arcade hace lo mismo. 252 pruebas pasan (5 omitidas). Falta confirmarlo en el arcade. [Portable 62](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-62-ef84d51)
+
+- **Gestor 61:** publicado ([Portable 61](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-61-3137cc8)). «Diagnóstico arcade…» en Biblioteca revisa mame, fbneo, cps1-3, neogeo, naomi, naomi2 y atomiswave con los catálogos oficiales de MAME y FBNeo. «Reparar piezas…» arma BIOS, dispositivos y juegos padre con chips verificados de la propia biblioteca (o de otra carpeta), completa sin borrar, con respaldo en `user/tecnotics-gestor/respaldos-piezas`, y ofrece copiar a FBNeo los juegos que MAME rechaza por `qsound`. Las BIOS comerciales no tienen fuente legal de descarga: el informe dice qué copiar y dónde. 250 pruebas pasan (5 omitidas). Con el respaldo real se pueden armar 23 piezas en MAME (neogeo para 48 juegos), 6 en CPS2, 5 en FBNeo, naomi2 y awbios. Código en `claude/bios-sistemas` (bf3e5e6). Investigación en `docs/investigacion/2026-12-05-piezas-arcade.md`.
 
 Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en la rama del Gestor (5a117e1). Aero Fighters 3 arrancó tras la reparación local de su BIOS.
 
@@ -53,6 +55,8 @@ Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en l
 El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_arcade/blob/main/docs/estado-proyecto.md) conserva el inventario histórico.
 
 ## Próximos pasos
+
+0. En el arcade: abrir el Gestor 62 (se actualiza solo), confirmar que ya no aparece el aviso de ms-gamingoverlay y usar **Biblioteca → Diagnóstico arcade… → Reparar piezas…** en MAME, CPS2, NAOMI 2 y Atomiswave. Probar los juegos reparados y los copiados a FBNeo.
 
 Revisar dist/Diagnostico-MAME-523.csv. Priorizar los cinco fallos detectados con motor definido, después los 134 fallos del núcleo probado con selección automática y los 22 sin confirmar.
 
