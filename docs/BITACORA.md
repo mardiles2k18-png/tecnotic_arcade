@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-05 — Claude · Gestor 61: piezas compartidas en todos los sistemas arcade
+
+- Hecho: investigación de los 139 fallos del informe MAME (casi todos son BIOS, dispositivos o padres que faltan) y de las fuentes de internet (solo los catálogos son legales; RetroBat no publica BIOS comerciales). Nuevo `gestor_piezas.py` y ventana «Diagnóstico arcade…» con selector de sistema y «Reparar piezas…». Se retiró la reparación fija de Aero Fighters 3, que ahora cubre la reparación general.
+- Verificado: 250 pruebas (5 omitidas). Con el catálogo real de FBNeo y MAME 0.289 sobre `C:\Sistemas Retrobat`: 12 piezas reales armadas y verificadas en carpeta temporal; prueba de la ventana sobre una copia de CPS2 (203 → 207 completos, padre completado en su lugar con respaldo).
+- Pendiente: decidir la publicación del Gestor 61 (al subir a `codex/gestor-arcade-33` se actualizan solos los Gestores instalados) y probar en el arcade.
+- Notas para el otro agente: código en `claude/bios-sistemas`. Copia de trabajo en `..	ecnotic_arcade-bios`.
+
 ## 2026-12-05 — Codex · Cierre de sesión
 
 - Hecho. Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en la rama del Gestor (5a117e1). Aero Fighters 3 arrancó tras la reparación local de su BIOS.

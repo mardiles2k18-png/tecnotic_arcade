@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 61 (listo, sin publicar):** «Diagnóstico arcade…» en Biblioteca revisa mame, fbneo, cps1-3, neogeo, naomi, naomi2 y atomiswave con los catálogos oficiales de MAME y FBNeo. «Reparar piezas…» arma BIOS, dispositivos y juegos padre con chips verificados de la propia biblioteca (o de otra carpeta), completa sin borrar, con respaldo en `user/tecnotics-gestor/respaldos-piezas`, y ofrece copiar a FBNeo los juegos que MAME rechaza por `qsound`. Las BIOS comerciales no tienen fuente legal de descarga: el informe dice qué copiar y dónde. 250 pruebas pasan (5 omitidas). Con el respaldo real se pueden armar 23 piezas en MAME (neogeo para 48 juegos), 6 en CPS2, 5 en FBNeo, naomi2 y awbios. Código en `claude/bios-sistemas` (bf3e5e6). Investigación en `docs/investigacion/2026-12-05-piezas-arcade.md`.
+
 Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en la rama del Gestor (5a117e1). Aero Fighters 3 arrancó tras la reparación local de su BIOS.
 
 - **Gestor 60** publicado y verificado en el Escritorio. Biblioteca incluye Diagnóstico MAME y reparación local de la BIOS europea para Aero Fighters 3. Repetidos y Categorías usan el arranque comprobado. Prueba real del disco: 523 archivos, 362 arranques, 139 fallos con el núcleo probado y 22 sin confirmar. En 134 de esos fallos RetroBat puede seleccionar otro núcleo. El informe detallado quedó local en dist/Diagnostico-MAME-523.csv. [Portable 60](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-60-9567b1a)
