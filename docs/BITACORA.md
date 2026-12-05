@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-05 — Codex · Cierre de sesión
+
+- Hecho. Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en la rama del Gestor (5a117e1). Aero Fighters 3 arrancó tras la reparación local de su BIOS.
+- Pendiente. Revisar dist/Diagnostico-MAME-523.csv. Priorizar los cinco fallos detectados con motor definido, después los 134 fallos del núcleo probado con selección automática y los 22 sin confirmar.
+- Traspaso. El informe con rutas de la biblioteca y el portable están en dist/ de este PC. El ejecutable oficial también está en la publicación de GitHub. Turno libre.
+
 ## 2026-12-04 — Codex · Gestor Arcade 60
 
 **Gestor 60** publicado y verificado en el Escritorio. Biblioteca incluye Diagnóstico MAME y reparación local de la BIOS europea para Aero Fighters 3. Repetidos y Categorías usan el arranque comprobado. Prueba real del disco: 523 archivos, 362 arranques, 139 fallos con el núcleo probado y 22 sin confirmar. En 134 de esos fallos RetroBat puede seleccionar otro núcleo. El informe detallado quedó local en dist/Diagnostico-MAME-523.csv. [Portable 60](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-60-9567b1a)
