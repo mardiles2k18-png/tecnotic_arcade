@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 70: RetroBat como administrador en el modo arcade
+- Hecho: con el 69, el arcade quedaba en negro tras la bienvenida. El modo arcade ahora abre y cierra RetroBat como administrador con dos tareas de Windows, sin aviso de UAC. Commit 9882cfc, release `retrobat-manager-preview-70-9882cfc`, con el portable en `dist/` y el acceso en el Escritorio (se retiró el del 69).
+- Pendiente: en el arcade, reinstalar Modo arcade con el Gestor 70 (casilla de administrador marcada) y reiniciar. Si sigue en negro, leer `%TEMP%\TecnoticsArcade-registro.txt` y `emulationstation/.emulationstation/es_log.txt`, y probar a desmarcar «Abrir también RetroBat en modo arcade».
+- Notas para el otro agente: no se pudo probar en este PC la tarea con privilegios más altos lanzada desde una cuenta sin elevar.
+
 ## 2026-12-06 — Claude · Gestor 69: administrador y RetroBat en modo arcade
 - Hecho: el portable pide siempre permiso de administrador. El Configurador de Modo arcade pone RetroBat en su modo arcade oficial (`DisableWindowsInterface=3` y `NoExitMenu=1`) y, si se marca la opción, en modo quiosco. Guarda los valores anteriores y los restaura al desactivar. Se probó la escritura del ini con la API de Windows. Commit 5838b53, release `retrobat-manager-preview-69-5838b53`, con el portable en `dist/` y el acceso en el Escritorio (se retiró el del 68).
 - Pendiente: probarlo en el arcade. Reinstalar Modo arcade con la casilla marcada y comprobar que Ctrl+Alt+F12 y el PIN siguen funcionando con RetroBat bloqueando las teclas.
