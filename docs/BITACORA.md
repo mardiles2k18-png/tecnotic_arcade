@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Street Fighter Zero 3 trabado en «Game Running»
+- Hecho: Windows volvía a negar el acceso a `E:\RetroBat\roms\teknoparrot` y `E:\RetroBat\emulators\teknoparrot` (disco de otro PC). Con permiso de administrador se dio acceso de modificación a la cuenta: 63.874 y 10.748 archivos, sin errores. El perfil de SFZ3 ya apuntaba a `E:` (RetroBat lo reescribe al lanzar); el «C:\RetroBat» que mostraba el Gestor era la lectura antigua. Battle Fantasia tenía `C:\RetroBat` en su perfil: corregido a `E:`, con respaldo en `user/tecnotics-gestor/teknoparrot-respaldos`.
+- Pendiente: el arranque de las 13:08 quedó trabado (TeknoParrotUi y OpenParrotLoader vivos, sin `game.exe`). Hay que cerrarlo con «Force Quit Game» y volver a probar SFZ3. `dbzenkai.xml` apunta a `C:\RetroBat` y su carpeta no está en roms. Idea para el Gestor: avisar de «acceso denegado» en la ficha del juego en lugar de «el ejecutable no existe», y corregir rutas de perfiles con otra letra de disco.
+- Notas para el otro agente: turno libre. Si vuelve el acceso denegado en E:, repetir `icacls <carpeta> /grant <usuario>:(OI)(CI)M /T /C` como administrador.
+
 ## 2026-12-05 — Codex · Perfiles de mando del Gestor 63
 
 - Hecho: captura guiada de mandos y movimiento con palanca izquierda en sistemas digitales compatibles. Portable local y acceso del Escritorio verificados.
