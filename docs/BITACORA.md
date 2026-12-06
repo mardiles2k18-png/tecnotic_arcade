@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 72: juegos de Windows copiados completos
+- Hecho: «Cargar sistemas» copia la carpeta completa de cada juego de Windows a `library\windows` cuando el juego está fuera de RetroBat, y deja el acceso en `roms\windows`. Los juegos con acceso pero sin copia se marcan para copiarlos, y su acceso se corrige. Se agregaron 3 pruebas con accesos reales. Commit 63e9c7e, release `retrobat-manager-preview-72-63e9c7e`, con el portable en `dist/` y el acceso en el Escritorio.
+- Pendiente: copiar los 8 juegos desde el disco D: original. Migrar RetroBat aún no copia el juego de un `.lnk` (solo avisa). Confirmar en el arcade.
+- Notas para el otro agente: las carpetas de juegos no van directo en `roms\windows` porque RetroBat acepta `.exe` como juego y listaría cada ejecutable suelto.
+
 ## 2026-12-06 — Claude · Gestor 71: permisos privados de las carpetas temporales
 - Hecho: los juegos de Windows no abrían porque sus `.lnk` solo eran legibles por administradores. Python crea las carpetas temporales con un DACL privado y el Gestor movía los archivos desde ahí. Ahora las carpetas temporales heredan los permisos, y el Gestor repara una vez los permisos de toda la instalación. Commit 05c690d, release `retrobat-manager-preview-71-05c690d`, con el portable en `dist/` y el acceso en el Escritorio.
 - Pendiente: que Mauricio abra el Gestor 71 con el disco conectado (pide administrador) y deje terminar «Reparando permisos de RetroBat…». Después, revisar que `E:\RetroBat\roms\windows\*.lnk` se lean y que los juegos abran. Reinstalar Modo arcade con el 71 en el arcade.
