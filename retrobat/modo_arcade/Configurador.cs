@@ -23,8 +23,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Tecnotics Arcade - Configurador")]
 [assembly: AssemblyProduct("Tecnotics Arcade")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyFileVersion("1.3.0.0")]
 
 namespace TecnoticsConfigurador
 {
@@ -59,7 +59,7 @@ namespace TecnoticsConfigurador
 
     class Ventana : Form
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.3.0";
         const string CarpetaArcade = @"C:\TecnoticsArcade";
         readonly string temporal = Path.Combine(Path.GetTempPath(), "TecnoticsModoArcade-" + Guid.NewGuid().ToString("N"));
 
@@ -79,7 +79,7 @@ namespace TecnoticsConfigurador
         ListView lvEstado;
         NumericUpDown numSegundos, numComboSeg;
         TextBox txtCombo, txtPin1, txtPin2, txtClave;
-        CheckBox chkOcultar;
+        CheckBox chkOcultar, chkRetroBatArcade, chkQuiosco;
         Panel panelPinNuevo, panelPinExiste;
         ComboBox cmbTecla;
         ListView lvOpt;
@@ -220,6 +220,13 @@ namespace TecnoticsConfigurador
             y += 36;
             chkOcultar = new CheckBox { Text = "Ocultar también la pantalla \"Bienvenido\" de Windows (actívalo cuando ya hayas comprobado que el arranque funciona)", Location = new Point(16, y), Width = 900, Checked = false };
             p.Controls.Add(chkOcultar);
+            y += 32;
+            chkRetroBatArcade = new CheckBox { Text = "Abrir también RetroBat en modo arcade (sin barra de tareas, sin teclas de Windows ni Alt+F4, y sin la opción de salir del menú)", Location = new Point(16, y), Width = 900, Checked = true };
+            p.Controls.Add(chkRetroBatArcade);
+            y += 28;
+            chkQuiosco = new CheckBox { Text = "Bloquear además los menús de ajustes de RetroBat (modo quiosco: los jugadores solo eligen juegos)", Location = new Point(36, y), Width = 880, Checked = false };
+            p.Controls.Add(chkQuiosco);
+            chkRetroBatArcade.CheckedChanged += delegate { chkQuiosco.Enabled = chkRetroBatArcade.Checked; };
             y += 40;
 
             Button bInst = Boton(p, "Instalar / actualizar Modo Arcade", 16, y, 290); bInst.Font = new Font(Font, FontStyle.Bold);
@@ -385,6 +392,13 @@ namespace TecnoticsConfigurador
             v = LeerIni(ini, "ComboSegundos"); if (v != null && decimal.TryParse(v, out n)) numComboSeg.Value = Math.Max(1, Math.Min(10, n));
             v = LeerIni(ini, "TeclaSecreta"); if (v != null && cmbTecla.Items.Contains(v)) cmbTecla.SelectedItem = v;
             MostrarPin();
+            // Si el arcade ya estaba instalado, las casillas muestran cómo quedó RetroBat.
+            if (File.Exists(ini))
+            {
+                chkRetroBatArcade.Checked = File.Exists(ArchivoRetroBatAntes);
+                chkQuiosco.Checked = IniRetroBat("EmulationStation", "InterfaceMode") == "1";
+            }
+            chkQuiosco.Enabled = chkRetroBatArcade.Checked;
         }
 
         bool HayPin()
@@ -514,6 +528,7 @@ namespace TecnoticsConfigurador
                     txtPin1.Clear(); txtPin2.Clear(); txtClave.Clear();
                     MostrarPin();
                     ActualizarEstado();
+                    if (codigo == 0) AplicarRetroBatArcade(chkRetroBatArcade.Checked, chkQuiosco.Checked);
                     if (codigo == 0) Avisar("Modo Arcade instalado. Reinicia el equipo para probarlo.");
                     else if (codigo == 3) Avisar("Windows tiene que reiniciar para terminar. Reinicia, vuelve a abrir el Configurador y pulsa Instalar de nuevo.");
                     else Avisar("Hubo un error. Revisa el registro de acciones.");
@@ -530,8 +545,72 @@ namespace TecnoticsConfigurador
             {
                 string e = Nativo.BorrarClaveInicio();
                 Log(e == null ? "Contraseña cifrada del inicio automático borrada." : "No se pudo borrar la contraseña cifrada: " + e);
+                if (c == 0) AplicarRetroBatArcade(false, false);
                 ActualizarEstado();
             });
+        }
+
+        // ================================================================ RetroBat en modo arcade
+        // RetroBat trae su propio modo arcade en retrobat.ini (DisableWindowsInterface=3, ARCADE CABINET).
+        // Antes de cambiarlo se guardan los valores originales para devolverlos al desactivar.
+        static readonly string[,] ClavesRetroBat = {
+            { "RetroBat", "DisableWindowsInterface" },
+            { "EmulationStation", "NoExitMenu" },
+            { "EmulationStation", "InterfaceMode" },
+        };
+        static string ArchivoRetroBatAntes { get { return Path.Combine(CarpetaArcade, "retrobat-antes.ini"); } }
+
+        string IniDeRetroBat()
+        {
+            return retroBat == null ? null : Path.Combine(Path.GetDirectoryName(retroBat), "retrobat.ini");
+        }
+
+        string IniRetroBat(string seccion, string clave)
+        {
+            string ini = IniDeRetroBat();
+            return ini == null || !File.Exists(ini) ? null : Nativo.LeerIni(ini, seccion, clave);
+        }
+
+        void AplicarRetroBatArcade(bool activar, bool quiosco)
+        {
+            string ini = IniDeRetroBat();
+            string antes = ArchivoRetroBatAntes;
+            try
+            {
+                if (activar)
+                {
+                    if (ini == null) { Log("RetroBat en modo arcade: no se encontró retrobat.exe."); return; }
+                    if (!File.Exists(antes))
+                    {
+                        Nativo.EscribirIni(antes, "Antes", "Archivo", ini);
+                        for (int i = 0; i < ClavesRetroBat.GetLength(0); i++)
+                            Nativo.EscribirIni(antes, "Antes", ClavesRetroBat[i, 0] + "." + ClavesRetroBat[i, 1],
+                                IniRetroBat(ClavesRetroBat[i, 0], ClavesRetroBat[i, 1]) ?? "0");
+                        if (File.Exists(ini)) File.Copy(ini, ini + ".antes-modo-arcade.bak", true);
+                    }
+                    Nativo.EscribirIni(ini, "RetroBat", "DisableWindowsInterface", "3");
+                    Nativo.EscribirIni(ini, "EmulationStation", "NoExitMenu", "1");
+                    Nativo.EscribirIni(ini, "EmulationStation", "InterfaceMode", quiosco ? "1" : "0");
+                    Log("RetroBat en modo arcade activado en " + ini + (quiosco ? " (con menús bloqueados)." : "."));
+                }
+                else if (File.Exists(antes))
+                {
+                    string original = Nativo.LeerIni(antes, "Antes", "Archivo") ?? ini;
+                    if (original != null && File.Exists(original))
+                    {
+                        for (int i = 0; i < ClavesRetroBat.GetLength(0); i++)
+                            Nativo.EscribirIni(original, ClavesRetroBat[i, 0], ClavesRetroBat[i, 1],
+                                Nativo.LeerIni(antes, "Antes", ClavesRetroBat[i, 0] + "." + ClavesRetroBat[i, 1]) ?? "0");
+                        Log("RetroBat vuelve a su modo normal (" + original + ").");
+                    }
+                    File.Delete(antes);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("No se pudo cambiar el modo arcade de RetroBat: " + ex.Message);
+                Avisar("No se pudo cambiar el modo arcade de RetroBat:\n" + ex.Message + "\n\nCierra RetroBat y vuelve a intentarlo.");
+            }
         }
 
         void Optimizar(string accion)
@@ -699,6 +778,26 @@ namespace TecnoticsConfigurador
         [DllImport("advapi32.dll")] static extern uint LsaClose(IntPtr politica);
 
         const int POLICY_ALL_ACCESS = 0x00F0FFF;
+
+        // Lectura y escritura de .ini con la API de Windows: conserva el resto del archivo tal cual.
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool WritePrivateProfileString(string seccion, string clave, string valor, string archivo);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern uint GetPrivateProfileString(string seccion, string clave, string defecto, StringBuilder valor, uint tamano, string archivo);
+
+        public static string LeerIni(string archivo, string seccion, string clave)
+        {
+            StringBuilder valor = new StringBuilder(1024);
+            GetPrivateProfileString(seccion, clave, "\u0001", valor, (uint)valor.Capacity, archivo);
+            string v = valor.ToString().Trim().Trim('"');
+            return v == "\u0001" ? null : v;
+        }
+
+        public static void EscribirIni(string archivo, string seccion, string clave, string valor)
+        {
+            if (!WritePrivateProfileString(seccion, clave, valor, archivo))
+                throw new IOException("No se pudo guardar [" + seccion + "] " + clave + " en " + archivo + " (error " + Marshal.GetLastWin32Error() + ").");
+        }
 
         public static bool ClaveCorrecta(string usuario, string clave)
         {

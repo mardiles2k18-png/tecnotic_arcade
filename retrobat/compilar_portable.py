@@ -109,6 +109,8 @@ def main():
             [
                 sys.executable, "-m", "PyInstaller", "--noconfirm", "--onefile", "--windowed",
                 "--name", NOMBRE_PORTABLE, "--icon", str(icono),
+                # Siempre se abre como administrador: RetroBat y el disco del arcade lo necesitan.
+                "--uac-admin",
                 "--distpath", str(args.salida.resolve()), "--specpath", str(trabajo),
                 "--workpath", str(trabajo / "build"),
                 "--add-data", f"{fuente / 'gestor_firmware_catalogo.json'}:.",
