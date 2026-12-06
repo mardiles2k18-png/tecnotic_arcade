@@ -13,7 +13,8 @@ Lo más reciente va arriba. Formato:
 
 - Hecho: botón «Restaurar seleccionados…» en la ventana de respaldos de Biblioteca y nueva función `restaurar_respaldos`. Acepta una carpeta de sistema vacía recreada por RetroBat y borra el respaldo ya vaciado.
 - Verificado: 4 pruebas nuevas; 275 pruebas, 10 fallos solo en música porque el Gestor 64 abierto bloquea ffmpeg.exe. Prueba de la ventana con una biblioteca falsa. Portable 65 compilado en este PC, en `dist/` y con acceso en el Escritorio.
-- Pendiente: publicar la 65 y restaurar TeknoParrot (72 GiB) en el arcade.
+- Publicado: Gestor 65 con OK de Mauricio (a2ab9e7). GitHub Actions pasó y la huella coincide.
+- Pendiente: restaurar TeknoParrot (72 GiB) en el arcade y probarlo allí.
 - Notas para el otro agente: rama `claude/restaurar-respaldos`. Codex se quedó sin cuota; su carpeta `restaurar-respaldos` quedó vacía y sin uso.
 
 ## 2026-12-05 — Codex · Gestor 64, configuración de juegos migrados
