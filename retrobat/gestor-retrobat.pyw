@@ -52,7 +52,7 @@ from gestor_duplicados import diagnostico_entrada, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
                                marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
-                               retirar_entradas, se_puede_reemplazar)
+                               restaurar_respaldos, retirar_entradas, se_puede_reemplazar)
 from gestor_core import (CARPETAS_MULTIMEDIA, IMPORTACION_MANUAL, NUEVO_LISTO, NUEVO_PENDIENTE,
                          REPETIDO_ORIGEN, SIN_EJECUTABLE, YA_INSTALADO, sin_ejecutable_windows,
                          accesos_windows, buscar_juegos, clave_juego, copiar, copiar_juego_windows, copiar_rom,
@@ -1720,6 +1720,7 @@ class Gestor(tk.Tk):
 
         def seleccionar(_=None):
             elegidos = [por_fila[item] for item in tabla.selection() if item in por_fila]
+            boton_restaurar.state(["!disabled" if elegidos and not self.ocupado else "disabled"])
             boton_borrar.state(["!disabled" if elegidos and not self.ocupado else "disabled"])
             boton_vaciar.state(["!disabled" if por_fila and not self.ocupado else "disabled"])
             boton_actualizar.state(["disabled" if self.ocupado else "!disabled"])
@@ -1729,7 +1730,8 @@ class Gestor(tk.Tk):
             elif elegidos:
                 texto = f"{len(elegidos)} respaldos seleccionados · {tamano(elegidos)}"
             else:
-                texto = "Usa Ctrl o Mayús para seleccionar varios respaldos." if por_fila else ""
+                texto = ("Elige un respaldo y pulsa «Restaurar seleccionados…» para devolverlo a la biblioteca. "
+                         "Usa Ctrl o Mayús para seleccionar varios.") if por_fila else ""
             detalle.configure(state="normal")
             detalle.delete("1.0", "end")
             detalle.insert("1.0", texto)
@@ -1797,8 +1799,48 @@ class Gestor(tk.Tk):
             self.ejecutar(lambda: eliminar_respaldos(raiz, elegidos), terminado, mensaje.get())
             seleccionar()
 
+        def restaurar():
+            if self.ocupado:
+                return
+            elegidos = [por_fila[fila] for fila in tabla.selection() if fila in por_fila]
+            if not elegidos:
+                return
+            contenido = "\n".join(f"• {', '.join(respaldo.rutas) or respaldo.carpeta.name}" for respaldo in elegidos[:6])
+            if len(elegidos) > 6:
+                contenido += f"\n• y {len(elegidos) - 6} más"
+            if not messagebox.askyesno(
+                "Restaurar respaldos", f"¿Devolver a la biblioteca {len(elegidos)} respaldos?\n\n{contenido}\n\n"
+                "Los archivos vuelven a su carpeta original. No se reemplaza nada que ya exista.",
+                parent=ventana,
+            ) or self.ocupado:
+                return
+
+            def terminado(resultado):
+                restaurados, errores = resultado
+                informe = f"{restaurados} de {len(elegidos)} respaldos restaurados en la biblioteca."
+                self.estado.set(informe)
+                if restaurados:
+                    self.cargar_categorias()
+                    self.panel_biblioteca.limpiar()
+                    self.limpiar_paneles_biblioteca()
+                    if self.pestañas.select() == str(self.panel_biblioteca):
+                        self.panel_biblioteca.actualizar()
+                if ventana.winfo_exists():
+                    if errores:
+                        detalles = "\n".join(errores[:4])
+                        if len(errores) > 4:
+                            detalles += f"\nY {len(errores) - 4} errores más."
+                        messagebox.showwarning("Restaurar respaldos", f"{informe}\n\n{detalles}", parent=ventana)
+                    cargar(informe)
+
+            mensaje.set("Restaurando respaldos…")
+            self.ejecutar(lambda: restaurar_respaldos(raiz, elegidos), terminado, mensaje.get())
+            seleccionar()
+
         boton_actualizar = ttk.Button(acciones, text="Actualizar", command=cargar)
         boton_actualizar.pack(side="left")
+        boton_restaurar = ttk.Button(acciones, text="Restaurar seleccionados…", command=restaurar)
+        boton_restaurar.pack(side="left", padx=(8, 0))
         boton_borrar = ttk.Button(acciones, text="Eliminar seleccionados…", command=borrar)
         boton_borrar.pack(side="left", padx=8)
         boton_vaciar = ttk.Button(acciones, text="Vaciar respaldos…", command=lambda: borrar(todos=True))
