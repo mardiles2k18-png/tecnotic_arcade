@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 67 con las gráficas de Creative Studio
+- Hecho: Creative Studio (Codex) entregó 18 archivos, logo y fondo de las 9 categorías, en su carpeta local `docs/encargos/entregas/2026-12-06-graficas-categorias-arcade/`. Al cierre de esta sesión no estaban subidos a su GitHub. Mauricio los aprobó. Se copiaron a `logo/graficas-categorias/` y el paquete Tecnotics pasó a tener prioridad sobre las imágenes del tema. Hay dos pruebas nuevas: el paquete gana y el paquete incluido trae las 9 categorías con sus tamaños.
+- Aviso de derechos: se le explicó a Mauricio que varios fondos y logos imitan personajes y logos oficiales (Ryu y Ken, el escenario de Sagat, KOF, Metal Slug, Final Fight) y que el repositorio es público. Decidió «Publicar igual».
+- Verificado: 269 pruebas pasaron y se omitieron 5. Las 10 de música fallan por el FFmpeg local. GitHub Actions compiló y publicó el 67. La huella SHA-256 coincide. El portable abre con el título 67 y trae los 18 archivos dentro. El acceso 67 quedó en el Escritorio y se retiró el 66.
+- Pendiente: probar en el arcade con E: conectado (Categorías → Revisar juegos → Guardar → Agregar gráficas) y ver los logos en RetroBat.
+
 ## 2026-12-06 — Claude · Scraper de TeknoParrot bloqueado por permisos
 - Hecho: el scraper de RetroBat no podía con TeknoParrot. Al reconectar el disco E:, `roms/teknoparrot/gamelist.xml`, `es_settings.cfg` y el tema «Tecnotics Reload» tenían permisos de otro PC: solo SYSTEM y Administradores, sin herencia. Se hizo `takeown` como administrador sobre `emulationstation/.emulationstation` y `roms/teknoparrot`. Después, `icacls /grant Tecnotics:(OI)(CI)M /T`. Ojo: en los archivos con permisos protegidos, el `/T` recursivo no basta; hubo que dar el permiso archivo por archivo (`icacls <archivo> /grant Tecnotics:M`). Se verificó que la cuenta puede abrir todos los archivos de las dos carpetas.
 - Verificado: los 21 juegos de TeknoParrot ya tienen ficha con imagen en `gamelist.xml`. El registro muestra 5 respuestas «Rom non trouvée» de ScreenScraper a las 14:33-14:36, mientras el archivo estaba bloqueado.
