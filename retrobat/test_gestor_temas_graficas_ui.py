@@ -98,5 +98,16 @@ class VentanasTemasTest(unittest.TestCase):
         self.assertIn("Street Fighter", self.app.estado.get())
 
 
+    def test_revisar_corrige_categorias_guardadas_con_rutas_completas(self):
+        import gestor_categorias as cat
+        cat.guardar(self.raiz, cat.analizar(self.raiz, {}, lambda *_: None), {"g14"}, {})
+        archivo = self.raiz / "emulationstation" / ".emulationstation" / "collections" / "custom-Fighting.cfg"
+        archivo.write_text((self.raiz / "roms" / "mame" / "sf2.zip").as_posix() + chr(10), encoding="utf-8")
+        panel = PanelCategorias(ttk.Notebook(self.ventana), self.app)
+        panel.revisar()
+        self.assertEqual(sorted(archivo.read_text(encoding="utf-8").splitlines()),
+                         ["./roms/mame/sf2.zip", "./roms/mame/sf2ce.zip"])
+        self.assertIn("se corrigieron", self.app.estado.get())
+
 if __name__ == "__main__":
     unittest.main()

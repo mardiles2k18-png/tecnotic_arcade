@@ -5,7 +5,8 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from gestor_categorias import analizar, asegurar_menu_principal, en_menu_principal, estado_guardado, guardar
+from gestor_categorias import (analizar, asegurar_menu_principal, en_menu_principal, estado_guardado, guardar,
+                               retrobat_abierto, rutas_antiguas)
 from gestor_temas_graficas import agregar, completar, estado_categorias, preparar, tema_activo
 
 MARCADA, VACIA = "☑", "☐"
@@ -84,6 +85,7 @@ class PanelCategorias(ttk.Frame):
             self.elecciones = estado["elecciones"]
 
             diagnosticos = dict(self.app.diagnosticos_mame)
+            activas, elecciones = set(self.activas), dict(self.elecciones)
 
             def tarea(informar):
                 analisis = analizar(raiz, self.elecciones, informar, diagnosticos=diagnosticos)
@@ -93,17 +95,30 @@ class PanelCategorias(ttk.Frame):
                     menu = en_menu_principal(raiz)
                 except Exception:  # paso opcional: un es_settings.cfg dañado no debe frenar la revisión
                     corregido, menu = False, None
+                rutas = None
+                try:
+                    # Hasta el Gestor 67 se guardaban rutas completas y RetroBat podía mostrarlas vacías.
+                    if activas and rutas_antiguas(raiz):
+                        rutas = False if retrobat_abierto() else bool(guardar(raiz, analisis, activas, elecciones))
+                except Exception:
+                    rutas = None
                 try:
                     graficas = estado_categorias(raiz, [c.nombre for c in analisis.categorias])
                 except Exception:  # paso opcional: un tema dañado no debe frenar la revisión
                     graficas = {}
-                return analisis, corregido, menu, graficas
+                return analisis, corregido, menu, graficas, rutas
 
             def mostrar(resultado):
-                analisis, corregido, menu, graficas = resultado
+                analisis, corregido, menu, graficas, rutas = resultado
                 self.raiz, self.analisis, self.graficas = raiz, analisis, graficas
                 self.pintar()
-                if corregido:
+                if rutas:
+                    self.app.estado.set("Listo: se corrigieron las categorías guardadas para que RetroBat encuentre "
+                                        "sus juegos. Abre RetroBat para verlas.")
+                elif rutas is False:
+                    self.app.estado.set("Las categorías guardadas necesitan una corrección para mostrar sus juegos: "
+                                        "cierra RetroBat y pulsa «Revisar juegos» otra vez.")
+                elif corregido:
                     self.app.estado.set("Listo: las categorías ahora salen en el menú principal, junto a los "
                                         "sistemas. Abre RetroBat para verlas.")
                 elif menu is False and self.activas:

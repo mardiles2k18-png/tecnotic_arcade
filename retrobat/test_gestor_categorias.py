@@ -200,8 +200,7 @@ class CategoriasTest(unittest.TestCase):
         cat.guardar(self.raiz, analisis, {"g14", "vertical"}, {})
         coleccion = self.raiz / "emulationstation/.emulationstation/collections/custom-Fighting.cfg"
         lineas = coleccion.read_text(encoding="utf-8").splitlines()
-        self.assertEqual(sorted(lineas), sorted([(self.raiz / "roms/mame/sf2.zip").as_posix(),
-                                                 (self.raiz / "roms/mame/sf2ce.zip").as_posix()]))
+        self.assertEqual(sorted(lineas), ["./roms/mame/sf2.zip", "./roms/mame/sf2ce.zip"])
         ajustes = ET.parse(self.raiz / "emulationstation/.emulationstation/es_settings.cfg").getroot()
         valor = {n.get("name"): n.get("value") for n in ajustes}
         self.assertEqual(valor["CollectionSystemsAuto"], "all")  # las automáticas repetidas se apagan
@@ -256,6 +255,28 @@ class CategoriasTest(unittest.TestCase):
         with patch("gestor_categorias.retrobat_abierto", return_value=True):
             self.assertFalse(cat.asegurar_menu_principal(self.raiz))
         self.assertFalse(cat.en_menu_principal(self.raiz))
+
+    def test_colecciones_con_rutas_como_las_escribe_retrobat(self):
+        analisis = self.analisis()
+        cat.guardar(self.raiz, analisis, {"g14", "saga_ms"}, {})
+        carpeta = self.raiz / "emulationstation" / ".emulationstation" / "collections"
+        self.assertEqual(sorted((carpeta / "custom-Fighting.cfg").read_text(encoding="utf-8").splitlines()),
+                         ["./roms/mame/sf2.zip", "./roms/mame/sf2ce.zip"])
+        self.assertEqual((carpeta / "custom-Metal Slug.cfg").read_text(encoding="utf-8").splitlines(),
+                         ["./roms/fbneo/mslug.zip"])
+        self.assertFalse(cat.rutas_antiguas(self.raiz))
+
+    def test_base_de_retrobat(self):
+        self.assertEqual(cat._base_retrobat("~/../roms/mame"), "./roms/mame")
+        self.assertEqual(cat._base_retrobat("~\\..\\roms\\naomi2\\"),"./roms/naomi2")
+        self.assertEqual(cat._base_retrobat("D:/Juegos/mame"), "D:/Juegos/mame")
+        self.assertIsNone(cat._base_retrobat("~/../../afuera"))
+
+    def test_detecta_categorias_guardadas_con_rutas_completas(self):
+        cat.guardar(self.raiz, self.analisis(), {"g14"}, {})
+        archivo = self.raiz / "emulationstation" / ".emulationstation" / "collections" / "custom-Fighting.cfg"
+        archivo.write_text(f"{(self.raiz / 'roms' / 'mame' / 'sf2.zip').as_posix()}\n", encoding="utf-8")
+        self.assertTrue(cat.rutas_antiguas(self.raiz))
 
     def test_desactivar_retira_la_coleccion_con_respaldo(self):
         analisis = self.analisis()

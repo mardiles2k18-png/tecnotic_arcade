@@ -12,13 +12,14 @@ Datos que usa, todos de la propia instalación de RetroBat:
 from dataclasses import dataclass, field
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 
-from gestor_core import nombre_seguro, sistemas_instalados
+from gestor_core import archivo_sistemas_retrobat, nombre_seguro, sistemas_instalados
 from gestor_duplicados import marca_archivo
 from gestor_teknoparrot_pantalla import guardar_ajustes, leer_ajustes
 
@@ -82,6 +83,7 @@ class Juego:
     titulo: str
     relativa: str = ""
     arranque: str = "sin_probar"
+    linea: str = ""  # cómo lo nombra RetroBat en una colección («./roms/mame/sf2.zip»)
 
     @property
     def clave(self):
@@ -246,10 +248,46 @@ def _leer_gamelist(sistema):
     return fichas
 
 
+def _base_retrobat(texto):
+    """Carpeta de un sistema tal como la escribe RetroBat en sus colecciones.
+
+    RetroBat busca cada juego de una colección comparando el texto de la ruta, sin resolver accesos
+    directos ni mayúsculas. Arma la ruta con el <path> de es_systems.cfg («~/../roms/mame», donde «~» es
+    la carpeta emulationstation) y guarda las colecciones relativas a su carpeta raíz («./roms/mame»).
+    Así la colección sigue sirviendo si el disco cambia de letra.
+    """
+    texto = texto.strip().replace("\\", "/")
+    if texto.startswith("~"):
+        relativa = posixpath.normpath("emulationstation" + texto[1:])
+        if not relativa.startswith(".."):
+            return "./" + relativa
+        return None
+    return texto.rstrip("/") or None
+
+
+def _bases_retrobat(raiz):
+    """{carpeta resuelta del sistema: carpeta como la escribe RetroBat}."""
+    bases = {}
+    try:
+        sistemas = ET.parse(archivo_sistemas_retrobat(Path(raiz).resolve())).getroot().findall("system")
+    except (OSError, ValueError, ET.ParseError):
+        return bases
+    for sistema in sistemas:
+        texto = sistema.findtext("path", "")
+        base = _base_retrobat(texto) if texto.strip() else None
+        if base is None:
+            continue
+        carpeta = texto.strip().replace("\\", "/")
+        carpeta = (Path(raiz) / carpeta.removeprefix("~/../")) if carpeta.startswith("~/../") else Path(carpeta)
+        bases.setdefault(carpeta.resolve(), base)
+    return bases
+
+
 def leer_juegos(raiz, clasificador, informar=lambda *_: None, diagnosticos=None):
     """Juegos visibles de todos los sistemas con su estilo (ficha, catver.ini o libretro)."""
     roms = clasificador.roms
     sistemas = sistemas_instalados(Path(raiz))
+    bases = _bases_retrobat(raiz)
     juegos, sin_genero = [], 0
     for numero, (identificador, sistema) in enumerate(sorted(sistemas.items()), 1):
         informar(numero, len(sistemas) + 1, f"Leyendo fichas de {sistema.nombre}…")
@@ -285,8 +323,11 @@ def leer_juegos(raiz, clasificador, informar=lambda *_: None, diagnosticos=None)
                         estado = previo[1]["estado"]
                 except OSError:
                     pass
+            relativa = ruta.relative_to(sistema.carpeta).as_posix()
+            base = bases.get(sistema.carpeta)
             juegos.append(Juego(identificador, ruta, nombre, estilo.ids, estilo.vertical, arcade,
-                                bool(padre), titulo_base(titulo), ruta.relative_to(sistema.carpeta).as_posix(), estado))
+                                bool(padre), titulo_base(titulo), relativa, estado,
+                                f"{base}/{relativa}" if base else ""))
     return juegos, sin_genero
 
 
@@ -454,6 +495,23 @@ def asegurar_menu_principal(raiz):
     return True
 
 
+def rutas_antiguas(raiz):
+    """True si alguna categoría del Gestor se guardó con rutas completas (Gestor 52 a 67).
+
+    RetroBat no encuentra esos juegos si el disco cambió de letra o la ruta no coincide letra por
+    letra, y la categoría se ve vacía. Al volver a guardar se escriben relativas («./roms/…»).
+    """
+    carpeta = _carpeta_colecciones(raiz)
+    for nombre in estado_guardado(raiz)["propias"].values():
+        try:
+            lineas = (carpeta / f"custom-{nombre}.cfg").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            continue
+        if any(linea.strip() and not linea.strip().startswith(("./", "~/", "#")) for linea in lineas):
+            return True
+    return False
+
+
 def _marcar_menu_aplicado(raiz):
     archivo = _archivo_estado(raiz)
     try:
@@ -499,7 +557,7 @@ def guardar(raiz, analisis, activas, elecciones):
 
     for categoria in nuevas:
         archivo = carpeta / f"custom-{categoria.archivo}.cfg"
-        lineas = [grupo.elegido.ruta.resolve().as_posix() for grupo in categoria.grupos]
+        lineas = [grupo.elegido.linea or grupo.elegido.ruta.resolve().as_posix() for grupo in categoria.grupos]
         temporal = archivo.with_name(archivo.name + ".tmp")
         temporal.write_text("".join(f"{linea}\n" for linea in lineas), encoding="utf-8")
         temporal.replace(archivo)
