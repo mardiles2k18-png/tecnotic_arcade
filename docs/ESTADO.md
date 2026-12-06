@@ -1,9 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 
 ## En qué estamos
+
+- **TeknoParrot en el arcade (06-12):** se recuperó el acceso a `E:\RetroBat\roms\teknoparrot` y `E:\RetroBat\emulators\teknoparrot` y se corrigió la ruta de Battle Fantasia (C: → E:). Street Fighter III 3rd Strike abre bien. **Street Fighter Zero 3 no abre:** la copia de `game.exe` no es la que espera TeknoParrot y se cae a los 30 s. Falta que el usuario consiga una copia original. Detalle en la bitácora del 06-12.
 
 - **Gestor 63 (prueba local):** portable y acceso del Escritorio verificados. Configura el mando desde Mandos y aplica la palanca izquierda en sistemas digitales compatibles de RetroArch y MAME. Pasaron 263 pruebas y se omitieron cinco. Código respaldado en [revisión 5](https://github.com/mardiles2k18-png/tecnotic_arcade/pull/5), pendiente de integrar. Falta probar un mando físico, diagonales, sensibilidad analógica y reconexión en el arcade.
 

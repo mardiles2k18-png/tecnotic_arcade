@@ -1,17 +1,17 @@
-# Graph Report - tecnotic_arcade  (2026-12-05)
+# Graph Report - tecnotic_arcade  (2026-12-06)
 
 ## Corpus Check
-- 40 files · ~34,063 words
+- 40 files · ~34,426 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 15 file(s) not represented in the graph (top: .ttf 5, (none) 3, .xml 3)
 
 ## Summary
-- 480 nodes · 718 edges · 43 communities (29 shown, 14 thin omitted)
+- 480 nodes · 720 edges · 37 communities (23 shown, 14 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.83)
 - Token cost: 231,247 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c89433a`
+- Built from commit: `e3ec4fe9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,8 +20,8 @@
 - Interfaz del Configurador
 - Generador de recursos gráficos
 - Bitácora de sesiones
-- Gestor Arcade Tecnoticis 33 (diseño)
-- 2026-12-01-intros-y-musica.md
+- modo-arcade/LEEME.md
+- Intros y música en el Gestor (propuesta para el Gestor 48)
 - Programa del Configurador
 - Funciones nativas de Windows
 - Versiones recientes del Gestor
@@ -47,12 +47,6 @@
 - Guardar en GitHub
 - Placa HP ProOne
 - Encargo de Simon: el ícono nuevo de Tecnotics Arcade
-- modo-arcade/LEEME.md
-- Nota de memoria · Tecnotics
-- Intros y música en el Gestor (propuesta para el Gestor 48)
-- plan-windows-retrobat.md
-- Plan: Tecnotics Arcade con Windows 10 LTSC + RetroBat
-- Gestor Arcade Tecnoticis 33 Implementation Plan
 
 ## God Nodes (most connected - your core abstractions)
 1. `Bienvenida` - 53 edges
@@ -87,7 +81,7 @@
 - **Funciones de Configurar RetroBat del Gestor (intros, música OGG, categorías)** — docs_bitacora_gestor_48_intros_musica, docs_bitacora_gestor_49_musica_ogg, docs_bitacora_gestor_52_categorias, docs_bitacora_gestor_53_menu_principal [INFERRED 0.85]
 - **Protocolo de memoria compartida entre sesiones** — agents_inicio_de_sesion, agents_cierre_de_sesion, agents_memoria_del_proyecto, docs_decisiones_turnos_memoria_repo [INFERRED 0.85]
 
-## Communities (43 total, 14 thin omitted)
+## Communities (37 total, 14 thin omitted)
 
 ### Community 0 - "Bienvenida del Modo Arcade"
 Cohesion: 0.07
@@ -102,16 +96,16 @@ Cohesion: 0.12
 Nodes (15): arte_tema(), boot_logo(), con_brillo(), fondo_base(), fotograma(), logo_vertical(), main(), pegar_centrado() (+7 more)
 
 ### Community 3 - "Bitácora de sesiones"
-Cohesion: 0.06
-Nodes (29): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+21 more)
+Cohesion: 0.05
+Nodes (36): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+28 more)
 
-### Community 4 - "Gestor Arcade Tecnoticis 33 (diseño)"
-Cohesion: 0.20
-Nodes (10): Gestor Arcade Tecnoticis 33 (diseño), Actualización desde el Gestor (auto-update con proceso auxiliar y SHA-256), Actualización desde el Gestor, Gestor Arcade Tecnoticis 33, Vista frontal del mando compartida (Mandos y TeknoParrot), Plan: tarea Actualización desde la aplicación, Plan: tarea Modo arcade, Plan: tarea Vista de mandos (Controller Studio) (+2 more)
+### Community 4 - "modo-arcade/LEEME.md"
+Cohesion: 0.08
+Nodes (25): Configurador 1.2.0, Configurador (TecnoticsArcadeConfigurador.exe), Fase 5: modo quiosco (Shell Launcher), Gestor Arcade Tecnoticis 33 (diseño), Actualización desde el Gestor (auto-update con proceso auxiliar y SHA-256), Actualización desde el Gestor, Gestor Arcade Tecnoticis 33, Pestaña Modo arcade (+17 more)
 
-### Community 5 - "2026-12-01-intros-y-musica.md"
-Cohesion: 0.25
-Nodes (7): Fase 3: RetroBat, gestor_medios.py, gestor_temas.py (patrón Temas), PanelMedios (Intros y música), retrobat.ini [SplashScreen] (EnableIntro, RandomVideo, VideoDuration), Gestor Arcade Tecnoticis, RetroBat
+### Community 5 - "Intros y música en el Gestor (propuesta para el Gestor 48)"
+Cohesion: 0.08
+Nodes (24): Fase 6: copia maestra del disco, Fase 1: Windows mínimo (con internet, por última vez), Fase 2: probar los juegos de Windows, Fase 3: RetroBat, Fase 4: controles, Fase 5: modo quiosco (eliminar rastros de Windows), Fase 6: copia maestra, Fase 4: controles XInput (+16 more)
 
 ### Community 6 - "Programa del Configurador"
 Cohesion: 0.13
@@ -181,33 +175,9 @@ Nodes (3): Configurador 1.1.0 (menú de salida y PIN obligatorio), Configurador 
 Cohesion: 0.22
 Nodes (8): Cómo trabajarlo, Encargo de Simon: el ícono nuevo de Tecnotics Arcade, Límites, Material, Para qué, Qué se entrega, Qué se pide, Respuesta del proyecto
 
-### Community 37 - "modo-arcade/LEEME.md"
-Cohesion: 0.25
-Nodes (7): Configurador 1.2.0, Configurador (TecnoticsArcadeConfigurador.exe), Pestaña Modo arcade, Cómo funciona (una sola cuenta), Modo Windows con combinación secreta y PIN, Parámetros, Si algo falla al arrancar
-
-### Community 38 - "Nota de memoria · Tecnotics"
-Cohesion: 0.25
-Nodes (7): Datos importantes, Decisiones tomadas, Falta, Hecho, Nota de memoria · Tecnotics, Objetivo, Para el chat nuevo
-
-### Community 39 - "Intros y música en el Gestor (propuesta para el Gestor 48)"
-Cohesion: 0.25
-Nodes (8): Diseñador gráfico — cómo se ve, Elegir IA, Intros y música en el Gestor (propuesta para el Gestor 48), Investigador — cómo lo maneja RetroBat, Jefe de proyecto — alcance, Programador y analista — cómo hacerlo, Qué existe hoy, Qué pidió el usuario
-
-### Community 40 - "plan-windows-retrobat.md"
-Cohesion: 0.33
-Nodes (5): Fase 6: copia maestra del disco, Fase 4: controles XInput, Fase 5: modo quiosco (Shell Launcher), Fase 1: Windows mínimo, Modo arcade con una sola cuenta (Shell = TecnoticsArcade.exe)
-
-### Community 41 - "Plan: Tecnotics Arcade con Windows 10 LTSC + RetroBat"
-Cohesion: 0.33
-Nodes (6): Fase 1: Windows mínimo (con internet, por última vez), Fase 2: probar los juegos de Windows, Fase 4: controles, Fase 5: modo quiosco (eliminar rastros de Windows), Fase 6: copia maestra, Plan: Tecnotics Arcade con Windows 10 LTSC + RetroBat
-
-### Community 42 - "Gestor Arcade Tecnoticis 33 Implementation Plan"
-Cohesion: 0.33
-Nodes (6): 1. Nombre y versión, 2. Modo arcade, 3. Vista de mandos, 4. Actualización desde la aplicación, 5. Entrega, Gestor Arcade Tecnoticis 33 Implementation Plan
-
 ## Knowledge Gaps
 - **45 isolated node(s):** `Actual`, `Nuevo`, `Repetido`, `Arcade`, `Botones` (+40 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 223 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 222 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -223,7 +193,7 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **Should `Interfaz del Configurador` be split into smaller, more focused modules?**
   _Cohesion score 0.08636363636363636 - nodes in this community are weakly interconnected._
-- **Why does `RetroBat` connect `2026-12-01-intros-y-musica.md` to `Programa del Configurador`?**
+- **Why does `RetroBat` connect `Intros y música en el Gestor (propuesta para el Gestor 48)` to `Programa del Configurador`?**
   _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `Generador de recursos gráficos` be split into smaller, more focused modules?**
   _Cohesion score 0.11724137931034483 - nodes in this community are weakly interconnected._
