@@ -1,9 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-05
+**Última actualización:** 2026-12-06
 
 ## En qué estamos
+
+- **Gestor 65 (prueba local):** la ventana «Respaldos…» de Biblioteca tiene el botón «Restaurar seleccionados…». Devuelve a su lugar un sistema, categoría o juego retirado, aunque RetroBat haya vuelto a crear vacía la carpeta del sistema; no pisa archivos nuevos y quita el respaldo ya restaurado. Portable en `dist/` y acceso del Escritorio verificados. Código en `claude/restaurar-respaldos` (sobre el Gestor 64 de `codex/configurar-lanzadores`). Pendiente: publicarlo (empujar a `codex/gestor-arcade-33`) con OK de Mauricio. Los juegos sueltos vuelven sin su ficha del gamelist (RetroBat los vuelve a listar al escanear).
 
 - **Gestor 64:** la carga de TeknoParrot permite seleccionar un juego ya migrado, revisar su ejecutable y guardar su perfil sin copiar los archivos de juego. Verificado en una instalación temporal con juego migrado antes de crear el perfil. Pendiente comprobar la actualización desde la 62 y el arranque en el arcade de Mauricio.
 
