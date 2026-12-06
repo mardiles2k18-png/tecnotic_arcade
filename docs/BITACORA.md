@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 69: administrador y RetroBat en modo arcade
+- Hecho: el portable pide siempre permiso de administrador. El Configurador de Modo arcade pone RetroBat en su modo arcade oficial (`DisableWindowsInterface=3` y `NoExitMenu=1`) y, si se marca la opción, en modo quiosco. Guarda los valores anteriores y los restaura al desactivar. Se probó la escritura del ini con la API de Windows. Commit 5838b53, release `retrobat-manager-preview-69-5838b53`, con el portable en `dist/` y el acceso en el Escritorio (se retiró el del 68).
+- Pendiente: probarlo en el arcade. Reinstalar Modo arcade con la casilla marcada y comprobar que Ctrl+Alt+F12 y el PIN siguen funcionando con RetroBat bloqueando las teclas.
+- Notas para el otro agente: si la versión de RetroBat del arcade no trae `DisableWindowsInterface` (ver `system/resources/retrobat_template.ini`), el valor se ignora sin dar error.
+
 ## 2026-12-06 — Claude · Gestor 68: categorías vacías en RetroBat
 - Hecho: Mauricio mostró en el arcade las categorías del Gestor 66 sin juegos. En el código de RetroBat, una colección personalizada busca cada línea en un mapa de rutas exactas, sensible al texto. RetroBat arma la ruta con el `<path>` de es_systems (`~/../roms/x`, normalizado como texto) y escribe sus colecciones relativas a la raíz (`./roms/x/juego`). El Gestor escribía `ruta.resolve().as_posix()`: absoluta y con accesos y mayúsculas resueltos. Ahora usa `Juego.linea`, calculada con `_base_retrobat`, y `rutas_antiguas` hace que «Revisar juegos» vuelva a guardar las categorías del Gestor con rutas viejas.
 - Verificado: 273 pruebas pasaron y se omitieron 5. Hay pruebas nuevas de rutas y de la corrección automática desde la ventana. Se publicó el 68 en GitHub Actions; la huella SHA-256 coincide, el portable abre con el título 68 y su acceso quedó en el Escritorio en lugar del 67.
