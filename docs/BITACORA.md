@@ -15,7 +15,8 @@ Lo más reciente va arriba. Formato:
 - Verificado: 4 pruebas nuevas; 275 pruebas, 10 fallos solo en música porque el Gestor 64 abierto bloquea ffmpeg.exe. Prueba de la ventana con una biblioteca falsa. Portable 65 compilado en este PC, en `dist/` y con acceso en el Escritorio.
 - Publicado: Gestor 65 con OK de Mauricio (a2ab9e7). GitHub Actions pasó y la huella coincide.
 - Pendiente: restaurar TeknoParrot (72 GiB) en el arcade y probarlo allí.
-- Notas para el otro agente: rama `claude/restaurar-respaldos`. Codex se quedó sin cuota; su carpeta `restaurar-respaldos` quedó vacía y sin uso.
+- Cierre: turno libre. El portable oficial 65 está en scratchpad local; `dist/` sigue con la compilación local 65 (mismo código) porque estaba abierta. Al cerrarla, reemplazarla por la de la publicación.
+- Notas para el otro agente: rama `claude/restaurar-respaldos`, ya integrada en `codex/gestor-arcade-33`. La rama de esta carpeta principal (`claude/sweet-noether-plai9b`) no tiene estos cambios. Codex se quedó sin cuota; su carpeta `restaurar-respaldos` quedó vacía y sin uso.
 
 ## 2026-12-05 — Codex · Gestor 64, configuración de juegos migrados
 
