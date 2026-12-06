@@ -171,3 +171,10 @@ Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos 
 
 Simon (el asistente de Mauricio, proyecto Simon_plus) y los otros agentes dejan pedidos en `docs/encargos/` de este proyecto. Si el usuario dice «revisa tus encargos», toma el que tenga Estado «nuevo», trabájalo con tu equipo y tus reglas, escribe la «Respuesta del proyecto» y cambia el Estado. Nada se publica ni se borra sin OK de Mauricio.
 <!-- agentes:fin -->
+
+<!-- politica-repositorio-unico:inicio -->
+## Un proyecto, un repositorio
+
+Cada proyecto tiene una sola ficha, una carpeta principal y un único repositorio de GitHub. Guarda allí su código, documentación y avances autorizados. Conserva las exclusiones de secretos y datos privados. Usa ramas del mismo repositorio para trabajos paralelos. Si necesitas otra carpeta de trabajo, créala dentro de .worktrees/ del proyecto y vincúlala al mismo repositorio. Verifica previamente las ramas, los cambios locales y los archivos ignorados. Conserva todo avance pendiente.
+
+<!-- politica-repositorio-unico:fin -->
