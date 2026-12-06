@@ -9,6 +9,10 @@ import subprocess
 import sys
 import tempfile
 from time import monotonic
+import gestor_permisos
+
+# Antes que nada: los archivos que el Gestor deja en RetroBat heredan sus permisos.
+gestor_permisos.heredar_permisos_en_temporales()
 import webbrowser
 from xml.etree.ElementTree import ParseError
 
@@ -97,6 +101,7 @@ class Gestor(tk.Tk):
         self.geometry("1120x760")
         self.minsize(850, 580)
         self.raiz = tk.StringVar()
+        self.raiz.trace_add("write", lambda *_: self.after(1500, self.revisar_permisos))
         self._instalacion_retrobat_ofrecida = False
         self.origen = tk.StringVar()
         self.categoria = tk.StringVar()
@@ -188,6 +193,8 @@ class Gestor(tk.Tk):
         grupo = ttk.LabelFrame(ajustes, text="Ajustes", padding=10)
         grupo.pack(fill="x", side="bottom", pady=(8, 0))
         ttk.Button(grupo, text="Editar retrobat.ini…", command=self.configurar).pack(side="left", padx=(0, 8))
+        ttk.Button(grupo, text="Reparar permisos de archivos",
+                   command=lambda: self.revisar_permisos(forzar=True)).pack(side="left", padx=(0, 8))
         # Temas, intros y música en sub-pestañas para que cada lista tenga espacio.
         secciones = ttk.Notebook(ajustes)
         secciones.pack(fill="both", expand=True)
@@ -596,6 +603,32 @@ class Gestor(tk.Tk):
             self.diagnosticos_mame = {}
             self.raiz_diagnosticos = raiz.resolve()
         return raiz
+
+    def revisar_permisos(self, forzar=False):
+        """Repara una vez los archivos que versiones anteriores dejaron solo para administradores."""
+        texto = self.raiz.get()
+        if not texto or not (Path(texto) / "retrobat.exe").is_file():
+            return
+        raiz = Path(texto)
+        if not forzar and not gestor_permisos.necesita_reparacion(raiz):
+            return
+        if self.ocupado:
+            if not forzar:
+                self.after(5000, self.revisar_permisos)
+            return
+
+        def tarea(informar):
+            fallidos = gestor_permisos.reparar(raiz, informar)
+            gestor_permisos.marcar_reparado(raiz)
+            return fallidos
+
+        def terminado(fallidos):
+            if fallidos:
+                self.estado.set(f"Permisos reparados, salvo {len(fallidos)} archivos: {fallidos[0]}")
+            else:
+                self.estado.set("Permisos de RetroBat reparados: RetroBat ya puede leer todos sus archivos.")
+
+        self.ejecutar(tarea, terminado, "Reparando permisos de RetroBat…", con_progreso=True)
 
     def iniciar_modo_arcade(self, panel):
         ttk.Label(panel, text="Arranque de Windows", font=("Segoe UI", 14, "bold")).pack(anchor="w")

@@ -11,6 +11,10 @@ import tempfile
 import unicodedata
 import xml.etree.ElementTree as ET
 
+import gestor_permisos
+
+gestor_permisos.heredar_permisos_en_temporales()
+
 
 ALIAS_SISTEMAS = {
     "windows": ("Windows", "Juegos de PC", "PC Games"),
