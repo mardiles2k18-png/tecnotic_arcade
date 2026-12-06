@@ -113,6 +113,28 @@ class GraficasTest(unittest.TestCase):
         self.assertEqual(imagenes["logo"].read_bytes(), b"<svg>mk</svg>")
         self.assertEqual(origen, ["generado", "paquete"])
 
+    def test_paquete_tecnotics_gana_al_del_tema(self):
+        tema = self.carbon()
+        self.activar("es-theme-carbon")
+        paquete = self.base / "paquete"
+        self.imagen(paquete / "Fighting" / "fondo.jpg", (1920, 1080))
+        self.imagen(paquete / "Fighting" / "logo.png", (1000, 300))
+        _, origen, imagenes = graf.preparar(self.raiz, "Fighting", paquete, self.base / "t")
+        self.assertEqual(origen, ["paquete"])
+        graf.agregar(self.raiz, "es-theme-carbon", "Fighting", imagenes)
+        with Image.open(tema / "art/background/Fighting.jpg") as fondo:
+            self.assertEqual(fondo.size, (1920, 1080))
+        self.assertTrue((tema / "art/logos/collections/Fighting.png").is_file())
+
+    def test_el_paquete_incluido_trae_las_nueve_categorias(self):
+        paquete = Path(__file__).resolve().parents[1] / "logo" / "graficas-categorias"
+        for nombre in ("Fighting", "Beat'em Up", "Shoot'em Up", "Vertical Arcade", "Run and Gun", "Street Fighter",
+                       "Mortal Kombat", "The King of Fighters", "Metal Slug"):
+            imagenes = graf.desde_paquete(paquete, nombre)
+            self.assertEqual(sorted(imagenes), ["fondo", "logo"], nombre)
+            with Image.open(imagenes["logo"]) as logo, Image.open(imagenes["fondo"]) as fondo:
+                self.assertEqual((logo.size, logo.mode, fondo.size), ((1000, 300), "RGBA", (1920, 1080)), nombre)
+
     def test_generado_tiene_los_tamanos_del_tema(self):
         imagenes = graf.generar("Street Fighter", self.base / "g")
         with Image.open(imagenes["logo"]) as logo, Image.open(imagenes["fondo"]) as fondo:

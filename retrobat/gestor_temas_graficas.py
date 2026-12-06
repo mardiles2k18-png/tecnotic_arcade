@@ -6,9 +6,10 @@ por sistema: basta con copiar las imágenes con ese nombre en las carpetas que u
 Detalle en docs/investigacion/2026-12-06-graficas-de-colecciones-en-temas.md.
 
 Orígenes, en orden:
-1. «tema»: imágenes que el propio tema ya trae para la colección automática equivalente
+1. «paquete»: las gráficas de Tecnotics (Creative Studio) que vienen con el Gestor
+   (logo/graficas-categorias/<Nombre>/logo.png y fondo.jpg).
+2. «tema»: imágenes que el propio tema ya trae para la colección automática equivalente
    (auto-fight, Beatem Up, King of Fighters…).
-2. «paquete»: las gráficas de Tecnotics que vienen con el Gestor (themes/graficas-categorias).
 3. «generado»: un logo y un fondo sencillos con la marca Tecnotics, para que nunca quede en blanco.
 4. «propias»: imágenes que elige el usuario.
 """
@@ -306,7 +307,7 @@ def preparar(raiz, nombre, paquete=None, trabajo=None):
     if tema is None:
         raise ValueError("No hay un tema instalado en RetroBat.")
     imagenes, origen = {}, []
-    for etiqueta, encontradas in (("tema", desde_tema(tema, nombre)), ("paquete", desde_paquete(paquete, nombre))):
+    for etiqueta, encontradas in (("paquete", desde_paquete(paquete, nombre)), ("tema", desde_tema(tema, nombre))):
         for ranura, ruta in encontradas.items():
             if ranura not in imagenes:
                 imagenes[ranura] = ruta

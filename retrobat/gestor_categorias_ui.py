@@ -217,8 +217,8 @@ class PanelCategorias(ttk.Frame):
         resultado = [None]
         ttk.Label(cuerpo, wraplength=520, text=(
             f"Tema activo: {tema}. Gráficas de «{nombre}»: {estado or 'sin revisar'}.\n\n"
-            "Las gráficas automáticas usan primero las que el tema ya trae para ese estilo de juego, luego las "
-            "de Tecnotics y, si no hay, crean un logo y un fondo con la marca. Lo que se reemplaza queda en "
+            "Las gráficas automáticas usan primero las de Tecnotics, luego las que el tema ya trae para ese "
+            "estilo de juego y, si no hay, crean un logo y un fondo con la marca. Lo que se reemplaza queda en "
             "un respaldo.")).pack(fill="x", pady=(0, 10))
 
         def elegir(valor):
@@ -284,7 +284,7 @@ class PanelCategorias(ttk.Frame):
             faltan = [nombre for nombre in escritas if graficas.get(nombre) == "Faltan"]
             if faltan and messagebox.askyesno("Gráficas", (
                     "Al tema activo le faltan el logo o el fondo de:\n\n" + "\n".join(f"• {n}" for n in faltan)
-                    + "\n\n¿Agregarlas ahora? Se usan las que el tema ya trae para ese estilo, las de Tecnotics "
+                    + "\n\n¿Agregarlas ahora? Se usan las de Tecnotics, las que el tema ya trae para ese estilo "
                       "o un logo y fondo con la marca. No se reemplaza nada."), parent=self):
                 self.app.ejecutar(lambda: completar(raiz, faltan, self.paquete), self.graficas_listas,
                                   "Agregando las gráficas al tema…")
