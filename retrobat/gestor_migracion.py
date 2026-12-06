@@ -486,7 +486,7 @@ def _juego(origen, destino, clave, ruta, otra, fichas, fichas_destino, avisos, i
     nodos = fichas.get(clave, ())
     titulo = (nodos[0].findtext("name") or ruta.stem) if nodos else ruta.stem
     if ruta.suffix.casefold() in {".lnk", ".url"}:
-        avisos.append(f"{origen.nombre} · {titulo}: el acceso directo requiere migración manual.")
+        avisos.append(f"{origen.nombre} · {titulo}: es un acceso directo, no el juego. Cópialo con «Cargar sistemas» eligiendo la carpeta donde está el juego: el Gestor copiará la carpeta completa.")
         return JuegoMigracion(clave, titulo, "no_compatible", en_destino=otra is not None)
     if origen.identificador == "teknoparrot":
         avisos.append(f"TeknoParrot · {titulo}: los ejecutables y perfiles deben revisarse en el destino.")

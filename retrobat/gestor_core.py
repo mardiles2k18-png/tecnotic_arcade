@@ -46,6 +46,8 @@ CARPETAS_MULTIMEDIA = {"images", "videos", "manuals", "media", "downloaded_image
 NUEVO_LISTO = "Nuevo · listo"
 NUEVO_PENDIENTE = "Nuevo · elige ejecutable"
 YA_INSTALADO = "Ya está en RetroBat"
+# El juego tiene acceso en RetroBat, pero su carpeta sigue fuera (otro disco): se puede copiar.
+COPIAR_A_RETROBAT = "En RetroBat sin copiar · listo para copiar"
 REPETIDO_ORIGEN = "Repetido en origen"
 IMPORTACION_MANUAL = "Requiere revisión manual"
 SIN_EJECUTABLE = "Sin ejecutable"
@@ -471,10 +473,15 @@ def shortcut(ejecutable, destino):
         publicar(nuevo, destino)
 
 
-def copiar_juego_windows(origen, ejecutable, biblioteca, acceso, avanzar=None):
+def copiar_juego_windows(origen, ejecutable, biblioteca, acceso, avanzar=None, *, acceso_real=None):
+    """Copia la carpeta completa del juego a la biblioteca y crea su acceso.
+
+    El nombre de la carpeta sale de «acceso»; el archivo .lnk se escribe en «acceso_real» si se indica.
+    """
     paquete, carpeta, ejecutable_copiado = ubicacion_juego_windows(
         origen, ejecutable, biblioteca, nombre_seguro(acceso.stem)
     )
+    acceso = acceso_real or acceso
     if carpeta.exists():
         raise FileExistsError(f"Ya existe una copia en {carpeta}.")
     carpeta.parent.mkdir(parents=True, exist_ok=True)
@@ -492,6 +499,40 @@ def copiar_juego_windows(origen, ejecutable, biblioteca, acceso, avanzar=None):
             carpeta.rename(preparado)
             raise
     return ejecutable_copiado
+
+
+def fuera_de_retrobat(ruta, raiz):
+    """True si la ruta no está dentro de la instalación de RetroBat."""
+    try:
+        return not Path(ruta).resolve().is_relative_to(Path(raiz).resolve())
+    except OSError:
+        return True
+
+
+def juego_por_copiar(candidatos, salida, accesos, raiz):
+    """(ejecutable, acceso) de un juego con acceso en RetroBat cuya carpeta sigue fuera de RetroBat."""
+    for acceso, objetivo in accesos.items():
+        if objetivo is None:
+            continue
+        for candidato in candidatos:
+            if fuera_de_retrobat(candidato, raiz) and candidato.resolve() == objetivo:
+                return candidato, acceso
+    if len(candidatos) == 1:
+        # Acceso roto con el mismo nombre (su juego estaba en un disco que ya no está).
+        for acceso, objetivo in accesos.items():
+            if objetivo is None and acceso.name.casefold() == salida.name.casefold():
+                return candidatos[0], acceso
+    return None
+
+
+def copiar_y_reemplazar_acceso(origen, ejecutable, biblioteca, acceso, avanzar=None):
+    """Copia la carpeta completa del juego a la biblioteca y cambia el acceso existente para apuntar a la copia."""
+    temporal = acceso.with_name(acceso.stem + ".tecnotics-nuevo.lnk")
+    temporal.unlink(missing_ok=True)
+    copia = copiar_juego_windows(origen, ejecutable, biblioteca, temporal.with_name(acceso.name), avanzar,
+                                 acceso_real=temporal)
+    os.replace(temporal, acceso)
+    return copia
 
 
 def revisar_bios(raiz, manifiesto):

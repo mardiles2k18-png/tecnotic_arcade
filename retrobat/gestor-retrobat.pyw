@@ -64,7 +64,8 @@ from gestor_core import (CARPETAS_MULTIMEDIA, IMPORTACION_MANUAL, NUEVO_LISTO, N
                          editar_ini, indexar_accesos, inspeccionar_tema,
                          estado_windows, nombre_seguro, nombres_instalados, revisar_bios,
                          requiere_importacion_manual, shortcut, sistemas_instalados, tamanio_copia,
-                         ubicacion_juego_windows)
+                         ubicacion_juego_windows, COPIAR_A_RETROBAT, copiar_y_reemplazar_acceso,
+                         fuera_de_retrobat, juego_por_copiar)
 
 def duracion(segundos):
     segundos = max(0, round(segundos))
@@ -819,6 +820,8 @@ class Gestor(tk.Tk):
             origen = Path(carpeta_origen)
             sistema = self.sistemas[clave_sistema]
             es_windows = sistema.identificador == "windows"
+            # Un juego de Windows que está fuera de RetroBat se copia completo a library\windows.
+            copiar_windows = es_windows and fuera_de_retrobat(origen, raiz)
             carpeta_sistema = sistema.carpeta
             biblioteca_windows = raiz / "library" / "windows"
             destino = carpeta_sistema / nombre_seguro(categoria) if categoria else carpeta_sistema
@@ -899,6 +902,10 @@ class Gestor(tk.Tk):
                             estado = "Destino en uso"
                         elif requiere_importacion_manual(elegido):
                             estado = IMPORTACION_MANUAL
+                    if copiar_windows and estado not in (NUEVO_LISTO, NUEVO_PENDIENTE):
+                        por_copiar = juego_por_copiar(candidatos, salida, accesos, raiz)
+                        if por_copiar:
+                            elegido, estado = por_copiar[0], COPIAR_A_RETROBAT
                 filas.append((nombre, candidatos, elegido, salida, estado, coincidencias))
             if not es_windows:
                 copias = Counter(clave_juego(sistema, salida) for _, _, _, salida, estado, _ in filas
@@ -985,7 +992,7 @@ class Gestor(tk.Tk):
     # ------------------------------------------------------------------ casillas «Traspasar»
     def se_puede_marcar(self, item):
         fila = self.filas.get(item)
-        return fila is not None and fila[3] in (NUEVO_LISTO, REPETIDO_ORIGEN)
+        return fila is not None and fila[3] in (NUEVO_LISTO, REPETIDO_ORIGEN, COPIAR_A_RETROBAT)
 
     def pintar_marca(self, item):
         if item in self.filas:
@@ -1252,7 +1259,8 @@ class Gestor(tk.Tk):
         origen = Path(parametros[1])
         carpeta_sistema = sistema.carpeta
         titulo_sistema = sistema.nombre
-        copiar_windows = es_windows and carpeta_externa
+        # Los juegos de Windows de fuera de RetroBat se copian completos; solo se enlazan si ya están dentro.
+        copiar_windows = es_windows and fuera_de_retrobat(origen, raiz)
         destino = carpeta_sistema / parametros[3] if parametros[3] else carpeta_sistema
         if not es_windows and len({clave_juego(sistema, fila[2]) for _, fila in filas}) != len(filas):
             messagebox.showinfo("Juegos repetidos", "Marca una sola copia de cada juego repetido.", parent=self)
@@ -1301,7 +1309,7 @@ class Gestor(tk.Tk):
             total = sum(tamanos)
             procesado = 0
             informar(0, total, fase)
-            for (item, (candidatos, elegido, destino, _)), tamano in zip(filas, tamanos):
+            for (item, (candidatos, elegido, destino, estado_fila)), tamano in zip(filas, tamanos):
                 copiado = 0
 
                 def avanzar(bytes_copiados):
@@ -1310,6 +1318,15 @@ class Gestor(tk.Tk):
                     informar(procesado + min(copiado, tamano - 1), total, fase)
 
                 try:
+                    if es_windows and estado_fila == COPIAR_A_RETROBAT:
+                        por_copiar = juego_por_copiar(candidatos, destino, destinos_accesos_windows(carpeta_sistema),
+                                                      raiz)
+                        if por_copiar is None:
+                            raise ValueError("El acceso del juego cambió. Pulsa «Verificar» otra vez.")
+                        elegido = copiar_y_reemplazar_acceso(origen, por_copiar[0], biblioteca_windows,
+                                                             por_copiar[1], avanzar)
+                        resultados.append((item, elegido, "Importado", None))
+                        continue
                     if es_windows:
                         registrado, estado = estado_windows(
                             candidatos, destino, objetivos, nombres, origen, biblioteca_windows
