@@ -6,6 +6,11 @@ from tkinter import messagebox, ttk
 
 from controller_studio import VistaMando
 import gestor_mandos as gm
+from gestor_captura_mando import configurar_mando
+from gestor_categorias import retrobat_abierto
+from gestor_perfiles_mando import guardar_perfil
+from gestor_movimiento_mando import SISTEMAS_DIGITALES, aplicar_palanca_izquierda
+from gestor_emuladores import LY
 from gestor_mandos_lectura import abrir_lector
 from gestor_mandos_windows import detectar_mandos
 from gestor_preparar import ajustes_retrobat, entradas_sistema, seleccion_sistema
@@ -54,9 +59,10 @@ class PanelMandos(ttk.Frame):
         self.tabla_mandos.pack(fill="both", expand=True)
         self.tabla_mandos.bind("<<TreeviewSelect>>", self.elegir_mando)
         ttk.Label(izquierda, wraplength=470, justify="left", text=(
-            "Elige un mando y pulsa sus botones: se iluminan en el dibujo. Si un mando no está configurado en "
-            "RetroBat, asígnale los botones desde el menú de RetroBat (CONTROLLER SETTINGS). Ese mapa es el que "
-            "RetroBat copia a la mayoría de los emuladores al abrir un juego.")).pack(anchor="w", pady=(8, 0))
+            "Conecta el mando y pulsa Configurar mando para guardar sus botones y palancas en RetroBat. "
+            "Puedes probar las entradas eligiendo el mando en la lista.")).pack(anchor="w", pady=(8, 0))
+        ttk.Button(izquierda, text="Configurar mando…",
+                   command=lambda: self.app.operar(self.configurar_perfil)).pack(anchor="w", pady=5)
         vivo = ttk.LabelFrame(conectados, text="Prueba en vivo", padding=8)
         vivo.grid(row=0, column=1, sticky="nsew")
         vivo.columnconfigure(0, weight=1)
@@ -109,6 +115,8 @@ class PanelMandos(ttk.Frame):
         acciones.pack(fill="x")
         ttk.Button(acciones, text=gm.AUTOMATICO, command=lambda: self.fijar(False)).pack(side="left")
         ttk.Button(acciones, text=gm.MANUAL + "…", command=lambda: self.fijar(True)).pack(side="left", padx=6)
+        ttk.Button(acciones, text="Aplicar palanca izquierda…",
+                   command=lambda: self.app.operar(self.aplicar_movimiento)).pack(side="left")
 
         # 4. TeknoParrot
         teknoparrot = ttk.Frame(secciones, padding=10)
@@ -268,6 +276,69 @@ class PanelMandos(ttk.Frame):
         super().destroy()
 
     # ------------------------------------------------------------------ guardar
+    def configurar_perfil(self, raiz):
+        if retrobat_abierto():
+            raise ValueError("Cierra RetroBat para configurar el mando.")
+        self.detener_lectura()
+        nodo = configurar_mando(self, raiz)
+        if nodo is None:
+            return
+
+        def guardar():
+            if retrobat_abierto():
+                raise ValueError("Cierra RetroBat antes de guardar el perfil.")
+            return guardar_perfil(raiz, nodo)
+
+        def terminar(respaldo):
+            lineas = [f"Perfil guardado para {nodo.get('deviceName')}.",
+                      "Para usar la palanca en juegos de cruceta, abre Configuración por sistema "
+                      "y pulsa Aplicar palanca izquierda."]
+            if respaldo:
+                lineas.append(f"Respaldo: {respaldo}")
+            self.app.informe("Configuración de mando", lineas)
+            self.actualizar()
+
+        self.app.ejecutar(guardar, terminar, "Guardando perfil del mando…")
+
+    def aplicar_movimiento(self, raiz):
+        if self.raiz != raiz.resolve() or not self.filas_sistemas:
+            raise ValueError("Pulsa Actualizar para cargar los sistemas de esta instalación.")
+        sistemas = []
+        otros = []
+        ajustes = ajustes_retrobat(raiz)
+        for sistema in self.filas_sistemas.values():
+            identificador = sistema.identificador
+            seleccion = seleccion_sistema(raiz, identificador, ajustes)
+            emulador = seleccion.emulador.casefold() if seleccion else ""
+            mame_independiente = identificador == "mame" and emulador in ("mame", "mame64")
+            if identificador in SISTEMAS_DIGITALES and (emulador in LY or mame_independiente):
+                sistemas.append(identificador)
+            else:
+                otros.append(sistema.nombre)
+        if not messagebox.askyesno("Movimiento del personaje",
+                                   "¿Activar la palanca izquierda como cruceta en los sistemas digitales "
+                                   "compatibles de esta biblioteca? El ajuste se aplica a los mandos configurados. "
+                                   "Se respetan las excepciones por juego.", parent=self):
+            return
+
+        def guardar():
+            if retrobat_abierto():
+                raise ValueError("Cierra RetroBat antes de aplicar el movimiento.")
+            return aplicar_palanca_izquierda(raiz, sistemas)
+
+        def terminar(resultado):
+            cambiados, respaldo = resultado
+            lineas = ["Sistemas actualizados: " + ", ".join(cambiados) if cambiados else
+                      "No hubo cambios en los sistemas compatibles."]
+            if respaldo:
+                lineas.append(f"Respaldo: {respaldo}")
+            if otros:
+                lineas.append("Con movimiento nativo o ajuste propio del emulador: " + ", ".join(otros))
+            self.app.informe("Movimiento del personaje", lineas)
+            self.actualizar()
+
+        self.app.ejecutar(guardar, terminar, "Aplicando palanca izquierda…")
+
     def guardar_orden(self):
         por_etiqueta = {m.etiqueta: m for m in self.retrobat}
         asignaciones = {n: por_etiqueta[s.get()] for n, s in self.selectores.items() if s.get() in por_etiqueta}

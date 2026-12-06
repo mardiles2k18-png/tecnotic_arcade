@@ -242,6 +242,14 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 63.** En Mandos → Mandos conectados, «Configurar mando» captura botones, cruceta
+y palancas con la biblioteca SDL2 de EmulationStation. El perfil queda en `es_input.cfg`
+con el nombre e identificador del mando. En Configuración por sistema, «Aplicar palanca
+izquierda» activa el movimiento digital para la biblioteca compatible con RetroArch y
+MAME independiente. Se conservan las asignaciones manuales y los ajustes por juego.
+Para validar en el arcade, comprobar las diagonales en Metal Slug, la sensibilidad en
+un juego analógico y la recuperación de ambos perfiles al reconectar dos mandos distintos.
+
 ### Gestor Arcade Tecnoticis 60 · Diagnóstico MAME
 
 En Biblioteca se revisan archivos ZIP y 7z por carpeta y se prueba el arranque en el motor instalado. Repetidos y Categorías usan esa evidencia al indicar qué copia conservar. La reparación local recuperó la BIOS necesaria para Aero Fighters 3 y se comprobó su arranque durante diez segundos. [Investigación y alcance](investigacion/2026-12-04-diagnostico-mame.md)
