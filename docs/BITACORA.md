@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 68: categorías vacías en RetroBat
+- Hecho: Mauricio mostró en el arcade las categorías del Gestor 66 sin juegos. En el código de RetroBat, una colección personalizada busca cada línea en un mapa de rutas exactas, sensible al texto. RetroBat arma la ruta con el `<path>` de es_systems (`~/../roms/x`, normalizado como texto) y escribe sus colecciones relativas a la raíz (`./roms/x/juego`). El Gestor escribía `ruta.resolve().as_posix()`: absoluta y con accesos y mayúsculas resueltos. Ahora usa `Juego.linea`, calculada con `_base_retrobat`, y `rutas_antiguas` hace que «Revisar juegos» vuelva a guardar las categorías del Gestor con rutas viejas.
+- Verificado: 273 pruebas pasaron y se omitieron 5. Hay pruebas nuevas de rutas y de la corrección automática desde la ventana. Se publicó el 68 en GitHub Actions; la huella SHA-256 coincide, el portable abre con el título 68 y su acceso quedó en el Escritorio en lugar del 67.
+- Pendiente: confirmar en el arcade que las categorías muestran juegos. Si siguen vacías, mirar en `es_log.txt` las líneas «Couldn't find game referenced at '…'» y comparar con las rutas que muestra RetroBat.
+
 ## 2026-12-06 — Claude · Gestor 67 con las gráficas de Creative Studio
 - Hecho: Creative Studio (Codex) entregó 18 archivos, logo y fondo de las 9 categorías, en su carpeta local `docs/encargos/entregas/2026-12-06-graficas-categorias-arcade/`. Al cierre de esta sesión no estaban subidos a su GitHub. Mauricio los aprobó. Se copiaron a `logo/graficas-categorias/` y el paquete Tecnotics pasó a tener prioridad sobre las imágenes del tema. Hay dos pruebas nuevas: el paquete gana y el paquete incluido trae las 9 categorías con sus tamaños.
 - Aviso de derechos: se le explicó a Mauricio que varios fondos y logos imitan personajes y logos oficiales (Ryu y Ken, el escenario de Sagat, KOF, Metal Slug, Final Fight) y que el repositorio es público. Decidió «Publicar igual».
