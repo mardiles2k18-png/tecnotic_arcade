@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-05 — Codex · Perfiles de mando del Gestor 63
+
+- Hecho: captura guiada de mandos y movimiento con palanca izquierda en sistemas digitales compatibles. Portable local y acceso del Escritorio verificados.
+- Verificado: 263 pruebas pasaron y cinco se omitieron. El código está en `codex/perfiles-mando`, commit `b57e56a`, y la revisión 5 sigue en borrador.
+- Pendiente: probar en Metal Slug las diagonales, en un juego analógico la sensibilidad y con dos mandos la reconexión. Después revisar la integración. Turno libre.
+
 ## 2026-12-05 — Claude · Gestor 61: piezas compartidas en todos los sistemas arcade
 
 - Hecho: investigación de los 139 fallos del informe MAME (casi todos son BIOS, dispositivos o padres que faltan) y de las fuentes de internet (solo los catálogos son legales; RetroBat no publica BIOS comerciales). Nuevo `gestor_piezas.py` y ventana «Diagnóstico arcade…» con selector de sistema y «Reparar piezas…». Se retiró la reparación fija de Aero Fighters 3, que ahora cubre la reparación general.
