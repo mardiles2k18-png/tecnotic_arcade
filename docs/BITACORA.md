@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Gestor 71: permisos privados de las carpetas temporales
+- Hecho: los juegos de Windows no abrían porque sus `.lnk` solo eran legibles por administradores. Python crea las carpetas temporales con un DACL privado y el Gestor movía los archivos desde ahí. Ahora las carpetas temporales heredan los permisos, y el Gestor repara una vez los permisos de toda la instalación. Commit 05c690d, release `retrobat-manager-preview-71-05c690d`, con el portable en `dist/` y el acceso en el Escritorio.
+- Pendiente: que Mauricio abra el Gestor 71 con el disco conectado (pide administrador) y deje terminar «Reparando permisos de RetroBat…». Después, revisar que `E:\RetroBat\roms\windows\*.lnk` se lean y que los juegos abran. Reinstalar Modo arcade con el 71 en el arcade.
+- Notas para el otro agente: cualquier archivo nuevo que se publique desde una carpeta temporal debe usar el módulo `tempfile` ya parcheado (lo hace `gestor_core` al importarse). Sin elevar, no se pudo probar `icacls /reset` en E:.
+
 ## 2026-12-06 — Claude · Gestor 70: RetroBat como administrador en el modo arcade
 - Hecho: con el 69, el arcade quedaba en negro tras la bienvenida. El modo arcade ahora abre y cierra RetroBat como administrador con dos tareas de Windows, sin aviso de UAC. Commit 9882cfc, release `retrobat-manager-preview-70-9882cfc`, con el portable en `dist/` y el acceso en el Escritorio (se retiró el del 69).
 - Pendiente: en el arcade, reinstalar Modo arcade con el Gestor 70 (casilla de administrador marcada) y reiniciar. Si sigue en negro, leer `%TEMP%\TecnoticsArcade-registro.txt` y `emulationstation/.emulationstation/es_log.txt`, y probar a desmarcar «Abrir también RetroBat en modo arcade».
