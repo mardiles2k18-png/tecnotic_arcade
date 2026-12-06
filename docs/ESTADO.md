@@ -1,6 +1,6 @@
 # Estado actual
 
-**Turno:** libre
+**Turno:** Codex
 **Última actualización:** 2026-12-05
 
 ## En qué estamos
