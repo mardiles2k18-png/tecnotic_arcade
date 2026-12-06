@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-06 — Claude · Scraper de TeknoParrot bloqueado por permisos
+- Hecho: el scraper de RetroBat no podía con TeknoParrot. Al reconectar el disco E:, `roms/teknoparrot/gamelist.xml`, `es_settings.cfg` y el tema «Tecnotics Reload» tenían permisos de otro PC: solo SYSTEM y Administradores, sin herencia. Se hizo `takeown` como administrador sobre `emulationstation/.emulationstation` y `roms/teknoparrot`. Después, `icacls /grant Tecnotics:(OI)(CI)M /T`. Ojo: en los archivos con permisos protegidos, el `/T` recursivo no basta; hubo que dar el permiso archivo por archivo (`icacls <archivo> /grant Tecnotics:M`). Se verificó que la cuenta puede abrir todos los archivos de las dos carpetas.
+- Verificado: los 21 juegos de TeknoParrot ya tienen ficha con imagen en `gamelist.xml`. El registro muestra 5 respuestas «Rom non trouvée» de ScreenScraper a las 14:33-14:36, mientras el archivo estaba bloqueado.
+- Pendiente: que Mauricio repita el scraper y confirme. Idea para el Gestor: detectar archivos de RetroBat que la cuenta no puede abrir y ofrecer el arreglo.
+
 ## 2026-12-06 — Claude · Gestor 66: activar tema, gráficas de categorías y sagas
 - Hecho (equipo de trabajo): el jefe de proyecto hizo el plan y el reparto, que Mauricio aprobó. El investigador revisó el código de RetroBat: una colección usa su nombre exacto como `${system.theme}` y basta con copiar las imágenes, sin XML. Carbon: `art/logos/collections/`, `art/background/*.jpg`. Reload: `art/logos/`, `art/background classic|videogames|fanart/`. El programador hizo el Gestor 66 con «Activar tema», «Gráficas en el tema» y «Agregar gráficas…», y las 4 sagas. El diseño se encargó a Creative Studio: logo de unos 1000×300 y fondo de 1920×1080 para 9 categorías, sin arte oficial de Capcom, SNK ni NetherRealm.
 - Verificado: 267 pruebas pasaron y se omitieron 5. Hay pruebas nuevas en `test_gestor_temas_graficas.py` y `test_gestor_temas_graficas_ui.py`. Las 10 de `test_gestor_medios` fallan solo en este PC porque se niega el acceso a `%LOCALAPPDATA%\Tecnotics\Gestor\complementos\ffmpeg\ffmpeg.exe`. GitHub Actions compiló y publicó el 66. La huella SHA-256 coincide, el portable abre con el título 66 y el acceso del Escritorio apunta a `dist/`. Se retiró el acceso 65.
