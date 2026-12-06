@@ -16,7 +16,8 @@ param(
     [string]$TeclaSecreta = 'F12',
     [string]$PinSal = '',
     [string]$PinHash = '',
-    [string]$OcultarBienvenida = '0'       # 1 = ocultar también la pantalla "Bienvenido" de Windows
+    [string]$OcultarBienvenida = '0',      # 1 = ocultar también la pantalla "Bienvenido" de Windows
+    [string]$RetroBatAdmin = '1'           # 1 = la bienvenida abre RetroBat como administrador (sin preguntar)
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -56,17 +57,47 @@ Copy-Item "$Origen\logo.png" "$destino\logo.png" -Force
 # ---------------------------------------------------------------------------
 Paso 'Configuración'
 $ini = "$destino\config.ini"
-$cfg = [ordered]@{ RetroBat = ''; Segundos = ''; ComboBotones = ''; ComboSegundos = ''; TeclaSecreta = ''; Procesos = 'retrobat,emulationstation'; PinSal = ''; PinHash = '' }
+$cfg = [ordered]@{ RetroBat = ''; Segundos = ''; ComboBotones = ''; ComboSegundos = ''; TeclaSecreta = ''; Procesos = 'retrobat,emulationstation'; RetroBatAdmin = '0'; PinSal = ''; PinHash = '' }
 if (Test-Path $ini) {
     foreach ($l in Get-Content $ini) { if ($l -match '^\s*([^#;=]+?)\s*=\s*(.*)$') { $cfg[$Matches[1]] = $Matches[2].Trim() } }
 }
 $cfg.RetroBat = $RetroBat; $cfg.Segundos = $Segundos; $cfg.ComboBotones = $ComboBotones
-$cfg.ComboSegundos = $ComboSegundos; $cfg.TeclaSecreta = $TeclaSecreta
+$cfg.ComboSegundos = $ComboSegundos; $cfg.TeclaSecreta = $TeclaSecreta; $cfg.RetroBatAdmin = $RetroBatAdmin
 if ($PinHash) { $cfg.PinSal = $PinSal; $cfg.PinHash = $PinHash; "   PIN actualizado" }
 if (-not $cfg.PinHash) { throw 'Falta el PIN del modo Windows.' }
 $cfg.Keys | ForEach-Object { "$_=$($cfg[$_])" } | Set-Content -Path $ini -Encoding ASCII
 icacls $destino /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' /Q | Out-Null
 "   $ini"
+
+# ---------------------------------------------------------------------------
+# La bienvenida se abre sin permisos de administrador (es el escritorio de la cuenta).
+# Dos tareas de Windows con "privilegios más altos" le permiten abrir y cerrar RetroBat
+# como administrador sin que Windows pregunte cada vez.
+Paso 'RetroBat como administrador'
+$carpetaTareas = '\Tecnotics\'
+foreach ($n in 'RetroBat', 'CerrarRetroBat') {
+    Unregister-ScheduledTask -TaskPath $carpetaTareas -TaskName $n -Confirm:$false -ErrorAction SilentlyContinue
+}
+if ($RetroBatAdmin -eq '1') {
+    $sid = (New-Object Security.Principal.NTAccount("$env:COMPUTERNAME\$Usuario")).Translate([Security.Principal.SecurityIdentifier]).Value
+    $principal = New-ScheduledTaskPrincipal -UserId $sid -LogonType Interactive -RunLevel Highest
+    $ajustes = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
+        -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew -Priority 4
+    $abrir = New-ScheduledTaskAction -Execute $RetroBat -WorkingDirectory (Split-Path -LiteralPath $RetroBat)
+    $procesos = ($cfg.Procesos -split ',' | Where-Object { $_.Trim() } | ForEach-Object { "/IM `"$($_.Trim()).exe`"" }) -join ' '
+    $cerrar = New-ScheduledTaskAction -Execute "$env:SystemRoot\System32\taskkill.exe" -Argument "/F /T $procesos"
+    Register-ScheduledTask -TaskPath $carpetaTareas -TaskName 'RetroBat' -Action $abrir -Principal $principal -Settings $ajustes -Force | Out-Null
+    Register-ScheduledTask -TaskPath $carpetaTareas -TaskName 'CerrarRetroBat' -Action $cerrar -Principal $principal -Settings $ajustes -Force | Out-Null
+    # La cuenta puede lanzar las dos tareas aunque la bienvenida no sea administradora.
+    $servicio = New-Object -ComObject Schedule.Service
+    $servicio.Connect()
+    foreach ($n in 'RetroBat', 'CerrarRetroBat') {
+        $servicio.GetFolder($carpetaTareas.TrimEnd('\')).GetTask($n).SetSecurityDescriptor("D:(A;;FA;;;BA)(A;;FA;;;SY)(A;;GRGX;;;$sid)", 0)
+    }
+    "   la bienvenida abre RetroBat como administrador (tareas $carpetaTareas" + "RetroBat y CerrarRetroBat)"
+} else {
+    "   RetroBat se abre sin permisos de administrador"
+}
 
 # ---------------------------------------------------------------------------
 Paso "Escritorio de la cuenta $Usuario"

@@ -11,6 +11,11 @@ Set-ItemProperty $wl -Name AutoAdminLogon -Value '0'
 Remove-ItemProperty $wl -Name DefaultPassword -ErrorAction SilentlyContinue
 'Inicio de sesión automático desactivado'
 
+foreach ($n in 'RetroBat', 'CerrarRetroBat') {
+    Unregister-ScheduledTask -TaskPath '\Tecnotics\' -TaskName $n -Confirm:$false -ErrorAction SilentlyContinue
+}
+'Tareas para abrir RetroBat como administrador retiradas'
+
 Remove-Item 'HKLM:\SOFTWARE\Microsoft\Windows Embedded\EmbeddedLogon' -Recurse -ErrorAction SilentlyContinue
 bcdedit /set '{globalsettings}' bootuxdisabled off | Out-Null
 bcdedit /set '{bootmgr}' noerrordisplay off | Out-Null

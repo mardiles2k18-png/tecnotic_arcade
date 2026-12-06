@@ -353,10 +353,13 @@ namespace TecnoticsArcade
             }
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo(ruta);
-                psi.WorkingDirectory = Path.GetDirectoryName(ruta);
-                psi.UseShellExecute = true;
-                Process.Start(psi);
+                if (!(ComoAdministrador() && Tarea("RetroBat")))
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo(ruta);
+                    psi.WorkingDirectory = Path.GetDirectoryName(ruta);
+                    psi.UseShellExecute = true;
+                    Process.Start(psi);
+                }
             }
             catch (Exception ex)
             {
@@ -526,11 +529,7 @@ namespace TecnoticsArcade
             // Si RetroBat se cierra, se vuelve a la bienvenida (y arranca otra vez solo)
             if ((DateTime.Now - arcadeDesde).TotalSeconds < 15) return;
             if (DateTime.Now.Millisecond > 100) return;   // comprobar ~1 vez por segundo
-            bool abierto = false;
-            foreach (string nombre in cfg.Texto("Procesos", "retrobat,emulationstation").Split(new char[] { ',' }))
-            {
-                if (Process.GetProcessesByName(nombre.Trim()).Length > 0) { abierto = true; break; }
-            }
+            bool abierto = AlgunoAbierto();
             comprobacionesVacias = abierto ? 0 : comprobacionesVacias + 1;
             if (comprobacionesVacias < 3) return;
             Registro.Escribir("RetroBat se ha cerrado: menú de Tecnotics");
@@ -681,8 +680,48 @@ namespace TecnoticsArcade
             base.WndProc(ref m);
         }
 
+        // RetroBat como administrador: el Configurador crea dos tareas de Windows
+        // (\Tecnotics\RetroBat y \Tecnotics\CerrarRetroBat) que esta cuenta puede lanzar sin preguntar.
+        bool ComoAdministrador()
+        {
+            return cfg.Texto("RetroBatAdmin", "0") == "1";
+        }
+
+        static bool Tarea(string nombre)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo("schtasks.exe", "/Run /TN \"\\Tecnotics\\" + nombre + "\"");
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                using (Process p = Process.Start(psi))
+                {
+                    if (!p.WaitForExit(10000)) { Registro.Escribir("La tarea " + nombre + " no respondió"); return false; }
+                    Registro.Escribir("Tarea " + nombre + (p.ExitCode == 0 ? " lanzada (administrador)" : " falló: código " + p.ExitCode));
+                    return p.ExitCode == 0;
+                }
+            }
+            catch (Exception ex)
+            {
+                Registro.Escribir("No se pudo lanzar la tarea " + nombre + ": " + ex.Message);
+                return false;
+            }
+        }
+
+        bool AlgunoAbierto()
+        {
+            foreach (string nombre in cfg.Texto("Procesos", "retrobat,emulationstation").Split(new char[] { ',' }))
+                if (nombre.Trim().Length > 0 && Process.GetProcessesByName(nombre.Trim()).Length > 0) return true;
+            return false;
+        }
+
         void CerrarRetroBat()
         {
+            if (ComoAdministrador() && Tarea("CerrarRetroBat"))
+            {
+                // Espera a que la tarea termine de cerrar RetroBat (como mucho 5 segundos).
+                for (int i = 0; i < 25 && AlgunoAbierto(); i++) System.Threading.Thread.Sleep(200);
+            }
             foreach (string nombre in cfg.Texto("Procesos", "retrobat,emulationstation").Split(new char[] { ',' }))
                 foreach (Process p in Process.GetProcessesByName(nombre.Trim()))
                 {

@@ -23,8 +23,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Tecnotics Arcade - Configurador")]
 [assembly: AssemblyProduct("Tecnotics Arcade")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 namespace TecnoticsConfigurador
 {
@@ -59,7 +59,7 @@ namespace TecnoticsConfigurador
 
     class Ventana : Form
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.4.0";
         const string CarpetaArcade = @"C:\TecnoticsArcade";
         readonly string temporal = Path.Combine(Path.GetTempPath(), "TecnoticsModoArcade-" + Guid.NewGuid().ToString("N"));
 
@@ -79,7 +79,7 @@ namespace TecnoticsConfigurador
         ListView lvEstado;
         NumericUpDown numSegundos, numComboSeg;
         TextBox txtCombo, txtPin1, txtPin2, txtClave;
-        CheckBox chkOcultar, chkRetroBatArcade, chkQuiosco;
+        CheckBox chkOcultar, chkRetroBatArcade, chkQuiosco, chkRetroBatAdmin;
         Panel panelPinNuevo, panelPinExiste;
         ComboBox cmbTecla;
         ListView lvOpt;
@@ -221,6 +221,9 @@ namespace TecnoticsConfigurador
             chkOcultar = new CheckBox { Text = "Ocultar también la pantalla \"Bienvenido\" de Windows (actívalo cuando ya hayas comprobado que el arranque funciona)", Location = new Point(16, y), Width = 900, Checked = false };
             p.Controls.Add(chkOcultar);
             y += 32;
+            chkRetroBatAdmin = new CheckBox { Text = "Abrir RetroBat como administrador (sin que Windows pregunte). Necesario si el disco viene de otro PC y para TeknoParrot", Location = new Point(16, y), Width = 900, Checked = true };
+            p.Controls.Add(chkRetroBatAdmin);
+            y += 28;
             chkRetroBatArcade = new CheckBox { Text = "Abrir también RetroBat en modo arcade (sin barra de tareas, sin teclas de Windows ni Alt+F4, y sin la opción de salir del menú)", Location = new Point(16, y), Width = 900, Checked = true };
             p.Controls.Add(chkRetroBatArcade);
             y += 28;
@@ -397,6 +400,8 @@ namespace TecnoticsConfigurador
             {
                 chkRetroBatArcade.Checked = File.Exists(ArchivoRetroBatAntes);
                 chkQuiosco.Checked = IniRetroBat("EmulationStation", "InterfaceMode") == "1";
+                // Instalaciones anteriores al Gestor 70 no tienen la clave: se propone activarla.
+                chkRetroBatAdmin.Checked = LeerIni(ini, "RetroBatAdmin") != "0";
             }
             chkQuiosco.Enabled = chkRetroBatArcade.Checked;
         }
@@ -520,6 +525,7 @@ namespace TecnoticsConfigurador
             Script("instalar.ps1",
                 "-Origen " + Q(temporal) + " -Usuario " + Q(usuario) + " -RetroBat " + Q(retroBat) +
                 " -OcultarBienvenida " + (chkOcultar.Checked ? "1" : "0") +
+                " -RetroBatAdmin " + (chkRetroBatAdmin.Checked ? "1" : "0") +
                 " -Segundos " + numSegundos.Value + " -ComboBotones " + Q(combo) +
                 " -ComboSegundos " + numComboSeg.Value + " -TeclaSecreta " + cmbTecla.SelectedItem +
                 (hash.Length > 0 ? " -PinSal " + sal + " -PinHash " + hash : ""),
