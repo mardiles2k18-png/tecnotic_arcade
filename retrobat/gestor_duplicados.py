@@ -255,10 +255,43 @@ def unir_coincidencias(grupos):
     return sorted(resultado, key=lambda g: (g.nombre.casefold(), g.evidencia))
 
 
+def registrar_diagnostico(cache, rom, marca_previa, resultado, *, solo_archivos=False):
+    """Solo asocia la prueba a la copia exacta que se abrió."""
+    ruta = Path(rom)
+    if not resultado.get("ruta") or Path(resultado["ruta"]) != ruta:
+        return False
+    try:
+        vigente = marca_archivo(ruta) == marca_previa
+    except OSError:
+        vigente = False
+    if not vigente:
+        cache.pop(ruta, None)
+        return False
+    anterior = cache.get(ruta)
+    if (solo_archivos and resultado["estado"] in {"sin_probar", "verificado"}
+            and anterior and anterior[0] == marca_previa
+            and anterior[1]["estado"] in {"arranca", "falla"}
+            and anterior[1].get("motor") == resultado.get("motor")):
+        return True
+    cache[ruta] = (marca_previa, resultado)
+    return True
+
+
+def diagnostico_entrada(cache, entrada):
+    registro = cache.get(entrada.ruta)
+    if registro and registro[0] == entrada.marca:
+        return registro[1]
+    return None
+
+
 def plan_duplicados(grupos, marcadas):
-    """Devuelve un lote con al menos una copia conservada por grupo intervenido."""
+    """En MAME las coincidencias pueden ser BIOS, conjuntos padre o discos compartidos."""
     conservar, retirar = [], []
     for grupo in grupos:
+        # Para estos grupos se marca la copia que arrancó en la lista. Una coincidencia
+        # de nombre o de hash no demuestra que un tercero pueda prescindir de esa ruta.
+        if any(entrada.sistema.es_mame for entrada in grupo.entradas):
+            continue
         protegidas = [entrada for entrada in grupo.entradas if entrada.ruta in marcadas]
         if protegidas and len(protegidas) < len(grupo.entradas):
             conservar.extend(protegidas)
@@ -431,6 +464,8 @@ def guardar_respaldo(raiz, rutas, *, mover, incluir_windows=False):
 def retirar_entradas(raiz, conservar, retirar):
     if not conservar or not retirar:
         raise ValueError("Debe quedar al menos una copia en la biblioteca.")
+    if any(entrada.sistema.es_mame for entrada in (*conservar, *retirar)):
+        raise ValueError("Un grupo de MAME puede incluir archivos que necesita otro juego. Se conservan sus copias.")
     protegidas = {entrada.ruta for entrada in conservar}
     elegidas = {entrada.ruta for entrada in retirar}
     if protegidas & elegidas:
@@ -442,10 +477,6 @@ def retirar_entradas(raiz, conservar, retirar):
         ruta = entrada.ruta
         if entrada.sistema.identificador != "windows" and requiere_importacion_manual(ruta):
             raise ValueError(f"{ruta.name} tiene un formato con archivos asociados. Revísalo manualmente.")
-        if entrada.sistema.es_mame and ruta.suffix.lower() in {".zip", ".7z"}:
-            otra = ruta.with_suffix(".7z" if ruta.suffix.lower() == ".zip" else ".zip")
-            if not otra.exists() or otra in elegidas:
-                rutas.extend(discos_mame(ruta))
     return guardar_respaldo(raiz, sorted(set(rutas)), mover=True)
 
 
@@ -532,17 +563,63 @@ def restaurar_respaldo(raiz, respaldo):
             raise ValueError("El respaldo tiene una ruta que sale de la biblioteca.")
         if not copia.exists():
             raise FileNotFoundError(f"No queda una copia para restaurar: {copia}")
+        vacia = False
         if destino.exists():
-            raise FileExistsError(f"Hay una copia en {destino}. Se conserva el respaldo.")
-        pares.append((copia, destino))
+            # RetroBat puede volver a crear vacía la carpeta de un sistema retirado.
+            vacia = copia.is_dir() and destino.is_dir() and not destino.is_symlink() and not any(destino.iterdir())
+            if not vacia:
+                raise FileExistsError(f"Hay una copia en {destino}. Se conserva el respaldo.")
+        pares.append((copia, destino, vacia))
     restaurados = []
     try:
-        for copia, destino in pares:
+        for copia, destino, vacia in pares:
             destino.parent.mkdir(parents=True, exist_ok=True)
-            copia.rename(destino)
-            restaurados.append((copia, destino))
+            if vacia:
+                destino.rmdir()
+            try:
+                copia.rename(destino)
+            except OSError:
+                if vacia:
+                    destino.mkdir(exist_ok=True)
+                raise
+            restaurados.append((copia, destino, vacia))
     except OSError:
-        for copia, destino in reversed(restaurados):
+        for copia, destino, vacia in reversed(restaurados):
             destino.rename(copia)
+            if vacia:
+                destino.mkdir()
         raise
+    limpiar_respaldo_restaurado(respaldo)
     return len(pares)
+
+
+def limpiar_respaldo_restaurado(respaldo):
+    """Quita la carpeta del respaldo si ya no le queda ningún archivo."""
+    for _, _, archivos in os.walk(respaldo):
+        if any(nombre != "originales.json" for nombre in archivos):
+            return
+    for actual, carpetas, archivos in os.walk(respaldo, topdown=False):
+        for nombre in archivos:
+            os.unlink(os.path.join(actual, nombre))
+        os.rmdir(actual)
+
+
+def restaurar_respaldos(raiz, respaldos):
+    """Devuelve a la biblioteca los respaldos elegidos en la ventana. Sigue con los demás si uno falla."""
+    restaurados = 0
+    errores = []
+    for respaldo in respaldos:
+        carpeta = respaldo.carpeta
+        try:
+            if carpeta.parent != zona_respaldos(raiz) or not NOMBRE_RESPALDO.fullmatch(carpeta.name):
+                raise ValueError("La carpeta está fuera de la zona de respaldos del gestor.")
+            info = carpeta.lstat()
+            if (not stat.S_ISDIR(info.st_mode) or es_enlace_respaldo(info)
+                    or (info.st_dev, info.st_ino, info.st_mtime_ns) != respaldo.marca):
+                raise ValueError("La carpeta cambió desde la última consulta.")
+            restaurar_respaldo(raiz, carpeta)
+        except (OSError, ValueError, KeyError) as error:
+            errores.append(f"{', '.join(respaldo.rutas) or carpeta.name}: {error}")
+        else:
+            restaurados += 1
+    return restaurados, errores

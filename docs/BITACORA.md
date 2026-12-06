@@ -1,0 +1,193 @@
+# Bitácora de sesiones
+
+Lo más reciente va arriba. Formato:
+
+```
+## AAAA-MM-DD — Claude | Codex
+- Hecho: ...
+- Pendiente: ...
+- Notas para el otro agente: ...
+```
+
+## 2026-12-06 — Claude · Gestor 65: restaurar respaldos
+
+- Hecho: botón «Restaurar seleccionados…» en la ventana de respaldos de Biblioteca y nueva función `restaurar_respaldos`. Acepta una carpeta de sistema vacía recreada por RetroBat y borra el respaldo ya vaciado.
+- Verificado: 4 pruebas nuevas; 275 pruebas, 10 fallos solo en música porque el Gestor 64 abierto bloquea ffmpeg.exe. Prueba de la ventana con una biblioteca falsa. Portable 65 compilado en este PC, en `dist/` y con acceso en el Escritorio.
+- Publicado: Gestor 65 con OK de Mauricio (a2ab9e7). GitHub Actions pasó y la huella coincide.
+- Pendiente: restaurar TeknoParrot (72 GiB) en el arcade y probarlo allí.
+- Cierre: turno libre. El portable oficial 65 está en scratchpad local; `dist/` sigue con la compilación local 65 (mismo código) porque estaba abierta. Al cerrarla, reemplazarla por la de la publicación.
+- Notas para el otro agente: rama `claude/restaurar-respaldos`, ya integrada en `codex/gestor-arcade-33`. La rama de esta carpeta principal (`claude/sweet-noether-plai9b`) no tiene estos cambios. Codex se quedó sin cuota; su carpeta `restaurar-respaldos` quedó vacía y sin uso.
+
+## 2026-12-05 — Codex · Gestor 64, configuración de juegos migrados
+
+- Hecho: lectura y escritura de las rutas de arranque de carpetas TeknoParrot instaladas reutilizando Cargar sistemas. Se conservan los demás ajustes del perfil.
+- Verificado: 271 pruebas ejecutadas, 266 aprobadas y cinco omitidas. Se reprodujo la creación del perfil después de migrar el juego y la elección posterior de otro ejecutable.
+- Pendiente: confirmar la descarga en otro PC y el arranque de un juego real en el arcade.
+
+## 2026-12-05 — Codex · Perfiles de mando del Gestor 63
+
+- Hecho: captura guiada de mandos y movimiento con palanca izquierda en sistemas digitales compatibles. Portable local y acceso del Escritorio verificados.
+- Verificado: 263 pruebas pasaron y cinco se omitieron. El código está en `codex/perfiles-mando`, commit `b57e56a`, y la revisión 5 sigue en borrador.
+- Pendiente: probar en Metal Slug las diagonales, en un juego analógico la sensibilidad y con dos mandos la reconexión. Después revisar la integración. Turno libre.
+
+## 2026-12-05 — Claude · Gestor 61: piezas compartidas en todos los sistemas arcade
+
+- Hecho: investigación de los 139 fallos del informe MAME (casi todos son BIOS, dispositivos o padres que faltan) y de las fuentes de internet (solo los catálogos son legales; RetroBat no publica BIOS comerciales). Nuevo `gestor_piezas.py` y ventana «Diagnóstico arcade…» con selector de sistema y «Reparar piezas…». Se retiró la reparación fija de Aero Fighters 3, que ahora cubre la reparación general.
+- Verificado: 250 pruebas (5 omitidas). Con el catálogo real de FBNeo y MAME 0.289 sobre `C:\Sistemas Retrobat`: 12 piezas reales armadas y verificadas en carpeta temporal; prueba de la ventana sobre una copia de CPS2 (203 → 207 completos, padre completado en su lugar con respaldo).
+- Publicado: Gestor 61 (con OK de Mauricio) y Gestor 62, que evita el aviso de ms-gamingoverlay cuando falta la Barra de juegos de Xbox. Ambos compilados y probados en GitHub Actions; huella verificada y acceso del Escritorio en la 62.
+- Pendiente: probar en el arcade la reparación de piezas y que no vuelva el aviso.
+- Notas para el otro agente: código en `claude/bios-sistemas`. Copia de trabajo en `..	ecnotic_arcade-bios`.
+
+## 2026-12-05 — Codex · Cierre de sesión
+
+- Hecho. Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en la rama del Gestor (5a117e1). Aero Fighters 3 arrancó tras la reparación local de su BIOS.
+- Pendiente. Revisar dist/Diagnostico-MAME-523.csv. Priorizar los cinco fallos detectados con motor definido, después los 134 fallos del núcleo probado con selección automática y los 22 sin confirmar.
+- Traspaso. El informe con rutas de la biblioteca y el portable están en dist/ de este PC. El ejecutable oficial también está en la publicación de GitHub. Turno libre.
+
+## 2026-12-04 — Codex · Gestor Arcade 60
+
+**Gestor 60** publicado y verificado en el Escritorio. Biblioteca incluye Diagnóstico MAME y reparación local de la BIOS europea para Aero Fighters 3. Repetidos y Categorías usan el arranque comprobado. Prueba real del disco: 523 archivos, 362 arranques, 139 fallos con el núcleo probado y 22 sin confirmar. En 134 de esos fallos RetroBat puede seleccionar otro núcleo. El informe detallado quedó local en dist/Diagnostico-MAME-523.csv. [Portable 60](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-60-9567b1a)
+
+Se verificó el SHA-256 del portable oficial y su prueba de arranque devolvió OK. En la suite local hubo 236 pruebas aprobadas y 5 omitidas. Aero Fighters 3 ejecutó 600 fotogramas tras la reparación.
+
+## 2026-12-03 — Codex · Cierre de sesión del Gestor 59
+
+- Hecho: la migración muestra las categorías del sistema y permite marcar una categoría o ajustar la selección juego por juego. Para los juegos sin ficha se consultan los títulos de RetroBat, las categorías de CatVer y las listas de libretro.
+- Verificado: pasaron 213 pruebas y se omitieron 4. Una prueba en la ventana de Windows reconoció `sf2.zip` como Street Fighter II con los catálogos públicos y copió únicamente los dos juegos elegidos. Se publicó el portable, se verificó la descarga y el arranque local, y se actualizó el acceso del Escritorio.
+- Pendiente: probar la migración con la biblioteca real. Algunos sets divididos de MAME requieren copiar también el ZIP padre o la BIOS que está en la carpeta de juegos.
+- Notas para el otro agente: turno libre. La prueba con la biblioteca real queda como primer paso. Código en `codex/gestor-arcade-33`, commit `87785d6`. [Portable 59](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-59-87785d6)
+
+## 2026-12-03 — Codex · Cierre de sesión del Gestor 58
+
+- Hecho: en un PC sin una instalación detectada de RetroBat, el Gestor ofrece descargar y abrir el instalador oficial. La opción también aparece en **Inicio → Instalar RetroBat…**. Verifica el SHA-256 y guarda la carpeta detectada al terminar.
+- Verificado: pasaron 209 pruebas y se omitieron 4. El portable compiló y se publicó en GitHub. Una copia aislada del Gestor 57 descargó y verificó la 58, se cerró y actualizó su acceso de prueba. El acceso oficial del Escritorio apunta al nuevo portable.
+- Pendiente: completar la instalación de RetroBat en un PC limpio y probar los complementos y los juegos de Windows en el arcade.
+- Notas para el otro agente: turno libre. Código en la rama codex/gestor-arcade-33, commit c7dfef3. [Portable 58](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-58-c7dfef3)
+
+## 2026-12-03 — Codex · Cierre de sesión del Gestor 57
+
+- Hecho: se confirmó que el Gestor 56 solo instalaba FFmpeg. El 57 añade **Configurar RetroBat → Complementos de Windows**, con instalación automática de los componentes compartidos y un resumen de lo instalado, lo pendiente y los reinicios necesarios. Se publicó el portable y se verificó el nuevo acceso en el Escritorio.
+- Verificado: 205 pruebas pasaron y 4 se omitieron. Se comprobó el menú, la cancelación, las descargas y el arranque del portable. GitHub Actions compiló y publicó la versión.
+- Pendiente: ejecutar la instalación completa en el arcade y comprobar el arranque de sus juegos de Windows desde RetroBat.
+- Notas para el otro agente: turno libre. Código en `codex/gestor-arcade-33`, commit `d4b39f3`. [Portable 57](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-57-d4b39f3)
+
+## 2026-12-01 — Claude · Gestor 56: «carpeta» y «categoría» ya no se confunden
+- Hecho: el usuario pidió que se vean igual en todo el Gestor, para no volver a confundirse con «Sin categoría». Ahora **categoría** es solo el estilo de juego (lo que va al menú de RetroBat) y **carpeta** es la subcarpeta dentro de un sistema. Cambios: en Cargar sistemas, «Carpeta dentro del sistema (opcional)» y «Nueva carpeta…». En la Biblioteca, «Ver por: Categoría (estilo) / Carpeta», «Sin carpeta» y el botón «Eliminar categoría…» o «Eliminar carpeta…» según la vista. En BIOS se aplica el mismo criterio. Se revisaron las demás pestañas: Configurar RetroBat → Categorías, la columna Estilo de Cargar sistemas y los duplicados ya usaban el estilo o no muestran categorías.
+- Verificado: 212 pruebas (4 omitidas). El Gestor abre como 56 con los textos nuevos, leídos desde los widgets.
+- Pendiente: prueba en el RetroBat real.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/carpetas, commit f362a63. La constante `SIN_CARPETA` está en gestor_preparar.
+
+## 2026-12-01 — Claude · Gestor 55: Biblioteca por estilo y eliminar sistema, categoría o juego
+- Hecho: el usuario veía «Sin categoría» en la Biblioteca y creía que no se creaban las categorías. Era la vista «Carpetas» (subcarpeta dentro del sistema). Pidió que la Biblioteca abra por estilo y poder eliminar el sistema, la categoría o un juego. Ahora abre en «Ver por: Estilo de juego». En las dos vistas, el árbol es Sistema → Categoría → Juego. «Eliminar juegos de este estilo…» pasa a ser «Eliminar categoría…» y actúa solo en ese sistema (antes, con «Todos los sistemas», tomaba el estilo en todos). Por carpeta, también quita la carpeta si queda vacía. Siguen las dobles confirmaciones de «Sin estilo» y «No es un juego».
+- Verificado: 212 pruebas (4 omitidas), con 5 pruebas de ventana nuevas en `test_gestor_biblioteca_ui.py` (también en GitHub Actions). El Gestor abre con título 55 y la Biblioteca en «Estilo de juego».
+- Pendiente: prueba en el RetroBat real.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/biblioteca-estilo, commit 7fb2aa6.
+
+## 2026-12-01 — Claude · Gestor 54: estilos de juego en todo el Gestor
+- Hecho: el usuario vio que las categorías seguían dentro de «Colecciones». El código de RetroBat confirma que `UseCustomCollectionsSystemEx=false` es «GROUP CUSTOM COLLECTIONS: NEVER». La causa: lo guardado con el 52 no tenía ese ajuste y el 53 solo lo escribía al pulsar Guardar. `asegurar_menu_principal` lo corrige al revisar, con RetroBat cerrado, una sola vez (`menu_aplicado` en categorias.json), y quita el bool antiguo `UseCustomCollectionsSystem`.
+- Hecho (equipo de trabajo: 2 investigadores, 2 programadores en paralelo, 1 revisor de código):
+  - **Base común:** `gestor_estilos.py` (Clasificador). El estilo sale de la ficha; si no hay, de catver.ini de AntoPISA/Progetto-SNAPS (arcade, por ROM, con los clones según `cloneof`); y si tampoco, de libretro-database metadat/genre (consolas, por nombre No-Intro o CRC del zip). Las listas se guardan en `%LOCALAPPDATA%\Tecnotics\Gestor\complementos\estilos` y se renuevan cada 30 días; si una descarga falla, no se reintenta en 6 h. catver no tiene licencia explícita, por eso se descarga en vez de incluirse en el portable. Con catver real (50.368 entradas): unas 24.000 son Casino (Slot Machine, Gambling, Electromechanical…) y unas 13.000 no son juegos.
+  - **Biblioteca** (`gestor_biblioteca.py`/`_ui.py`): vista por estilo y `eliminar_juegos` con un respaldo por sistema. Salta los juegos que comparten carpeta con otro que no se elimina, reintenta juego por juego si un archivo está en uso y exige RetroBat cerrado. «Sin estilo» y «No es un juego» piden una segunda confirmación.
+  - **Cargar sistemas** (`gestor_cargar_estilos.py` + pyw): columna Estilo, diálogo «Estilos…», `estilos_excluidos` en las preferencias (`guardar_instalacion` ahora las conserva). Si no se pudo saber el estilo y hay estilos excluidos, no importa solo.
+- Verificado: 194 pruebas (4 omitidas) y pruebas de ventana leyendo widgets. Revisión de código: se corrigieron los 13 hallazgos o se dejaron explicados. Portable 54 oficial: arranque OK.
+- Pendiente: prueba en el RetroBat real (ver Estado).
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/categorias-todo, commit dd9f84c. Portable 54 en `dist/` con acceso en el Escritorio. Hallazgo de la revisión no corregido: el borrado masivo toma la marca del archivo al confirmar, no al listar (riesgo bajo).
+
+## 2026-12-01 — Claude · Cierre de sesión (Gestores 48 a 53)
+- Hecho: en esta sesión salieron seis versiones del Gestor. 48: intros y música desde carpetas. 49: música a OGG y complemento FFmpeg, que se descarga o se instala desde el ejecutable. 50 y 51: actualización automática sin preguntar. 52: categorías por estilo sin versiones repetidas, con prioridad arcade. 53: categorías sueltas en el menú principal y con nombre en inglés. Cada una tiene su entrada abajo.
+- Pendiente: probar todo en un RetroBat real (intro completa, música OGG, categorías en el menú principal sin repetidos y juegos sin estilo). Los pasos están en Estado.
+- Notas para el otro agente: turno libre. El código está en codex/gestor-arcade-33, commit d99ae21. El portable 53 oficial está en `dist/`, con acceso en el Escritorio.
+
+## 2026-12-01 — Claude · Gestor 53: categorías en el menú principal y en inglés
+- Hecho: el usuario pidió que las categorías salgan sueltas en el menú principal (no agrupadas en «Colecciones») y con el nombre en inglés de los arcades («Lucha» no se veía bien). `guardar` ahora fija `UseCustomCollectionsSystemEx=false` en `es_settings.cfg`, que es la opción «GROUP CUSTOM COLLECTIONS: NEVER» de RetroBat. Esto afecta también a las colecciones propias del usuario. `NOMBRES_ARCADE` da el nombre de arcade por id de género (Fighting, Beat'em Up, Shoot'em Up, Shooter, Platform, Racing, Sports, Puzzle…); los demás usan `nom_en`, con «,» → «&». Especiales: «Vertical Arcade» y «Run and Gun». La tabla del Gestor muestra «Fighting (Lucha)».
+- Verificado: 152 pruebas (4 omitidas), incluido el paso de «Lucha» a «Fighting» con respaldo. La ventana se revisó leyendo el contenido de los widgets, sin capturas. El portable 53 oficial arranca OK.
+- Pendiente: probar en un RetroBat real que se ven en el menú principal y si el tema muestra logos para esos nombres.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/categorias-menu, commit d99ae21. Portable 53 oficial en `dist/`, con acceso en el Escritorio.
+
+## 2026-12-01 — Claude · Gestor 52: categorías sin repetidos
+- Hecho: investigación en `docs/investigacion/2026-12-01-colecciones-por-genero.md`. Las colecciones automáticas de RetroBat por género muestran todas las versiones; el usuario quiere una por juego y **siempre la de arcade**. `gestor_categorias.py` lee `emulationstation/resources/genres.xml` (nombres en varios idiomas; acepta «Padre / Hijo», separa por «,» y «/» como RetroBat), `arcaderoms.xml` (nombre real, `cloneof`, `vert="true"`) y los `gamelist.xml` (sin los ocultos). Agrupa por título sin región ni fecha, con el padre MAME para los clones. Orden: arcade → versión normal (sin bootleg, hack, beta…) → original antes que clon → Mundo, USA, Europa, Japón. Escribe `collections/custom-NOMBRE.cfg` con rutas absolutas (RetroBat las acepta tal cual), suma a `CollectionSystemsCustom` y quita de `CollectionSystemsAuto` la automática equivalente (`_fight`, `vertical`). Las desmarcadas van a `user/tecnotics-gestor/categorias-retiradas`. El estado queda en `user/tecnotics-gestor/categorias.json` y no se guarda con RetroBat abierto.
+- Verificado: 151 pruebas (4 omitidas). En la ventana, con un RetroBat de prueba, Lucha quedó con sf2 (MAME, World) y sf2ce, y se descartaron 4 versiones (USA, Japón, SNES y un bootleg de Mega Drive). Arranque del portable 52 oficial: OK.
+- Pendiente: prueba en un RetroBat real (ver Estado).
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/categorias, commit be23a9a. Portable 52 oficial en `dist/`, con acceso en el Escritorio. No usar capturas de pantalla con ImageGrab para probar ventanas en este PC: el usuario lo usa a la vez y sale lo que tenga encima. Verificar con el estado de los widgets.
+
+## 2026-12-01 — Claude · Gestores 50 y 51: actualización automática
+- Hecho: el usuario abrió el 48 y no vio aviso de versión nueva. Al revisarlo, el 48 sí mostraba «Hay una versión nueva disponible (49). ¿Deseas actualizar?», pero esperaba «Sí»/«No». Probablemente se abrió antes de que GitHub publicara la 49, o el aviso quedó detrás de otra ventana. El usuario pidió que cualquier versión vieja se actualice sola.
+- Hecho: Gestor 50/51. `buscar_actualizacion_gestor` ya no pregunta. `gestor_actualizacion.descargar` guarda `Gestor-Arcade-Tecnoticis-N.exe` junto a la actual (no la vuelve a bajar si ya está íntegra). `aplicar` espera a que se cierre el proceso viejo, mueve los accesos del Escritorio del usuario y del público que apuntaban al exe viejo y abre el nuevo. `escribir_aviso`/`leer_aviso` (`%LOCALAPPDATA%\Tecnotics\Gestorctualizacion.json`) muestran «se actualizó solo de la X a la Y». `reparar_nombre` renombra el exe cuando una versión vieja se actualizó dentro del mismo archivo (…-48.exe con la 50 adentro). La 51 corrige que se borrara un acceso cuyo nombre ya era el de la versión nueva.
+- Verificado: 137 pruebas (4 omitidas), incluido el reemplazo real con accesos de prueba. De punta a punta, con las publicaciones reales de GitHub: (1) una copia del 48, al responder «Sí», pasó a la 50 y se renombró sola; (2) un 50 en un PC simulado sin FFmpeg se actualizó solo a la 51 sin ninguna pregunta, movió el acceso a «Gestor Arcade Tecnoticis 51» y la 51 avisó y siguió abierta.
+- Pendiente: nada de esta función. Las versiones ≤49 que ya están en otros PC preguntarán una última vez.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/autoactualizar, commit 70689c0. En `dist/` quedó el portable 51 oficial de GitHub (mismo SHA que la publicación), no una compilación local, para que la autoactualización lo reconozca. Se retiró el 50 local. Al publicar una versión nueva, basta con que GitHub Actions la publique: los Gestores abiertos se actualizan solos.
+
+## 2026-12-01 — Claude · Gestor 49: música a OGG y complemento FFmpeg
+- Hecho: investigación en `docs/investigacion/2026-12-01-conversion-audio-ogg.md`. RetroBat acepta mp3, ogg, wav y flac, pero el usuario quiere todo en OGG. Gestor 49: la música que no es OGG se convierte a OGG Vorbis al importarla. mp3, wav, flac y aiff usan libsndfile (`soundfile`, 2,4 MB, va en el portable); m4a, aac, wma, opus y webm usan FFmpeg. El registro `user/tecnotics-gestor/musica-convertida.json` evita convertir dos veces lo mismo.
+- Hecho: `gestor_complementos.py` instala FFmpeg al abrir el Gestor, en segundo plano y con un aviso. Con internet busca la última «essentials_build.7z» de GyanD/codexffmpeg en GitHub y comprueba su SHA-256; sin internet (o si la descarga falla) usa `ffmpeg-9.1-essentials_build.7z`, que va dentro del portable con SHA fijo. Queda en `%LOCALAPPDATA%\Tecnotics\Gestor\complementosfmpeg`.
+- Verificado: pasaron 133 pruebas y se omitieron 4. La prueba de arranque del portable 49 instaló la copia incluida sin red y convirtió mp3 y m4a. La descarga real tardó 6 s. En la ventana se importaron mp3, flac, m4a y ogg: los cuatro quedaron en OGG Vorbis.
+- Pendiente: probar en un RetroBat real que la música suena.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/musica-ogg, commit 34d8118. `compilar_portable.py` descarga el FFmpeg incluido (37 MB) con SHA fijo, igual que hace con 7-Zip. Portable 49 en `dist/`, con acceso en el Escritorio.
+
+## 2026-12-01 — Claude · Gestor 48: intros y música
+- Hecho: el equipo evaluó la función (plan en `docs/planes/2026-12-01-intros-y-musica.md`). Gestor 48: Configurar RetroBat pasa a sub-pestañas Temas, Intros y Música. Importar carpeta o archivos con vista previa («se copiará», «con otro nombre», «ya está»), copia sin reemplazar y con «Detener copia». Intros: usar una, al azar o sin intro; se escribe `VideoDuration` con la duración leída del MP4 (RetroBat corta a 6,5 s por defecto). «Intro Tecnotics» copia y activa la intro de la marca. Quitar mueve a `user/tecnotics-gestor/medios-retirados`. Pasaron 118 pruebas y se omitieron 4; se probó la ventana con un RetroBat de prueba y el arranque del portable.
+- Pendiente: probar en un RetroBat real que la intro se ve completa y suena la música; confirmar si admite música por sistema.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/intros-musica, commit 8e66333 (lógica en `gestor_medios.py`, ventana en `gestor_medios_ui.py`). Portable 48 en `dist/` con acceso en el Escritorio. El portable pesa 40 MB (el 47, 32 MB): PyInstaller incluye numpy y cryptography del Python de este PC; conviene compilar en un entorno limpio.
+
+## 2026-11-28 — Claude · Gestor 47: destino en la raíz del disco
+- Hecho: al verificar `E:/RetroBat` contra `C:/` salió «La migración no puede usar un enlace o archivo especial: C:\ProgramData\Microsoft\Windows\Start Menu\Programas». Causa: con la raíz del disco como destino, el Gestor buscaba sistemas en todo C:, tomaba la carpeta `Windows` como el sistema «windows» y chocaba con una unión de Windows. Gestor 47: rechaza la raíz de un disco como destino con un mensaje claro (sugiere `C:\Sistemas Retrobat`) y salta las uniones o enlaces dentro de un sistema en vez de detener todo. Pasaron 90 pruebas y se omitieron 4. Arranque del portable comprobado.
+- Pendiente: que el usuario repita el respaldo con destino `C:\Sistemas Retrobat`.
+- Notas para el otro agente: código en codex/gestor-arcade-33 y claude/migracion-reanudable, commit 3380af5. Portable 47 en `dist/` con acceso en el Escritorio.
+
+## 2026-11-28 — Claude · Gestor 46: migración que se puede retomar
+- Hecho: el usuario intentó respaldar `E:\RetroBat` en `C:\Sistemas Retrobat` y, tras mucho rato, no quedó nada copiado. Causa: el Gestor 45 copiaba los 535 GB (23.949 archivos) a una carpeta temporal y solo publicaba al final; un solo archivo con problema deshacía todo. El mensaje exacto se perdió. Descarté rutas largas, archivos ilegibles y choques en el plan; hoy no hubo errores de disco.
+- Hecho: Gestor 46. La copia publica cada archivo al terminarlo. Un error se anota y la copia sigue. Se detiene sola si el disco se llena, se desconecta o fallan 10 archivos seguidos. Hay bitácora por migración y un diario de copiados en `user/tecnotics-gestor/migraciones` del destino. Se agregaron los botones «Detener copia» y «Ver bitácoras» y un informe final con los errores y cómo retomar. Al volver a comparar, lo ya copiado no se relee. Pasaron 88 pruebas y se omitieron 4. También se probó con NES y SNES reales: se detuvo al 40 %, se retomó y terminó todo «Igual».
+- Pendiente: que el usuario repita el respaldo grande con el Gestor 46.
+- Notas para el otro agente: el código está en codex/gestor-arcade-33, commit 554c3e1. También está en la rama claude/migracion-reanudable. El portable 46 está en `dist/`, con acceso en el Escritorio. Ojo: el disco E: (RetroTic) registró errores de disco y de NTFS el 26-11 a las 23:13. Conviene revisarlo con chkdsk si vuelven los fallos.
+
+## 2026-11-28 — Codex · Gestor 45 y consolidación de ROMs
+- Hecho: publicado el Gestor 45 con selección múltiple, detección de sistemas en carpetas externas y comparación por contenido. El acceso directo del Escritorio apunta al portable verificado.
+- Pendiente: probar con la colección real en varios discos. Si hay varias carpetas del mismo sistema, se verifican por separado.
+- Notas para el otro agente: código en codex/gestor-arcade-33, commit 0603d6a. La memoria compartida está en esta rama. Turno libre.
+
+## 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot
+- Hecho: investigué a qué sistema pertenecen los juegos de `Downloads\Teknoparrot`. Los dos Capcom Vs. SNK son Sega NAOMI y conviene correrlos en RetroBat con Flycast. Bloody Roar 3 es Namco System 246 y Dragon Ball Zenkai Battle Royale es Namco System 357, una placa basada en PS3. Esos dos conviene correrlos con TeknoParrot. Informe en `docs/investigacion/2026-11-27-capcom-vs-snk-naomi.md`.
+- Hecho: el usuario confirmó que los dos Capcom Vs. SNK ya funcionan en su carpeta `naomi`. Le pasé páginas para ver los juegos de NAOMI por género (Arcade Database, Sega Retro, Emulation General Wiki).
+- Pendiente: probar Bloody Roar 3 y Dragon Ball en TeknoParrot; Dragon Ball necesita un PC potente. Si el usuario lo pide, armar una tabla de juegos NAOMI por género que sirvan con palanca y botones.
+- Notas para el otro agente: turno libre. El mapa de Graphify se actualizó solo en la parte de código. La actualización semántica detectó 74 archivos pendientes (35 imágenes y un video) y se dejó para una sesión dedicada, por su costo.
+
+## 2026-11-26 — Codex · TeknoParrot en un disco de otro PC
+- Hecho: restauré el acceso de la cuenta a `es_settings.cfg` y a la carpeta de TeknoParrot del disco revisado. La cuenta pudo leer los cinco componentes base y listar 2.544 perfiles.
+- Hecho: el Gestor ahora muestra la ruta afectada si Windows deniega el acceso a un emulador al preparar el sistema. La prueba reprodujo el aviso anterior y verificó la corrección. Pasaron 66 pruebas y se omitieron 4. Cambio subido como 96358fb.
+- Pendiente: verificar la carga de uno o varios juegos desde el portable actualizado y el aviso en pantalla.
+- Notas para el otro agente: turno libre. La corrección informa del bloqueo. Los permisos de otros discos siguen bajo control de Windows.
+
+## 2026-11-26 — Codex · Migrar RetroBat
+- Hecho: el equipo agregó la pestaña Migrar RetroBat en el Gestor 41. Se probó la copia selectiva de ROM, BIOS, fichas y medios entre instalaciones temporales, así como el reemplazo con respaldo.
+- Hecho: GitHub Actions verificó las siete pruebas de migración y el arranque del portable antes de publicarlo. Código en el PR #4, commit 77af9d7.
+- Pendiente: probar el portable 41 en el arcade y verificar el salto desde una versión anterior en otro PC.
+- Notas para el otro agente: turno libre. La versión 37 incluye un aviso de actualización al arrancar el portable y consulta publicaciones de GitHub. Falta probar ese aviso y la instalación de la 41 desde el ejecutable 37.
+
+## 2026-11-26 — Codex · Adaptación de temas
+- Hecho: preparé cuatro copias con marca Tecnotics de Hypertocera AI, Batocer Club Reloaded, DarkGames y Reload en la carpeta de temas que indicó Mauricio. Se conservaron los originales, los créditos y los identificadores internos.
+- Hecho: los cuatro ZIP superaron la verificación de integridad y se importaron con el Gestor en una instalación temporal.
+- Pendiente: comprobar cómo se ven en RetroBat, incluidas las pantallas de inicio y los videos.
+- Notas para el otro agente: turno libre. Los ZIP adaptados están en el Escritorio.
+
+## 2026-11-26 — Codex
+- Hecho: retiré el scraper integrado del Gestor a petición de Mauricio. Se conservaron las fichas y los recursos existentes.
+- Hecho: el equipo implementó el listado, exportación e importación ZIP y retiro con respaldo de temas. Verificamos el flujo en una instalación temporal. GitHub Actions comprobó el arranque y publicó el portable 40, commit a1318d5 en el PR #4.
+- Pendiente: probar la versión 40 en el arcade y adaptar con los logos de Tecnotics el tema que Mauricio exporte.
+- Notas para el otro agente: turno libre. El aviso a Arcade Database quedó sin enviar y se cierra como tarea al retirar la integración. Windows bloqueó el ejecutable de Graphify en este equipo.
+
+## 2026-11-25 — Codex
+- Hecho: sincronicé el repositorio, revisé la memoria compartida y tomé el turno.
+- Hecho: actualicé el objetivo, el inventario y el estado con el registro de main y la rama del Gestor. La Vista previa 31 se probó con el mando de Mauricio y la 32 es la publicada. El ejecutable del Configurador confirma la versión 1.2.0.
+- Hecho: Mauricio confirmó que la Vista previa 32 funcionó bien.
+- Hecho: Mauricio aprobó el diseño de la versión 33. Quedaron registrados el diseño y el plan de implementación en docs/planes/.
+- Hecho: incorporé al diseño y al plan el aviso y la actualización del portable desde la aplicación.
+- Hecho: compilé y verifiqué el arranque de una prueba local de la 33 con nombre, numeración y vista renovada de mandos. Código: codex/gestor-arcade-33, commit 01019ab. Siguen pendientes Modo arcade y la actualización integrada.
+- Hecho: publiqué Gestor Arcade Tecnoticis 33 con Modo arcade, mandos renovados y actualización desde el Gestor. Arranque del portable, descarga oficial con SHA-256 y reemplazo con un ejecutable de prueba verificados. PR #4.
+- Hecho: publiqué las versiones 34 a 36. La 34 aplica palanca izquierda o cruceta, la 35 separa juegos de TeknoParrot configurados y pendientes y la 36 fue la primera prueba de scraping.
+- Hecho: rehice el scraping en la 37, con selector de sistema y recursos y una prueba real con Metal Slug. La 38 añade Pausar, Reanudar y Cancelar. Verifiqué el arranque del portable 38 y que cancelar guarda los resultados preparados. La rama del Gestor quedó en el commit 8e255b4, PR #4.
+- Pendiente: reconectar Gmail para enviar el aviso autorizado a Arcade Database y publicar la 38. Validar la búsqueda en el arcade, la actualización integrada, el Modo arcade y AluBrush. Investigar cobertura de Windows y TeknoParrot y movimiento simultáneo con palanca y cruceta.
+- Notas para el otro agente: el portable 38 es local. El código está en codex/gestor-arcade-33. Turno libre.
+
+## 2026-11-25 — Generador de Proyectos IA Tecnotics
+- Hecho: memoria compartida, equipo de skills, Graphify y respaldo en GitHub.
+- Pendiente: primera sesión de trabajo.

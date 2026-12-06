@@ -29,3 +29,12 @@ Este repositorio contiene personalizaciones para Batocera y un plan de migració
 
 ## Gestor de RetroBat: continuidad
 - Antes de modificar el gestor, leer `docs/gestor-retrobat-reorganizacion.md`. Contiene las decisiones de Mauricio, el inventario de funciones con su destino y el estado de avance. Actualizar su sección «Estado de avance» al terminar cada parte.
+
+## Reserva del 10 % para traspaso y cierre
+
+Al comenzar, antes de cada etapa larga y entre lotes de trabajo, consulta la cuota restante de la IA que está trabajando y atiende los avisos del proveedor. Si hay varias ventanas aplicables (por ejemplo, sesión y semana), usa la menor. Actúa en cuanto el indicador marque **10 % o menos de cuota restante** (o 90 % o más consumido), incluso a mitad de un pedido. Si el proveedor no expone la cuota, avisa al usuario de esa limitación al comenzar el trabajo y utiliza cualquier aviso fiable que reciba la IA o comunique el usuario. No inventes porcentajes ni los deduzcas de la longitud del chat.
+
+1. Avisa inmediatamente en español: «Queda un X % de cuota en [IA]. Detengo la tarea aquí y usaré la reserva para documentar y cerrar la sesión». Usa el valor observado. Detén también el trabajo delegado de esa sesión y no abras nuevas tareas. Si hay una operación en curso, déjala en un punto seguro y registra su estado.
+2. Dedica la reserva a dejar el traspaso en los proyectos trabajados que sigan abiertos por esta IA. Actualiza su estado y bitácora o sus archivos equivalentes: qué quedó hecho y verificado, qué sigue pendiente, qué pruebas faltan, dónde están los cambios y cuál es el primer paso para continuar. Identifica expresamente cualquier cambio parcial o trabajo sin subir.
+3. Sigue el cierre previsto por cada proyecto: respalda el trabajo propio autorizado, verifica el respaldo y libera solo los turnos que te correspondan. Si algo impide cerrar, deja el motivo por escrito. Prioriza la nota de traspaso si la cuota puede agotarse antes.
+4. Informa qué proyectos quedaron cerrados, cuáles siguen pendientes y dónde puede retomar otra IA. Espera el relevo o una nueva indicación antes de reanudar el desarrollo.

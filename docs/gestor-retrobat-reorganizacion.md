@@ -242,6 +242,71 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 63.** En Mandos → Mandos conectados, «Configurar mando» captura botones, cruceta
+y palancas con la biblioteca SDL2 de EmulationStation. El perfil queda en `es_input.cfg`
+con el nombre e identificador del mando. En Configuración por sistema, «Aplicar palanca
+izquierda» activa el movimiento digital para la biblioteca compatible con RetroArch y
+MAME independiente. Se conservan las asignaciones manuales y los ajustes por juego.
+Para validar en el arcade, comprobar las diagonales en Metal Slug, la sensibilidad en
+un juego analógico y la recuperación de ambos perfiles al reconectar dos mandos distintos.
+
+### Gestor Arcade Tecnoticis 60 · Diagnóstico MAME
+
+En Biblioteca se revisan archivos ZIP y 7z por carpeta y se prueba el arranque en el motor instalado. Repetidos y Categorías usan esa evidencia al indicar qué copia conservar. La reparación local recuperó la BIOS necesaria para Aero Fighters 3 y se comprobó su arranque durante diez segundos. [Investigación y alcance](investigacion/2026-12-04-diagnostico-mame.md)
+
+### Gestor Arcade Tecnoticis 58 · Instalar RetroBat desde Inicio
+
+- Al abrir el portable, el Gestor comprueba primero si hay una actualización propia. Si sigue abierto y no detecta RetroBat en la carpeta guardada, en la habitual o en el registro de Windows, ofrece descargar el instalador estable oficial. La acción también queda disponible en **Inicio → Instalar RetroBat…**.
+- Muestra el tamaño antes de descargar y verifica el SHA-256 antes de abrir el instalador. La ventana oficial permite elegir la carpeta, revisar la licencia y completar la instalación. Al terminar, el Gestor detecta RetroBat y guarda su ruta.
+- Se prueban la selección del instalador, la verificación de integridad y la detección posterior con una instalación simulada.
+
+### Gestor Arcade Tecnoticis 57 · Complementos para juegos de Windows
+
+- En **Configurar RetroBat → Complementos de Windows**, el botón **Instalar complementos…** prepara este PC con una sola aprobación de administrador.
+- Instala Visual C++ x86 y x64 (2005, 2008, 2010, 2012, 2013 y v14), DirectX de junio de 2010, .NET Framework 3.5 y 4.8, XNA 4.0 y OpenAL, y activa DirectPlay. Requiere internet y muestra el resultado de cada componente, incluido un reinicio pendiente.
+- Se verificó la integración del menú y el comando de instalación sin modificar Windows. Queda pendiente la instalación completa en un arcade de prueba.
+
+### Gestor Arcade Tecnoticis 43 · Respaldo incremental
+
+- En **Migrar RetroBat**, el destino puede ser otra instalación o una carpeta de respaldo, incluso nueva.
+- La tabla muestra los juegos del origen, del destino y los que faltan por sistema. Los discos y pistas de juegos incompletos se pueden completar desde el origen.
+- Marca los sistemas con faltantes o elige juegos. Después pulsa **Revisar migración** y confirma **Copiar solo los faltantes**. Para un sistema entero se incluyen los medios y videos de carga pendientes. La opción **Incluir todas las BIOS faltantes** cubre también las BIOS compartidas de la carpeta `bios`.
+
+### Gestor Arcade Tecnoticis 41 · Migrar RetroBat
+
+- La pestaña **Migrar RetroBat** compara una instalación de origen con el destino, que inicialmente coincide con la instalación de Inicio. Muestra sistemas nuevos, iguales, con diferencias y exclusivos del destino.
+- Selecciona sistemas completos o juegos individuales. La copia incluye las ROMs elegidas, las BIOS identificadas en el catálogo de RetroBat y las fichas y archivos multimedia disponibles.
+- Los juegos idénticos pueden aportar fichas o medios que falten. Si dos archivos de juego ocupan la misma ubicación con contenido distinto, se conserva el destino salvo que se elija expresamente reemplazarlo. Se guarda un respaldo al reemplazar.
+- Antes de copiar, revisa la selección, el espacio y los avisos. Los sistemas que esa instalación de destino aún no reconoce requieren configurarse en RetroBat. Los recursos que apuntan fuera de la instalación requieren revisión.
+- Validación en el arcade pendiente.
+
+### Gestor Arcade Tecnoticis 40
+
+- **Configurar RetroBat → Temas** lista los temas de la instalación y señala el seleccionado en RetroBat.
+- **Exportar ZIP…** guarda una copia del tema con sus recursos. **Importar ZIP…** instala la adaptación como un tema separado si se le da un nombre diferente. El ZIP debe contener la carpeta del tema o su contenido con `theme.xml` en la raíz.
+- **Eliminar…** retira el tema de la lista y guarda un respaldo en `user/tecnotics-gestor/temas-retirados`. Para retirar el tema activo, primero selecciona otro desde RetroBat.
+
+### Gestor Arcade Tecnoticis 39
+
+- Se retira la búsqueda integrada de fichas y medios de Biblioteca. Las fichas e imágenes que ya existen se conservan. Para descargar más contenido, usa el scraper integrado en RetroBat.
+
+### Gestor Arcade Tecnoticis 35
+
+- El editor de TeknoParrot muestra los juegos con asignaciones XInput o DirectInput guardadas en **Configurados**. El selector **Sin configurar** solo ofrece los pendientes. El botón **Editar configuración guardada** carga el perfil seleccionado. Guardar actualiza los dos listados inmediatamente.
+
+
+### Gestor Arcade Tecnoticis 34
+
+- En Mandos → TeknoParrot, **Movimiento del jugador** aplica palanca izquierda (joycon) o cruceta a las cuatro direcciones del jugador seleccionado. **Guardar controles** confirma el cambio y crea un respaldo. La prueba gráfica verifica que las acciones ajenas al movimiento y el otro jugador se conservan. La asignación simultánea de ambas entradas queda pendiente de validar con TeknoParrot.
+
+
+### Gestor Arcade Tecnoticis 33
+
+- La versión 33 incorpora el mando renovado y una pestaña **Modo arcade**. El portable incluye los controles de arranque, PIN, bienvenida y restauración en una ventana auxiliar. El Gestor le pasa la instalación de RetroBat seleccionada.
+- La comprobación de actualizaciones consulta las publicaciones públicas de GitHub, compara la numeración y verifica el SHA-256 del portable antes de reemplazarlo. Conserva el ejecutable anterior junto al actualizado con extensión `.anterior`.
+- Quedan por validar el cambio efectivo del arranque de Windows, el PIN y la restauración en el equipo dedicado, así como una actualización real con la siguiente publicación numerada.
+
+
 | Parte | Implementado | Pruebas automáticas | Probado por Mauricio |
 |---|---|---|---|
 | Documentación (este archivo) | 24-11-2026 | — | — |
