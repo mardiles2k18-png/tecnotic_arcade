@@ -4,7 +4,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from gestor_temas import eliminar_tema, exportar_tema, importar_tema, listar_temas
+from gestor_temas import activar_tema, eliminar_tema, exportar_tema, importar_tema, listar_temas
 
 
 class PanelTemas(ttk.Frame):
@@ -34,6 +34,8 @@ class PanelTemas(ttk.Frame):
         ttk.Label(self, textvariable=self.detalle, wraplength=650).pack(fill="x", pady=(0, 6))
         acciones = ttk.Frame(self)
         acciones.pack(fill="x")
+        self.boton_activar = ttk.Button(acciones, text="Activar tema", command=self.activar)
+        self.boton_activar.pack(side="left", padx=(0, 6))
         self.boton_importar = ttk.Button(acciones, text="Importar ZIP…", command=self.importar)
         self.boton_importar.pack(side="left", padx=(0, 6))
         self.boton_exportar = ttk.Button(acciones, text="Exportar ZIP…", command=self.exportar)
@@ -69,7 +71,7 @@ class PanelTemas(ttk.Frame):
                     self.tabla.selection_set(fila)
             mensaje = "Descarga temas desde RetroBat o importa un ZIP desde aquí."
             if temas:
-                mensaje = "Selecciona en RetroBat el tema que quieras usar."
+                mensaje = "Elige un tema y pulsa «Activar tema» (con RetroBat cerrado)."
             self.detalle.set(mensaje)
             self.seleccionar()
 
@@ -81,10 +83,32 @@ class PanelTemas(ttk.Frame):
 
     def seleccionar(self, _=None):
         tema = self.tema_seleccionado()
+        self.boton_activar.state(["!disabled"] if tema and not tema.activo else ["disabled"])
         self.boton_importar.state(["!disabled"] if self.raiz else ["disabled"])
         self.boton_exportar.state(["!disabled"] if tema else ["disabled"])
         self.boton_eliminar.state(["!disabled"] if tema and not tema.activo else ["disabled"])
         self.boton_actualizar.state(["!disabled"] if self.app.raiz.get() else ["disabled"])
+
+    def activar(self):
+        tema = self.tema_seleccionado()
+        if not tema or tema.activo or self.app.ocupado:
+            return
+        if not messagebox.askyesno(
+            "Activar tema", f"¿Usar «{tema.nombre}» como tema de RetroBat?\n\n"
+            "RetroBat debe estar cerrado. Se guarda una copia de los ajustes actuales.", parent=self,
+        ):
+            return
+
+        def terminado(_respaldo):
+            self.actualizar()
+            self.app.estado.set(f"Tema activo: {tema.nombre}. Abre RetroBat para verlo.")
+            panel = getattr(self.app, "panel_categorias", None)
+            if panel is not None:
+                panel.refrescar_graficas()
+
+        self.operar_en_instalacion(
+            lambda raiz: activar_tema(raiz, tema.nombre), terminado, "Activando el tema…",
+        )
 
     def exportar(self):
         tema = self.tema_seleccionado()

@@ -3,9 +3,10 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
-from gestor_temas import eliminar_tema, exportar_tema, importar_tema, listar_temas
+from gestor_temas import activar_tema, eliminar_tema, exportar_tema, importar_tema, listar_temas
 
 
 class TemasTest(unittest.TestCase):
@@ -102,3 +103,27 @@ class TemasTest(unittest.TestCase):
         self.assertTrue(respaldo.is_relative_to(self.raiz / "user" / "tecnotics-gestor" / "temas-retirados"))
         self.assertEqual((respaldo / "arte" / "logo.svg").read_bytes(), b"<svg />")
         self.assertEqual([tema.nombre for tema in listar_temas(self.raiz)], ["AluBrush"])
+
+    def test_activar_tema_cambia_themeset_con_respaldo(self):
+        self.crear_tema("es-theme-carbon")
+        self.crear_tema("Tecnotics Reload")
+        self.activar("es-theme-carbon")
+        ajustes = self.config / "es_settings.cfg"
+        antes = ajustes.read_bytes()
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            respaldo = activar_tema(self.raiz, "Tecnotics Reload")
+        self.assertEqual([t.nombre for t in listar_temas(self.raiz) if t.activo], ["Tecnotics Reload"])
+        self.assertEqual(respaldo.read_bytes(), antes)
+        self.assertEqual(ajustes.read_text(encoding="utf-8").count("ThemeSet"), 1)
+
+    def test_activar_tema_sin_ajustes_previos_y_con_retrobat_abierto(self):
+        self.crear_tema("Tecnotics Reload")
+        with patch("gestor_categorias.retrobat_abierto", return_value=True):
+            with self.assertRaises(ValueError):
+                activar_tema(self.raiz, "Tecnotics Reload")
+        self.assertFalse((self.config / "es_settings.cfg").exists())
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            self.assertIsNone(activar_tema(self.raiz, "Tecnotics Reload"))
+            with self.assertRaises(ValueError):
+                activar_tema(self.raiz, "No existe")
+        self.assertIn('value="Tecnotics Reload"', (self.config / "es_settings.cfg").read_text(encoding="utf-8"))

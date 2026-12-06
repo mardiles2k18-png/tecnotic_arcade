@@ -136,6 +136,36 @@ class CategoriasTest(unittest.TestCase):
         self.assertEqual(self.elegidos(analisis, "g2646"), ["fbneo/mslug.zip"])
         self.assertEqual(self.elegidos(analisis, "g79"), ["mame/1942.zip"])
 
+    def test_sagas_por_nombre_en_todos_los_sistemas(self):
+        analisis = self.analisis()
+        self.assertEqual(self.categoria(analisis, "saga_sf").nombre, "Street Fighter")
+        self.assertEqual(self.categoria(analisis, "saga_kof").nombre, "The King of Fighters")
+        # Una sola versión por juego, la de arcade.
+        self.assertEqual(self.elegidos(analisis, "saga_sf"), ["mame/sf2.zip", "mame/sf2ce.zip"])
+        self.assertEqual(self.elegidos(analisis, "saga_ms"), ["fbneo/mslug.zip"])
+        self.assertEqual(self.elegidos(analisis, "saga_mk"), [])
+
+    def test_nombres_de_cada_saga(self):
+        dentro = {
+            "saga_sf": ["Street Fighter Alpha 3 (USA)", "Super Street Fighter II Turbo", "Street Fighter Zero 3",
+                        "X-Men vs. Street Fighter"],
+            "saga_mk": ["Ultimate Mortal Kombat 3 (rev 1.2)", "Mortal Kombat II", "MORTAL KOMBAT"],
+            "saga_kof": ["The King of Fighters '98 - The Slugfest", "KOF 2002 Magic Plus", "King of Fighters, The"],
+            "saga_ms": ["Metal Slug X - Super Vehicle-001", "Metal Slug 3", "Metal-Slug 2"],
+        }
+        fuera = {
+            "saga_sf": ["Marvel vs. Capcom", "Fighter's History", "Streetfighter Kid"],
+            "saga_mk": ["Mortal Combat Fan", "Killer Instinct"],
+            "saga_kof": ["Kings of the Ring", "Art of Fighting"],
+            "saga_ms": ["Metal Black", "Slug Wars"],
+        }
+        for clave, nombres in dentro.items():
+            for nombre in nombres:
+                self.assertTrue(cat.es_de_saga(clave, nombre), (clave, nombre))
+        for clave, nombres in fuera.items():
+            for nombre in nombres:
+                self.assertFalse(cat.es_de_saga(clave, nombre), (clave, nombre))
+
     def test_cuenta_los_juegos_sin_estilo(self):
         self.assertEqual(self.analisis().sin_genero, 1)
 

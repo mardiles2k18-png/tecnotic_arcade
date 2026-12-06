@@ -202,7 +202,8 @@ class Gestor(tk.Tk):
             ttk.Button(acciones_tema, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
         self.panel_medios = PanelMedios(secciones, self,
                                         intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
-        self.panel_categorias = PanelCategorias(secciones, self)
+        self.panel_categorias = PanelCategorias(secciones, self,
+                                                paquete=RECURSOS / "logo" / "graficas-categorias")
         self.iniciar_complementos_windows(secciones)
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.

@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from gestor_core import nombre_seguro, publicar
-from gestor_teknoparrot_pantalla import leer_ajustes
+from gestor_teknoparrot_pantalla import guardar_ajustes, leer_ajustes
 
 
 @dataclass(frozen=True)
@@ -233,3 +233,20 @@ def eliminar_tema(raiz, nombre):
         carpeta.rmdir()
         raise
     return destino
+
+
+def activar_tema(raiz, nombre):
+    """Deja el tema como activo en es_settings.cfg (ThemeSet), con respaldo de los ajustes."""
+    from gestor_categorias import retrobat_abierto  # importación diferida: evita un ciclo
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de cambiar el tema: al salir reescribe sus ajustes.")
+    origen = _tema_instalado(raiz, nombre)
+    archivo, original, ajustes = leer_ajustes(Path(raiz))
+    nodos = ajustes.findall("string[@name='ThemeSet']")
+    for nodo in nodos[1:]:
+        ajustes.remove(nodo)
+    if nodos:
+        nodos[0].set("value", origen.name)
+    else:
+        ET.SubElement(ajustes, "string", name="ThemeSet", value=origen.name)
+    return guardar_ajustes(Path(raiz), archivo, original, ajustes)

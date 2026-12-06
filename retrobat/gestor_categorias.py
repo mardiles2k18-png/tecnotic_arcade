@@ -44,7 +44,18 @@ NOMBRES_ARCADE = {
 ESPECIALES = (
     ("vertical", "Vertical Arcade", "juegos de pantalla vertical"),
     ("runandgun", "Run and Gun", "tipo Metal Slug"),
+    ("saga_sf", "Street Fighter", "saga"),
+    ("saga_mk", "Mortal Kombat", "saga"),
+    ("saga_kof", "The King of Fighters", "saga"),
+    ("saga_ms", "Metal Slug", "saga"),
 )
+# Sagas: el juego entra si su nombre (sin región ni versión) contiene alguno de estos textos.
+SAGAS = {
+    "saga_sf": (r"\bstreet fighter\b",),
+    "saga_mk": (r"\bmortal kombat\b",),
+    "saga_kof": (r"\bking of fighters\b", r"\bkof\b"),
+    "saga_ms": (r"\bmetal slug\b",),
+}
 RUN_AND_GUN = frozenset({3026, 2903})  # Shooter / Run and Gun, Shooter / Run and Shoot
 REGIONES = (("world", 0), ("mundo", 0), ("usa", 1), ("us", 1), ("america", 1), ("europe", 2), ("euro", 2),
             ("japan", 3), ("japon", 3), ("jp", 3))
@@ -331,7 +342,18 @@ def lista_categorias(generos):
     return categorias
 
 
+def _palabras(nombre):
+    return " ".join(re.findall(r"[a-z0-9]+", "".join(l for l in _texto(nombre) if not unicodedata.combining(l))))
+
+
+def es_de_saga(clave, *nombres):
+    textos = [_palabras(nombre) for nombre in nombres if nombre]
+    return any(re.search(patron, texto) for patron in SAGAS[clave] for texto in textos)
+
+
 def _pertenece(categoria, juego):
+    if categoria.clave in SAGAS:
+        return es_de_saga(categoria.clave, juego.titulo, juego.nombre)
     if categoria.clave == "vertical":
         return juego.vertical
     if categoria.clave == "runandgun":

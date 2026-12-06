@@ -1,17 +1,22 @@
 """Sub-pestaña Categorías: elegir qué categorías ve el arcade, sin versiones repetidas."""
 
+import tempfile
+from pathlib import Path
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
 from gestor_categorias import analizar, asegurar_menu_principal, en_menu_principal, estado_guardado, guardar
+from gestor_temas_graficas import agregar, completar, estado_categorias, preparar, tema_activo
 
 MARCADA, VACIA = "☑", "☐"
 
 
 class PanelCategorias(ttk.Frame):
-    def __init__(self, cuaderno, app):
+    def __init__(self, cuaderno, app, paquete=None):
         super().__init__(cuaderno, padding=8)
         self.app = app
+        self.paquete = paquete  # gráficas de Tecnotics incluidas en el Gestor
+        self.graficas = {}
         self.raiz = None
         self.analisis = None
         self.activas = set()
@@ -34,16 +39,19 @@ class PanelCategorias(ttk.Frame):
         self.boton_revisar.pack(side="left", padx=(0, 6))
         self.boton_versiones = ttk.Button(botones, text="Ver versiones…", command=self.ver_versiones)
         self.boton_versiones.pack(side="left", padx=(0, 6))
+        self.boton_graficas = ttk.Button(botones, text="Agregar gráficas…", command=self.agregar_graficas)
+        self.boton_graficas.pack(side="left", padx=(0, 6))
         self.boton_guardar = ttk.Button(botones, text="Guardar en RetroBat", command=self.guardar)
         self.boton_guardar.pack(side="right")
 
         tabla = ttk.Frame(self)
         tabla.pack(fill="both", expand=True, pady=(6, 0))
-        self.tabla = ttk.Treeview(tabla, columns=("activa", "categoria", "juegos", "descartadas"),
+        self.tabla = ttk.Treeview(tabla, columns=("activa", "categoria", "juegos", "descartadas", "graficas"),
                                   show="headings", selectmode="browse")
         for columna, titulo, ancho, ancla in (("activa", "Activa", 70, "center"), ("categoria", "Categoría", 360, "w"),
                                               ("juegos", "Juegos", 110, "center"),
-                                              ("descartadas", "Versiones repetidas que no se muestran", 260, "center")):
+                                              ("descartadas", "Versiones repetidas que no se muestran", 240, "center"),
+                                              ("graficas", "Gráficas en el tema", 150, "center")):
             self.tabla.heading(columna, text=titulo)
             self.tabla.column(columna, width=ancho, anchor=ancla, stretch=columna == "categoria")
         barra = ttk.Scrollbar(tabla, orient="vertical", command=self.tabla.yview)
@@ -67,6 +75,7 @@ class PanelCategorias(ttk.Frame):
         listo = self.analisis is not None
         self.boton_versiones.state(["!disabled"] if listo and self.tabla.selection() else ["disabled"])
         self.boton_guardar.state(["!disabled"] if listo else ["disabled"])
+        self.boton_graficas.state(["!disabled"] if listo and self.tabla.selection() else ["disabled"])
 
     def revisar(self):
         def empezar(raiz):
@@ -84,11 +93,15 @@ class PanelCategorias(ttk.Frame):
                     menu = en_menu_principal(raiz)
                 except Exception:  # paso opcional: un es_settings.cfg dañado no debe frenar la revisión
                     corregido, menu = False, None
-                return analisis, corregido, menu
+                try:
+                    graficas = estado_categorias(raiz, [c.nombre for c in analisis.categorias])
+                except Exception:  # paso opcional: un tema dañado no debe frenar la revisión
+                    graficas = {}
+                return analisis, corregido, menu, graficas
 
             def mostrar(resultado):
-                analisis, corregido, menu = resultado
-                self.raiz, self.analisis = raiz, analisis
+                analisis, corregido, menu, graficas = resultado
+                self.raiz, self.analisis, self.graficas = raiz, analisis, graficas
                 self.pintar()
                 if corregido:
                     self.app.estado.set("Listo: las categorías ahora salen en el menú principal, junto a los "
@@ -111,7 +124,7 @@ class PanelCategorias(ttk.Frame):
                 MARCADA if categoria.clave in self.activas else VACIA,
                 f"{categoria.nombre} ({categoria.ayuda})" if categoria.ayuda and categoria.ayuda != categoria.nombre
                 else categoria.nombre,
-                len(categoria.grupos), categoria.descartadas or "—"))
+                len(categoria.grupos), categoria.descartadas or "—", self.texto_graficas(categoria)))
             self.filas[fila] = categoria
             if seleccion is not None and seleccion.clave == categoria.clave:
                 self.tabla.selection_set(fila)
@@ -127,6 +140,100 @@ class PanelCategorias(ttk.Frame):
         self.detalle.set(texto)
         self.botones()
 
+    def texto_graficas(self, categoria):
+        if categoria.clave not in self.activas:
+            return "—"
+        return self.graficas.get(categoria.nombre, "—")
+
+    def repintar_graficas(self):
+        for fila, categoria in self.filas.items():
+            self.tabla.set(fila, "graficas", self.texto_graficas(categoria))
+
+    def refrescar_graficas(self):
+        """Vuelve a revisar las gráficas (por ejemplo, después de cambiar de tema)."""
+        if self.analisis is None or self.raiz is None:
+            return
+        try:
+            self.graficas = estado_categorias(self.raiz, [c.nombre for c in self.analisis.categorias])
+        except Exception:
+            self.graficas = {}
+        self.repintar_graficas()
+
+    def agregar_graficas(self):
+        categoria = self.filas.get(self.tabla.focus())
+        if categoria is None or self.raiz is None or self.app.ocupado:
+            return
+        raiz, nombre = self.raiz, categoria.nombre
+        try:
+            tema = tema_activo(raiz)
+        except (OSError, ValueError) as error:
+            messagebox.showerror("Gráficas", str(error), parent=self)
+            return
+        if tema is None:
+            messagebox.showerror("Gráficas", "No hay un tema instalado en RetroBat.", parent=self)
+            return
+        eleccion = self.preguntar_origen(nombre, tema.name, self.graficas.get(nombre))
+        if eleccion is None:
+            return
+        if eleccion == "propias":
+            logo = filedialog.askopenfilename(
+                title=f"Logo de {nombre} (PNG transparente o SVG, unos 1000×300)", parent=self,
+                filetypes=[("Imágenes", "*.svg *.png"), ("Todos", "*.*")])
+            fondo = filedialog.askopenfilename(
+                title=f"Fondo de {nombre} (1920×1080)", parent=self,
+                filetypes=[("Imágenes", "*.jpg *.jpeg *.png *.webp"), ("Todos", "*.*")])
+            imagenes = {ranura: Path(ruta) for ranura, ruta in (("logo", logo), ("fondo", fondo)) if ruta}
+            if not imagenes:
+                return
+
+            def tarea():
+                return agregar(raiz, tema.name, nombre, imagenes, reemplazar=True)
+        else:
+            reemplazar = eleccion == "reemplazar"
+
+            def tarea():
+                with tempfile.TemporaryDirectory() as trabajo:
+                    _, _, imagenes = preparar(raiz, nombre, self.paquete, Path(trabajo))
+                    return agregar(raiz, tema.name, nombre, imagenes, reemplazar=reemplazar)
+
+        def terminar(escritos):
+            self.refrescar_graficas()
+            if escritos:
+                self.app.estado.set(f"Gráficas de {nombre} agregadas al tema {tema.name} ({len(escritos)} "
+                                    "archivo(s)). Abre RetroBat para verlas.")
+            else:
+                self.app.estado.set(f"El tema {tema.name} ya tenía las gráficas de {nombre}; no se cambió nada.")
+
+        self.app.ejecutar(tarea, terminar, "Agregando las gráficas al tema…")
+
+    def preguntar_origen(self, nombre, tema, estado):
+        """Ventana con las opciones. Devuelve «faltan», «reemplazar», «propias» o None."""
+        ventana = tk.Toplevel(self)
+        ventana.title(f"Gráficas · {nombre}")
+        ventana.transient(self.winfo_toplevel())
+        ventana.resizable(False, False)
+        cuerpo = ttk.Frame(ventana, padding=14)
+        cuerpo.pack(fill="both", expand=True)
+        resultado = [None]
+        ttk.Label(cuerpo, wraplength=520, text=(
+            f"Tema activo: {tema}. Gráficas de «{nombre}»: {estado or 'sin revisar'}.\n\n"
+            "Las gráficas automáticas usan primero las que el tema ya trae para ese estilo de juego, luego las "
+            "de Tecnotics y, si no hay, crean un logo y un fondo con la marca. Lo que se reemplaza queda en "
+            "un respaldo.")).pack(fill="x", pady=(0, 10))
+
+        def elegir(valor):
+            resultado[0] = valor
+            ventana.destroy()
+
+        for texto, valor in (("Agregar las que faltan", "faltan"),
+                             ("Reemplazar por las automáticas", "reemplazar"),
+                             ("Elegir mis imágenes…", "propias")):
+            ttk.Button(cuerpo, text=texto, command=lambda v=valor: elegir(v)).pack(fill="x", pady=2)
+        ttk.Button(cuerpo, text="Cancelar", command=ventana.destroy).pack(anchor="e", pady=(8, 0))
+        ventana.grab_set()
+        self.wait_window(ventana)
+        return resultado[0]
+
     def clic(self, evento):
         if self.tabla.identify_region(evento.x, evento.y) == "cell" and self.tabla.identify_column(evento.x) == "#1":
             self.alternar(self.tabla.identify_row(evento.y))
@@ -137,6 +244,7 @@ class PanelCategorias(ttk.Frame):
             return
         self.activas ^= {categoria.clave}
         self.tabla.set(fila, "activa", MARCADA if categoria.clave in self.activas else VACIA)
+        self.tabla.set(fila, "graficas", self.texto_graficas(categoria))
 
     def guardar(self):
         if self.analisis is None or self.app.ocupado:
@@ -158,16 +266,36 @@ class PanelCategorias(ttk.Frame):
             return
 
         def tarea():
-            return guardar(raiz, analisis, activas, elecciones)
+            resultado = guardar(raiz, analisis, activas, elecciones)
+            try:
+                graficas = estado_categorias(raiz, resultado[0])
+            except Exception:
+                graficas = {}
+            return resultado, graficas
 
-        def terminar(resultado):
-            escritas, retiradas = resultado
+        def terminar(salida):
+            (escritas, retiradas), graficas = salida
             mensaje = f"Categorías guardadas: {', '.join(escritas) or 'ninguna'}."
             if retiradas:
                 mensaje += f" Retiradas (con respaldo): {', '.join(retiradas)}."
             self.app.estado.set(mensaje + " Abre RetroBat para verlas.")
+            self.graficas.update(graficas)
+            self.repintar_graficas()
+            faltan = [nombre for nombre in escritas if graficas.get(nombre) == "Faltan"]
+            if faltan and messagebox.askyesno("Gráficas", (
+                    "Al tema activo le faltan el logo o el fondo de:\n\n" + "\n".join(f"• {n}" for n in faltan)
+                    + "\n\n¿Agregarlas ahora? Se usan las que el tema ya trae para ese estilo, las de Tecnotics "
+                      "o un logo y fondo con la marca. No se reemplaza nada."), parent=self):
+                self.app.ejecutar(lambda: completar(raiz, faltan, self.paquete), self.graficas_listas,
+                                  "Agregando las gráficas al tema…")
 
         self.app.ejecutar(tarea, terminar, "Guardando las categorías…")
+
+    def graficas_listas(self, resultado):
+        self.refrescar_graficas()
+        nombres = [nombre for nombre, escritos in resultado.items() if escritos]
+        self.app.estado.set(f"Gráficas agregadas al tema: {', '.join(nombres) or 'ninguna'}. "
+                            "Abre RetroBat para verlas.")
 
     def ver_versiones(self):
         categoria = self.filas.get(self.tabla.focus())
