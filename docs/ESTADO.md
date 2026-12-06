@@ -1,9 +1,11 @@
 # Estado actual
 
-**Turno:** Claude (temas y gráficas de categorías)
+**Turno:** libre
 **Última actualización:** 2026-12-06
 
 ## En qué estamos
+
+- **Gestor 66 (06-12):** publicado, con acceso verificado en el Escritorio. (1) **Temas → «Activar tema»**: cambia el tema de RetroBat con RetroBat cerrado y respaldo de `es_settings.cfg`. (2) **Categorías → columna «Gráficas en el tema» y «Agregar gráficas…»**: al guardar una categoría sin logo o fondo en el tema, ofrece agregarlos. Usa primero las imágenes que el tema ya trae para ese estilo (auto-fight, Beatem Up, King of Fighters…), luego el paquete Tecnotics (`logo/graficas-categorias/<Nombre>/logo.*, fondo.*`, todavía vacío) y, si no hay, genera un logo y un fondo con la marca. También se pueden elegir imágenes propias. Reconoce Carbon y Reload. Lo reemplazado queda en `user/tecnotics-gestor/respaldos-temas`. (3) **Sagas:** Street Fighter, Mortal Kombat, The King of Fighters y Metal Slug, por nombre del juego. Pasaron 267 pruebas y se omitieron 5. Las 10 de música fallan solo en este PC por permisos del FFmpeg local. Código en `codex/gestor-arcade-33` (56908a8) y `claude/temas-categorias`. Plan: `docs/planes/2026-12-06-temas-y-graficas-de-categorias.md` (en la rama). Investigación: `docs/investigacion/2026-12-06-graficas-de-colecciones-en-temas.md`. **Encargo a Creative Studio** (logo y fondo de las 9 categorías, arte original o con licencia libre): `TECNOTICS-CREATIVE-STUDIO/docs/encargos/2026-12-06-graficas-categorias-arcade.md`, estado nuevo. Falta probarlo en el arcade: el disco E: se desconectó y no se vio la copia «Tecnotics Reload». [Portable 66](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-66-56908a8)
 
 - **TeknoParrot en el arcade (06-12):** se recuperó el acceso a `E:\RetroBat\roms\teknoparrot` y `E:\RetroBat\emulators\teknoparrot` y se corrigió la ruta de Battle Fantasia (C: → E:). Street Fighter III 3rd Strike abre bien. **Street Fighter Zero 3 no abre:** la copia de `game.exe` no es la que espera TeknoParrot y se cae a los 30 s. Falta que el usuario consiga una copia original. Detalle en la bitácora del 06-12.
 
@@ -59,6 +61,8 @@ Gestor 60 publicado y probado. La regla del 10 % quedó respaldada también en l
 El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_arcade/blob/main/docs/estado-proyecto.md) conserva el inventario histórico.
 
 ## Próximos pasos
+
+0. Conectar el disco E:, abrir el Gestor 66 y, en Configurar RetroBat → Categorías, pulsar «Revisar juegos». Activar las sagas, guardar y aceptar «Agregar gráficas». Abrir RetroBat y revisar logos y fondos en Tecnotics Reload. Si algo no aparece, mirar `es_log.txt` («could not find file»). Cuando Creative Studio entregue, copiar sus carpetas a `logo/graficas-categorias/` y publicar el Gestor 67.
 
 0. En el arcade: abrir el Gestor 62 (se actualiza solo), confirmar que ya no aparece el aviso de ms-gamingoverlay y usar **Biblioteca → Diagnóstico arcade… → Reparar piezas…** en MAME, CPS2, NAOMI 2 y Atomiswave. Probar los juegos reparados y los copiados a FBNeo.
 
