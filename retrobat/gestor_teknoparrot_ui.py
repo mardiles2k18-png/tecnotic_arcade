@@ -18,10 +18,9 @@ TEXTO_INSTALAR = ("Instala TeknoParrot en la pestaña Emuladores (sección Tekno
 from gestor_teknoparrot_pantalla import configurar_pantalla, pantalla_oculta
 
 
-AYUDA_LOTE = ("1. Agrega la carpeta donde tienes tus juegos de TeknoParrot (o tus ZIP, 7z o RAR).  "
-              "2. El Gestor reconoce cada juego y busca su ejecutable.  "
-              "3. Importa los que digan «Listo». Para los demás, haz doble clic en la fila y el Gestor te "
-              "pedirá solo lo que falta.")
+AYUDA_LOTE = ("Agrega la carpeta de tus juegos o un archivo comprimido. Para cambiar el ejecutable de un "
+              "juego migrado, elige su carpeta dentro de roms/teknoparrot, selecciona la fila y pulsa "
+              "«Elegir ejecutable…». Guarda la configuración para usarla desde RetroBat.")
 
 
 class Ayuda:
@@ -92,8 +91,8 @@ class PanelTeknoParrot(ttk.Frame):
         comprimidos = boton(acciones, "Agregar juegos comprimidos…", self.elegir_comprimidos,
                             "Elige uno o varios juegos en ZIP, 7z o RAR. Se descomprimen al importarlos.")
         comprimidos.pack(side="left")
-        importar = boton(acciones, "Importar a RetroBat", self.importar,
-                         "Copia a RetroBat los juegos que digan «Listo». Si seleccionas filas, importa solo "
+        importar = boton(acciones, "Importar o guardar configuración", self.importar,
+                         "Copia los juegos nuevos y guarda los perfiles de los instalados. Si seleccionas filas, aplica solo "
                          "esas; si no seleccionas ninguna, importa todos los listos.")
         importar.pack(side="right")
         self.botones_juegos = (carpeta, comprimidos, importar)
@@ -293,6 +292,9 @@ class PanelTeknoParrot(ttk.Frame):
             perfiles = tuple(self.perfiles.values())
 
             def buscar():
+                sistema = tp.sistema_teknoparrot(raiz)
+                if carpeta.resolve() == sistema.carpeta.resolve():
+                    return sorted(ruta for ruta in tp.entradas_instaladas(sistema) if ruta.is_dir())
                 if not tp.es_coleccion(carpeta, perfiles):
                     return [carpeta]
                 return sorted(ruta for ruta in carpeta.iterdir()
@@ -324,6 +326,9 @@ class PanelTeknoParrot(ttk.Frame):
                 raise ValueError("No hay carpetas de juegos ni archivos ZIP, 7z o RAR en esta ubicación.")
             informar(0, None, f"Reconociendo {len(carpetas)} juegos…")
             juegos = tp.revisar_carpetas(carpetas, perfiles)
+            sistema = tp.sistema_teknoparrot(self.raiz)
+            for juego in juegos:
+                tp.leer_instalado(juego, sistema, tp.carpeta_emulador(self.raiz))
             informar(0, None, "Consultando archivos de arranque en línea…")
             revisar_en_linea([juego for juego in juegos
                               if juego.perfil and not presentes[juego.perfil.id.casefold()]])
@@ -344,7 +349,7 @@ class PanelTeknoParrot(ttk.Frame):
         self.refrescar_lote()
         problemas = self.problemas_lote()
         listos = sum(not problema for problema in problemas.values())
-        self.app.estado.set(f"{nuevos} juegos agregados · {listos} listos para importar · "
+        self.app.estado.set(f"{nuevos} juegos agregados · {listos} listos para aplicar · "
                             f"{len(problemas) - listos} necesitan revisión.")
 
     def problemas_lote(self):
@@ -354,6 +359,8 @@ class PanelTeknoParrot(ttk.Frame):
     def estado_fila(self, juego, problema):
         if problema:
             return problema, ("instalado" if problema == "Ya está en RetroBat" else "falta")
+        if juego.instalado:
+            return "Listo para guardar configuración", "listo"
         texto = "Listo · requiere licencia" if juego.perfil.suscripcion else "Listo para importar"
         if juego.perfil_por_nombre or juego.deducidos:
             return texto + " (revisa)", "revisar"
@@ -412,7 +419,7 @@ class PanelTeknoParrot(ttk.Frame):
         if problema:
             lineas.append(pasos.get(problema, problema))
         else:
-            lineas.append("Listo: pulsa «Importar a RetroBat».")
+            lineas.append("Pulsa «Importar o guardar configuración» para aplicar la selección.")
         return "\n".join(lineas)
 
     def mostrar_seleccion(self, _=None):
@@ -421,13 +428,13 @@ class PanelTeknoParrot(ttk.Frame):
         if juego:
             self.detalle.set(self.texto_detalle(juego, self.problemas_lote()[filas[0]]))
         elif filas:
-            self.detalle.set(f"{len(filas)} juegos seleccionados. «Importar a RetroBat» copiará los que estén listos.")
+            self.detalle.set(f"{len(filas)} juegos seleccionados. Se aplicarán los cambios a los que estén listos.")
         elif self.juegos:
             self.detalle.set("Selecciona un juego de la lista para ver qué le falta. Doble clic para resolverlo.")
         else:
             self.detalle.set("Todavía no hay juegos en la lista. Pulsa «Agregar carpeta de juegos…».")
         uno = juego is not None and not juego.error
-        self.boton_perfil.state(["!disabled"] if uno else ["disabled"])
+        self.boton_perfil.state(["!disabled"] if uno and not juego.instalado else ["disabled"])
         self.boton_ejecutable.state(["!disabled"] if uno and juego.perfil else ["disabled"])
         self.boton_segundo.state(["!disabled"] if uno and juego.perfil and juego.perfil.secundario else ["disabled"])
         self.boton_guia.state(["!disabled"] if filas else ["disabled"])
@@ -557,9 +564,11 @@ class PanelTeknoParrot(ttk.Frame):
                 self.diagnosticar()
                 return
             aviso = f"\n\nJuegos que quedarán pendientes:\n{detalle}" if pendientes else ""
-            copias = "un juego y preparar su perfil" if len(filas) == 1 else f"{len(filas)} juegos y preparar sus perfiles"
+            existentes = sum(self.juegos[fila].instalado for fila in filas)
+            aviso_operacion = (f"Juegos nuevos para copiar: {len(filas) - existentes}. "
+                               f"Juegos instalados para guardar su configuración: {existentes}.")
             if not messagebox.askyesno("TeknoParrot",
-                f"¿Copiar {copias}? Cierra RetroBat y TeknoParrot antes de continuar.{aviso}", parent=self):
+                f"{aviso_operacion} Cierra RetroBat y TeknoParrot. ¿Continuar?{aviso}", parent=self):
                 return
             juegos = [(fila, self.juegos[fila]) for fila in filas]
 
@@ -568,6 +577,8 @@ class PanelTeknoParrot(ttk.Frame):
                 for fila, juego in juegos:
                     fase = (f"Extrayendo {juego.origen.name}…" if juego.contenido is not None
                             else f"Copiando {juego.origen.name}…")
+                    if juego.instalado:
+                        fase = f"Guardando el perfil de {juego.origen.name}…"
                     hecho = 0
 
                     def avance(cantidad):
@@ -577,7 +588,7 @@ class PanelTeknoParrot(ttk.Frame):
 
                     informar(0, None, fase)
                     try:
-                        if juego.contenido is None:
+                        if juego.contenido is None and not juego.instalado:
                             total = tamanio_copia(juego.origen) + 1
                             avance(0)
                         tp.importar_juego(raiz, juego, avance)
@@ -592,11 +603,12 @@ class PanelTeknoParrot(ttk.Frame):
                 for fila in completados:
                     juego = self.juegos.pop(fila)
                     self.tabla.delete(fila)
-                    self.presentes[juego.perfil.id.casefold()] += 1
+                    if not juego.instalado:
+                        self.presentes[juego.perfil.id.casefold()] += 1
                 self.refrescar_lote()
                 if completados and hasattr(self.app, "panel_biblioteca"):
                     self.app.panel_biblioteca.raiz = None
-                self.app.estado.set(f"{len(completados)} juegos importados · {len(errores)} errores. "
+                self.app.estado.set(f"{len(completados)} juegos preparados · {len(errores)} errores. "
                                     "Actualiza la lista de juegos en RetroBat.")
                 if errores:
                     self.app.informe("Importación de TeknoParrot", errores)

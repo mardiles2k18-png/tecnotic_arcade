@@ -9,6 +9,8 @@ import struct
 from gestor_core import sistemas_instalados
 import gestor_firmware as fw
 import gestor_preparar as prep
+import gestor_teknoparrot as tp
+import xml.etree.ElementTree as ET
 
 SISTEMAS = """<systemList>
 <system><name>teknoparrot</name><fullname>TeknoParrot</fullname><path>~/../roms/teknoparrot</path>
@@ -61,6 +63,34 @@ class Instalacion(TestCase):
         archivo.parent.mkdir(parents=True, exist_ok=True)
         archivo.write_bytes(datos.encode() if isinstance(datos, str) else datos)
         return archivo
+
+    def test_reconfigurar_ejecutable_migrado_despues_de_instalar(self):
+        sistema = self.sistemas["teknoparrot"]
+        emulador = tp.carpeta_emulador(self.raiz)
+        perfil = emulador / "UserProfiles/DBZ.xml"
+        perfil.unlink()
+        carpeta = sistema.carpeta / "DBZ.teknoparrot"
+        binario = self.escribir("roms/teknoparrot/DBZ.teknoparrot/alternativo.exe", b"juego")
+        perfiles = tp.perfiles_locales(emulador)
+        self.assertFalse(tp.es_coleccion(carpeta, perfiles))
+        juego, = tp.revisar_carpetas([carpeta], perfiles)
+        tp.leer_instalado(juego, sistema, emulador)
+        self.assertTrue(juego.instalado)
+        tp.elegir_archivo(juego, binario)
+        with patch.object(tp, "copiar", side_effect=AssertionError("No copiar los juegos existentes")):
+            tp.importar_juego(self.raiz, juego, None)
+        xml = ET.parse(perfil)
+        self.assertEqual(xml.findtext("GamePath"), str(binario))
+        ET.SubElement(xml.getroot(), "MisControles").text = "guardados"
+        xml.write(perfil, encoding="utf-8")
+        juego, = tp.revisar_carpetas([carpeta], perfiles)
+        tp.leer_instalado(juego, sistema, emulador)
+        self.assertEqual(juego.ejecutable, binario)
+        tp.elegir_archivo(juego, carpeta / "PS3_GAME/USRDIR/EBOOT.BIN")
+        tp.importar_juego(self.raiz, juego, None)
+        self.assertEqual(ET.parse(perfil).findtext("MisControles"), "guardados")
+        self.assertEqual(ET.parse(perfil).findtext("GamePath"), str(juego.ejecutable))
+        self.assertEqual(binario.read_bytes(), b"juego")
 
     def ajustes(self, valores):
         nodos = "".join(f'<string name={quoteattr(k)} value={quoteattr(v)}/>' for k, v in valores.items())

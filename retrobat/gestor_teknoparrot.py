@@ -70,6 +70,7 @@ class Juego:
     error: str = ""
     revision: tuple[RevisionArchivo, ...] = ()
     # Lo que el Gestor eligió solo, para avisar al usuario de que conviene revisarlo.
+    instalado: bool = False
     perfil_por_nombre: bool = False
     deducidos: set = field(default_factory=set)
 
@@ -272,6 +273,8 @@ def nombre_juego(origen):
 
 def es_coleccion(carpeta, perfiles):
     """True si la carpeta contiene varios juegos; False si es la carpeta de un solo juego."""
+    if carpeta.suffix.lower() in FORMATOS:
+        return False
     try:
         hijos = [ruta for ruta in carpeta.iterdir() if not ruta.name.startswith(".")]
     except OSError:
@@ -458,12 +461,53 @@ def problema_arranque(juego):
     return ""
 
 
+def leer_instalado(juego, sistema, emulador):
+    """Carga la selección guardada solo para carpetas de juego reconocidas por RetroBat."""
+    carpeta = juego.origen
+    if (not carpeta.is_dir() or carpeta.suffix.lower() not in FORMATOS
+            or not carpeta.is_relative_to(sistema.carpeta.resolve())
+            or not juego.perfil or carpeta.stem.casefold() != juego.perfil.id.casefold()):
+        return
+    juego.instalado = True
+    perfil = emulador / "UserProfiles" / juego.perfil.plantilla.name
+    if not perfil.is_file():
+        return
+    try:
+        xml = ET.parse(perfil).getroot()
+    except (OSError, ET.ParseError):
+        juego.error = f"No se pudo leer {perfil.name}."
+        return
+    for etiqueta, segundo in (("GamePath", False), ("GamePath2", True)):
+        valor = xml.findtext(etiqueta, "").strip()
+        if valor and (not segundo or juego.perfil.secundario):
+            ruta = Path(valor)
+            if ruta.is_absolute() and ruta.is_file() and ruta.resolve().is_relative_to(carpeta):
+                elegir_archivo(juego, ruta.resolve(), segundo)
+
+
+def preparar_xml(emulador, perfil, carpeta, relativos):
+    usuario = emulador / "UserProfiles" / perfil.plantilla.name
+    original = usuario.read_bytes() if usuario.exists() else None
+    plantilla = perfil.plantilla.read_bytes() if original is None else original
+    xml = ET.fromstring(plantilla)
+    if xml.tag != "GameProfile":
+        raise ValueError(f"Perfil de usuario inválido: {usuario.name}")
+    for etiqueta, valor in (("ProfileName", perfil.id), *(
+            (clave, str(carpeta / relativo)) for clave, relativo in relativos.items())):
+        nodo = xml.find(etiqueta)
+        if nodo is None:
+            nodo = ET.SubElement(xml, etiqueta)
+        nodo.text = valor
+
+    return usuario, original, xml
+
+
 def problema_juego(juego, presentes, pendientes):
     if juego.error:
         return "No se pudo leer el archivo"
     if juego.perfil is None:
         return "No reconocido · elige el juego"
-    if presentes[juego.perfil.id.casefold()]:
+    if presentes[juego.perfil.id.casefold()] and not juego.instalado:
         return "Ya está en RetroBat"
     if pendientes[juego.perfil.id.casefold()] > 1:
         return "Repetido en la lista"
@@ -478,7 +522,14 @@ def importar_juego(raiz, juego, informar):
         raise ValueError("Instala TeknoParrot y selecciona un perfil disponible.")
     if perfil.plantilla.parent != emulador / "GameProfiles" or not perfil.plantilla.is_file():
         raise ValueError("El perfil ya no está en GameProfiles. Actualiza la lista.")
-    if instalados(sistema)[perfil.id.casefold()]:
+    cantidad = instalados(sistema)[perfil.id.casefold()]
+    reparar = juego.instalado
+    if reparar and (cantidad != 1 or juego.origen not in entradas_instaladas(sistema)
+                    or not juego.origen.is_dir() or juego.origen.suffix.lower() not in FORMATOS
+                    or juego.origen.stem.casefold() != perfil.id.casefold()
+                    or not juego.origen.resolve().is_relative_to(sistema.carpeta.resolve())):
+        raise ValueError("El juego instalado cambió o su perfil aparece más de una vez.")
+    if cantidad and not reparar:
         raise FileExistsError(f"Ya existe un juego con el perfil {perfil.id} en RetroBat.")
     if problema := problema_arranque(juego):
         raise ValueError(problema)
@@ -500,24 +551,26 @@ def importar_juego(raiz, juego, informar):
             if ruta is None or not ruta.is_file() or not ruta.resolve().is_relative_to(juego.origen):
                 raise ValueError(f"Selecciona un ejecutable válido dentro de {juego.origen.name}.")
             relativos[etiqueta] = ruta.relative_to(juego.origen)
-    if destino.resolve().is_relative_to(juego.origen):
+    if reparar:
+        destino = juego.origen
+    elif destino.resolve().is_relative_to(juego.origen):
         raise ValueError("La carpeta seleccionada contiene el destino de RetroBat.")
 
-    usuario = emulador / "UserProfiles" / perfil.plantilla.name
-    original = usuario.read_bytes() if usuario.exists() else None
-    plantilla = perfil.plantilla.read_bytes() if original is None else original
-    xml = ET.fromstring(plantilla)
-    if xml.tag != "GameProfile":
-        raise ValueError(f"Perfil de usuario inválido: {usuario.name}")
-    for etiqueta, valor in (("ProfileName", perfil.id), *(
-            (clave, str(destino / relativo)) for clave, relativo in relativos.items())):
-        nodo = xml.find(etiqueta)
-        if nodo is None:
-            nodo = ET.SubElement(xml, etiqueta)
-        nodo.text = valor
+    usuario, original, xml = preparar_xml(emulador, perfil, destino, relativos)
 
     sistema.carpeta.mkdir(parents=True, exist_ok=True)
     usuario.parent.mkdir(parents=True, exist_ok=True)
+    if reparar:
+        with tempfile.TemporaryDirectory(dir=usuario.parent) as temporal:
+            preparado = Path(temporal) / usuario.name
+            ET.ElementTree(xml).write(preparado, encoding="utf-8", xml_declaration=True)
+            if original is None:
+                publicar(preparado, usuario)
+            elif usuario.read_bytes() == original:
+                preparado.replace(usuario)
+            else:
+                raise ValueError("TeknoParrot cambió el perfil. Cierra el emulador y vuelve a intentarlo.")
+        return destino
     with (tempfile.TemporaryDirectory(prefix=".tecnotics-", dir=sistema.carpeta) as temporal,
           tempfile.TemporaryDirectory(dir=usuario.parent) as config):
         preparado = Path(temporal) / destino.name
