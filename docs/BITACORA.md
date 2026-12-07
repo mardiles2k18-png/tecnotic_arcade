@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Gestor 80 muestra el botón de apartado en Diagnóstico arcade
+- Hecho: se añadió «Apartar juegos sin funcionar» a la lista de diagnóstico. Revisa solo los juegos seleccionados y confirma su nombre antes de moverlos. La barra de botones del resultado mantiene su altura.
+- Verificado: pruebas de selección, diseño del cuadro y reparación. GitHub publicó desde `1b082cd`; se probó la actualización de 79 a 80 y el acceso quedó en el Escritorio. No se movieron los ZIP de las capturas.
+
 ## 2026-12-07 — Codex · Cierre de sesión
 - Entregado: Gestor 79 publicado, con acceso en el Escritorio y actualización verificada desde la 77. Incluye las listas «Pendientes» y «Decididos» y la opción «Apartar juegos sin funcionar».
 - Verificado: se conservaron intactos los ZIP de Mega Twins, Nemo y Warriors of Fate en `D:/RetroBat/roms/Sin funcionar/cps1`, junto a su CSV. El inventario activo de CPS-I quedó con 25 archivos.

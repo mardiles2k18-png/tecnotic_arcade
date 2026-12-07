@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 80 (07-12):** publicado y disponible en el Escritorio. Se puede apartar una selección desde la ventana principal de Diagnóstico arcade y los botones de la ventana de resultados quedan visibles. Se comprobó el salto de 79 a 80 con el actualizador. [Portable 80](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-80-1b082cd)
+
 - **Gestor 79 (07-12):** publicado y disponible en el Escritorio. Tras una reparación, «Apartar juegos sin funcionar» mueve las ROM incompletas aptas a `roms/Sin funcionar/<sistema>` y deja un CSV. En D: se apartaron `mtwins.zip`, `nemo.zip` y `wof.zip` de CPS-I, con huellas idénticas y 25 archivos restantes en el inventario activo. El informe quedó en `D:/RetroBat/roms/Sin funcionar/cps1/Informe-20261207-165835-f096a9bd.csv`. Se verificó el salto de 77 a 79. Esta versión incluye «Pendientes» y «Decididos» de la 78. [Portable 79](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-79-1e2a601)
 
 - **Gestor 78 (07-12, prueba local):** incorporó «Pendientes» y «Decididos» y recuperó las marcas guardadas por instalación. Se verificaron 21 rutas marcadas en D:, incluida 1941. El cambio de `d6d12e6` ya está incluido en la 79 publicada. La [compilación separada de la 78](https://github.com/mardiles2k18-png/tecnotic_arcade/actions/runs/47899748338) seguía en cola al cerrar la sesión.
