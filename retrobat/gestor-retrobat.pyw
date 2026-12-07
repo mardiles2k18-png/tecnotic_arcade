@@ -55,7 +55,7 @@ from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instala
 from gestor_duplicados import diagnostico_entrada, recomendar_duplicados_arcade, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
-                               marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
+                               marca_archivo, mismo_archivo, motivo_retiro_duplicados, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
                                restaurar_respaldos, retirar_entradas, se_puede_reemplazar)
 from gestor_core import (CARPETAS_MULTIMEDIA, IMPORTACION_MANUAL, NUEVO_LISTO, NUEVO_PENDIENTE,
                          REPETIDO_ORIGEN, SIN_EJECUTABLE, YA_INSTALADO, sin_ejecutable_windows,
@@ -1485,8 +1485,8 @@ class Gestor(tk.Tk):
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Marca las versiones que quieres ver y pulsa «Aplicar selección». En grupos con MAME, "
-                 "las otras copias se ocultan del menú y sus archivos se conservan. Marca todas para volver a mostrarlas.",
+            text="«Aplicar selección» afecta solo al grupo seleccionado. En grupos con MAME, las copias sin marcar "
+                 "se ocultan del menú y sus archivos se conservan. Marca todas para volver a mostrarlas.",
         ).pack(fill="x")
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
@@ -1553,12 +1553,16 @@ class Gestor(tk.Tk):
             preferidas_mame.clear()
             preferidas_mame.update(preferidas)
 
-        def actualizar_decisiones():
-            conservar, retirar = plan_duplicados(grupos, marcadas)
+        def actualizar_decisiones(*_):
+            grupo_activo = grupo_seleccionado()
+            _, retirar = plan_duplicados([grupo_activo], marcadas) if grupo_activo else ([], [])
+            motivo_proteccion = motivo_retiro_duplicados(grupo_activo.entradas) if grupo_activo else None
             pendientes = {entrada.ruta for entrada in retirar}
             for item, entrada in por_fila.items():
                 marcada = entrada.ruta in marcadas
                 decision = "Conservar" if marcada else "Retirar" if entrada.ruta in pendientes else "Por decidir"
+                motivo = ""
+                grupo = por_grupo[tabla.parent(item)]
                 if entrada.ruta in rutas_protegidas:
                     prueba = diagnostico_entrada(self.diagnosticos_mame, entrada)
                     estado = prueba["estado"] if prueba else "sin_probar"
@@ -1569,14 +1573,16 @@ class Gestor(tk.Tk):
                         "verificado": "Auditoría correcta", "sin_probar": "Sin probar",
                     }.get(estado, "Sin probar"))
                     motivo = prueba["motivo"] if prueba else ""
-                    grupo = por_grupo[tabla.parent(item)]
                     if grupo in recomendaciones:
                         elegidas, resultado = recomendaciones[grupo]
                         decision_revision, motivo_revision = resultado[entrada.ruta]
                         if decision_revision == "No retirar" or seleccion_arcade(grupo) == elegidas:
                             decision = decision_revision
                             motivo = " · ".join(filter(None, (motivo_revision, motivo)))
-                    tabla.set(item, "motivo", motivo)
+                elif grupo == grupo_activo and motivo_proteccion:
+                    decision = "No retirar"
+                    motivo = motivo_proteccion
+                tabla.set(item, "motivo", motivo)
                 tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
@@ -1650,7 +1656,7 @@ class Gestor(tk.Tk):
             arcade_activo = disponible and not self.ocupado
             probar.configure(state="normal" if arcade_activo else "disabled")
             revisar.configure(state="normal" if arcade_activo else "disabled")
-            pendiente = seleccion_arcade(grupo) if disponible else plan_duplicados(grupos, marcadas)[1]
+            pendiente = seleccion_arcade(grupo) if disponible else plan_duplicados([grupo], marcadas)[1] if grupo else []
             aplicar.configure(state="normal" if pendiente and not self.ocupado else "disabled")
             cantidad = f"{len(por_grupo)} de {len(grupos)} grupos" if len(por_grupo) != len(grupos) else f"{len(grupos)} grupos"
             estado = f"{len(pendiente)} marcadas en {grupo.nombre}" if disponible else f"{len(pendiente)} por retirar"
@@ -1715,11 +1721,13 @@ class Gestor(tk.Tk):
 
             ejecutar_en_ventana(tarea, terminar, "Probando el arranque del grupo…", con_progreso=True)
 
-        def aplicar_lote():
+        def aplicar_grupo():
             if self.ocupado:
                 return
             grupo = grupo_seleccionado()
-            if grupo and any(e.sistema.es_mame for e in grupo.entradas):
+            if grupo is None:
+                return
+            if any(e.sistema.es_mame for e in grupo.entradas):
                 visibles = seleccion_arcade(grupo)
                 if not visibles:
                     return
@@ -1732,17 +1740,16 @@ class Gestor(tk.Tk):
                                         lambda _: fase_duplicados.set("Selección aplicada. Vuelve a abrir RetroBat para verla."),
                                         "Guardando las versiones visibles…")
                 return
-            conservar, retirar = plan_duplicados(grupos, marcadas)
+            conservar, retirar = plan_duplicados([grupo], marcadas)
             if not retirar:
                 return
             rutas = {entrada.ruta for entrada in retirar}
-            afectados = sum(any(entrada.ruta in rutas for entrada in grupo.entradas) for grupo in grupos)
             retirar_texto = "\n".join(f"• {x.sistema.nombre}: {x.ruta}" for x in retirar[:8])
             if len(retirar) > 8:
                 retirar_texto += f"\n… y {len(retirar) - 8} más."
             if not messagebox.askyesno(
                 "Retirar copias con respaldo",
-                f"Se aplicarán las decisiones de {afectados} grupos y se conservarán {len(conservar)} copias.\n\n"
+                f"Se aplicará la selección de «{grupo.nombre}» y se conservarán {len(conservar)} copias.\n\n"
                 f"Se retirarán {len(retirar)} entradas:\n{retirar_texto}\n\n"
                 "Las entradas se guardarán en un respaldo. En Windows solo se retira el acceso directo.",
                 parent=ventana,
@@ -1761,9 +1768,10 @@ class Gestor(tk.Tk):
                     cargar_lista()
                 messagebox.showinfo("Respaldo creado",
                                     f"{len(retirar)} copias retiradas de RetroBat.\n\nRespaldo: {respaldo}",
-                                    parent=self)
+                                    parent=ventana)
 
-            self.ejecutar(lambda: retirar_entradas(raiz, conservar, retirar), terminar, "Retirando copias con respaldo…")
+            ejecutar_en_ventana(lambda: retirar_entradas(raiz, conservar, retirar), terminar,
+                                "Retirando copias con respaldo…")
 
         def restaurar():
             if self.ocupado:
@@ -1785,13 +1793,13 @@ class Gestor(tk.Tk):
 
             self.ejecutar(lambda: restaurar_respaldo(raiz, Path(carpeta)), terminar, "Restaurando archivos…")
 
-        aplicar = ttk.Button(acciones, text="Aplicar selección…", command=aplicar_lote)
+        aplicar = ttk.Button(acciones, text="Aplicar selección…", command=aplicar_grupo)
         aplicar.pack(side="left", padx=(0, 6))
         probar = ttk.Button(acciones, text="Probar grupo MAME", command=probar_grupo, state="disabled")
         probar.pack(side="left", padx=(0, 6))
         revisar = ttk.Button(acciones, text="Revisar dependencias", command=revisar_grupo, state="disabled")
         revisar.pack(side="left", padx=(0, 6))
-        tabla.bind("<<TreeviewSelect>>", habilitar_prueba)
+        tabla.bind("<<TreeviewSelect>>", actualizar_decisiones)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")
         tabla.bind("<Button-1>", marcar_casilla)

@@ -108,6 +108,76 @@ class PruebasRepetidosMame(unittest.TestCase):
         b = self.entrada("snes", "dos/juego.zip")
         self.assertEqual(plan_duplicados([Grupo("juego", "Nombre", (a, b))], {a.ruta}), ([a], [b]))
 
+    def test_excluye_metadatos_appledouble_y_protege_imagen_con_descriptor(self):
+        from dataclasses import replace
+        from gestor_duplicados import buscar_duplicados
+
+        cue = self.entrada("saturn", "Sonic.cue")
+        iso = self.entrada("saturn", "Sonic.iso")
+        auxiliar = self.entrada("saturn", "._Sonic.cue")
+        auxiliar.ruta.write_bytes(bytes.fromhex("00051607") + b"metadatos")
+        sistema = replace(cue.sistema, extensiones=frozenset({".cue", ".iso"}))
+        grupo, = buscar_duplicados({"saturn": sistema}, lambda *_: None)
+        self.assertEqual({e.ruta for e in grupo.entradas}, {cue.ruta, iso.ruta})
+        self.assertEqual(plan_duplicados([grupo], {iso.ruta}), ([], []))
+        with self.assertRaisesRegex(ValueError, "archivos asociados"):
+            retirar_entradas(self.raiz, [cue], [iso])
+        self.assertTrue(cue.ruta.exists() and iso.ruta.exists() and auxiliar.ruta.exists())
+
+    def test_ventana_aplica_solo_el_grupo_seleccionado(self):
+        import runpy
+        import tkinter as tk
+        from tkinter import ttk
+        from unittest.mock import patch
+
+        gestor = runpy.run_path(str(Path(__file__).with_name("gestor-retrobat.pyw")))["Gestor"]
+        try:
+            app = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(str(error))
+        app.withdraw()
+        self.addCleanup(app.destroy)
+        app.ocupado = False
+        app.diagnosticos_mame = {}
+        app.preferencias = self.raiz / "preferencias.json"
+        app.ejecutar = lambda tarea, fin, *_, **__: fin(tarea())
+        grupos = [Grupo(nombre, "Nombre", (self.entrada("snes", f"{nombre}.zip"),
+                                         self.entrada("nes", f"{nombre}.zip"))) for nombre in ("Otro", "CrossFire")]
+
+        def controles(padre):
+            for hijo in padre.winfo_children():
+                yield hijo
+                yield from controles(hijo)
+
+        gestor.gestionar_duplicados(app, self.raiz, grupos)
+        tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+        aplicar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Aplicar selección…")
+        self.assertTrue(aplicar.instate(["disabled"]))
+        for padre in tabla.get_children():
+            fila = tabla.get_children(padre)[0]
+            tabla.focus(fila)
+            tabla.selection_set(fila)
+            tabla.focus_force()
+            app.update()
+            tabla.event_generate("<space>")
+            app.update()
+        with patch("tkinter.messagebox.askyesno", return_value=True) as confirmar, patch("tkinter.messagebox.showinfo"):
+            aplicar.invoke()
+        self.assertIn("CrossFire", confirmar.call_args.args[1])
+        self.assertNotIn("Otro", confirmar.call_args.args[1])
+        self.assertFalse(grupos[1].entradas[1].ruta.exists())
+        self.assertTrue(all(e.ruta.exists() for e in grupos[0].entradas))
+
+    def test_no_retira_una_carpeta_que_contiene_el_archivo_marcado(self):
+        archivo = self.entrada("teknoparrot", "ChaosBreaker.teknoparrot/Chaos Breaker.zip")
+        ruta = archivo.ruta.parent
+        carpeta = Entrada(archivo.sistema, ruta, ruta, marca_archivo(ruta))
+        grupo = Grupo("Chaos Breaker", "Nombre", (archivo, carpeta))
+        self.assertEqual(plan_duplicados([grupo], {archivo.ruta}), ([], []))
+        with self.assertRaisesRegex(ValueError, "carpeta de juego"):
+            retirar_entradas(self.raiz, [archivo], [carpeta])
+        self.assertTrue(archivo.ruta.exists())
+
     def test_colecciones_prefieren_la_copia_probada_con_el_mismo_nombre_en_otra_carpeta(self):
         from gestor_categorias import Juego, agrupar
         a = self.entrada("mame", "uno/juego.zip")

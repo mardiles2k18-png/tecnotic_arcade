@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 77.** «Aplicar selección» afecta solo al grupo seleccionado. Los discos con descriptores y las carpetas de juegos quedan protegidos en el retiro de duplicados. Se excluyen del inventario de duplicados los metadatos AppleDouble confirmados por su cabecera. Las pruebas cubren dos grupos marcados, el par CUE/ISO de Saturn y una carpeta de TeknoParrot que contiene el archivo marcado.
+
 **Gestor 76.** «Aplicar selección» deja visibles las versiones marcadas del grupo activo con MAME y oculta las demás en el catálogo de RetroBat. Las ROMs quedan disponibles como dependencias. Marcar todas y aplicar vuelve a mostrarlas. El progreso y los errores aparecen en la ventana de duplicados. Se verificó la operación y su reversión con un grupo mixto de MAME y CPS-I.
 
 **Duplicados de MAME (07-12-2026).** La casilla «Conservar» acepta elecciones manuales en grupos mixtos, como 1941 de MAME y CPS-I. El Gestor recuerda la elección por instalación y muestra el resultado de arranque aparte. Las otras copias del grupo conservan la protección contra el retiro por lote, ya que pueden incluir archivos que necesita otro juego. La prueba de la ventana verifica que la elección se recupera al volver a abrirla.

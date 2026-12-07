@@ -188,6 +188,13 @@ def buscar_duplicados(sistemas, informar):
         for entrada in leer_entradas(sistema):
             if entrada.ruta in por_archivo:
                 continue
+            if entrada.ruta.name.startswith("._") and entrada.ruta.is_file():
+                try:
+                    with entrada.ruta.open("rb") as auxiliar:
+                        if auxiliar.read(4) == b"\x00\x05\x16\x07":
+                            continue
+                except OSError:
+                    pass
             por_archivo[entrada.ruta] = entrada
             titulo = clave_titulo(entrada.ruta.stem)
             if titulo:
@@ -293,10 +300,29 @@ def plan_duplicados(grupos, marcadas):
         if any(entrada.sistema.es_mame for entrada in grupo.entradas):
             continue
         protegidas = [entrada for entrada in grupo.entradas if entrada.ruta in marcadas]
-        if protegidas and len(protegidas) < len(grupo.entradas):
+        if (protegidas and len(protegidas) < len(grupo.entradas)
+                and not motivo_retiro_duplicados(grupo.entradas)):
             conservar.extend(protegidas)
             retirar.extend(entrada for entrada in grupo.entradas if entrada.ruta not in marcadas)
     return conservar, retirar
+
+
+def motivo_retiro_duplicados(entradas):
+    """Protege el juego completo cuando una fila representa una pieza o una carpeta."""
+    for entrada in entradas:
+        ruta = entrada.ruta
+        try:
+            if ruta.is_dir():
+                return f"{ruta.name} es una carpeta de juego. Revísala como un conjunto."
+            if entrada.sistema.identificador != "windows" and requiere_importacion_manual(ruta):
+                return f"{ruta.name} tiene archivos asociados. Revisa el juego completo."
+            if ruta.suffix.casefold() in {".iso", ".chd"} and any(
+                    otra.suffix.casefold() in {".cue", ".gdi", ".ccd", ".toc", ".mds", ".m3u", ".m3u8"}
+                    for otra in ruta.parent.iterdir()):
+                return f"{ruta.name} puede ser parte de un disco o una lista con archivos asociados."
+        except OSError:
+            return f"No se pudieron verificar los archivos asociados a {ruta.name}."
+    return None
 
 
 def recomendar_duplicados_arcade(raiz, grupo, conservar, informar, *, diagnosticos):
@@ -543,12 +569,10 @@ def retirar_entradas(raiz, conservar, retirar):
         raise ValueError("Una misma copia figura como conservada y retirada.")
     for entrada in (*conservar, *retirar):
         validar_entrada(raiz, entrada)
-    rutas = list(elegidas)
-    for entrada in retirar:
-        ruta = entrada.ruta
-        if entrada.sistema.identificador != "windows" and requiere_importacion_manual(ruta):
-            raise ValueError(f"{ruta.name} tiene un formato con archivos asociados. Revísalo manualmente.")
-    return guardar_respaldo(raiz, sorted(set(rutas)), mover=True)
+    motivo = motivo_retiro_duplicados((*conservar, *retirar))
+    if motivo:
+        raise ValueError(motivo)
+    return guardar_respaldo(raiz, sorted(elegidas), mover=True)
 
 
 def se_puede_reemplazar(comparacion):
