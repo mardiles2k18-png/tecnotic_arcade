@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Pendientes y Decididos del Gestor 78
+- Hecho: marcar una copia mueve su grupo a «Decididos» y conserva la elección tras volver a buscar. Si se quitan todas las marcas, el grupo vuelve a «Pendientes». Aplicar la selección sigue siendo una acción aparte.
+- Verificado: pruebas de persistencia en la ventana, importación de marcas previas de MAME, edición y vuelta a pendientes. Siguen válidas las 21 rutas marcadas en D:. Se compiló un portable local del commit `d6d12e6`.
+- Pendiente: GitHub mantiene la compilación oficial en cola (`47899748338`). Una vez publicada, verificar el actualizador desde la 77 y sustituir el acceso del Escritorio.
+
 ## 2026-12-07 — Codex · Gestor 77 aplica solo el grupo seleccionado
 - El intento de aplicar CrossFire en la 76 se detuvo por un archivo de Sonic 3D Blast que pertenecía a otro grupo marcado. Se limitó la operación al grupo activo y se protegieron discos con varias piezas y carpetas de juegos.
 - Verificado: los archivos de CrossFire de Mega Drive y NES y las piezas de Sonic siguen en D:. Pasaron las pruebas del cambio y GitHub publicó el portable de `e219db8`. El primer intento de actualización rechazó una descarga cuya huella no coincidía. La descarga directa y el reintento con el actualizador de la 76 coincidieron con el SHA-256 oficial. Quedó el acceso de la 77 en el Escritorio.

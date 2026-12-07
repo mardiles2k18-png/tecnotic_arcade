@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 78 (07-12, prueba local):** la ventana abre en «Pendientes» y pasa los grupos marcados a «Decididos». Las marcas se guardan por instalación y se recuperan las de MAME de versiones anteriores. Se verificaron 21 rutas con marcas anteriores en D:, incluida 1941. Portable de prueba en `dist/prueba-duplicados-78/`. El código está respaldado en `d6d12e6` y la [compilación oficial](https://github.com/mardiles2k18-png/tecnotic_arcade/actions/runs/47899748338) sigue en cola. Tras publicarse queda verificar el salto de 77 a 78 y actualizar el acceso del Escritorio.
+
 - **Gestor 77 (07-12):** publicado. «Aplicar selección» afecta solo al grupo seleccionado. Se protegen las carpetas de juegos y las piezas que forman un disco, como el CUE y el ISO de Sonic 3D Blast. Los metadatos AppleDouble confirmados dejan de aparecer como posibles duplicados. Se verificaron la compilación de GitHub, el salto de 76 a 77 con el actualizador y el acceso en el Escritorio. [Portable 77](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-77-e219db8)
 
 - **Gestor 76 (07-12):** publicado. En un grupo de duplicados con MAME, «Aplicar selección» deja visibles las versiones marcadas y oculta las otras sin mover los ZIP. Marcar todas y aplicar las muestra de nuevo. El progreso y los errores aparecen en la misma ventana. Se verificó la operación en una copia aislada de 1941 de MAME y CPS-I, el salto de 75 a 76 con el actualizador y el acceso nuevo del Escritorio. [Portable 76](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-76-92adb48)
