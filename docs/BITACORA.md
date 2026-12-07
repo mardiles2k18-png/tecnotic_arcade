@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Cierre con el Gestor 80
+- Entregado: el botón de apartado está en Diagnóstico arcade y el cuadro de resultados reserva espacio para sus botones. Pasaron las pruebas del Gestor, se publicó la 80 y quedó verificada la actualización desde la 79 y su acceso del Escritorio.
+- Para retomar: usar el Gestor 80 para verificar el apartado desde la lista real de MAME. Ace Driver tiene una pieza de dispositivo faltante y Rival Schools tiene dos archivos faltantes de su propio ZIP. La revisión de las capturas no movió estos juegos.
+- Turno libre. El código está en `codex/gestor-arcade-33` y el portable oficial en `dist/`.
+
 ## 2026-12-07 — Codex · Gestor 80 muestra el botón de apartado en Diagnóstico arcade
 - Hecho: se añadió «Apartar juegos sin funcionar» a la lista de diagnóstico. Revisa solo los juegos seleccionados y confirma su nombre antes de moverlos. La barra de botones del resultado mantiene su altura.
 - Verificado: pruebas de selección, diseño del cuadro y reparación. GitHub publicó desde `1b082cd`; se probó la actualización de 79 a 80 y el acceso quedó en el Escritorio. No se movieron los ZIP de las capturas.

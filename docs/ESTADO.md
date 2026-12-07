@@ -5,7 +5,7 @@
 
 ## En qué estamos
 
-- **Gestor 80 (07-12):** publicado y disponible en el Escritorio. Se puede apartar una selección desde la ventana principal de Diagnóstico arcade y los botones de la ventana de resultados quedan visibles. Se comprobó el salto de 79 a 80 con el actualizador. [Portable 80](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-80-1b082cd)
+- **Gestor 80 (07-12):** publicado y disponible en el Escritorio. Se puede apartar una selección desde la ventana principal de Diagnóstico arcade y los botones de la ventana de resultados quedan visibles. Se comprobó el salto de 79 a 80 con el actualizador. En MAME, Ace Driver sigue pendiente de `c74.bin` y Rival Schools de `jste_04.2h` y `cp06` en su propio ZIP. [Portable 80](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-80-1b082cd)
 
 - **Gestor 79 (07-12):** publicado y disponible en el Escritorio. Tras una reparación, «Apartar juegos sin funcionar» mueve las ROM incompletas aptas a `roms/Sin funcionar/<sistema>` y deja un CSV. En D: se apartaron `mtwins.zip`, `nemo.zip` y `wof.zip` de CPS-I, con huellas idénticas y 25 archivos restantes en el inventario activo. El informe quedó en `D:/RetroBat/roms/Sin funcionar/cps1/Informe-20261207-165835-f096a9bd.csv`. Se verificó el salto de 77 a 79. Esta versión incluye «Pendientes» y «Decididos» de la 78. [Portable 79](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-79-1e2a601)
 
@@ -86,7 +86,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-1. Abrir RetroBat en D: y comprobar que Mega Twins, Nemo y Warriors of Fate ya no aparecen en CPS-I. Usar el [informe histórico de 17 juegos](informes/2026-12-07-arcade-cps-sin-reparar.md) para identificar reemplazos.
+1. Probar el botón de apartado del Gestor 80 en MAME con un juego que siga incompleto. En D: queda por confirmar también que Mega Twins, Nemo y Warriors of Fate ya no aparezcan en el menú de CPS-I. Usar el [informe histórico de 17 juegos](informes/2026-12-07-arcade-cps-sin-reparar.md) para identificar reemplazos.
 2. Continuar con **Diagnóstico arcade → Reparar piezas** en CPS2 y CPS3. Probar los juegos reparados y apartar solo los que el Gestor confirme que siguen incompletos. Seguir con MAME, NAOMI 2 y Atomiswave. El diagnóstico anterior de MAME quedó en `dist/Diagnostico-MAME-523.csv`.
 3. Completar los nombres, categorías y fichas de Windows del [informe de la Biblioteca](informes/2026-12-07-juegos-windows-sin-informacion.html). Luego repetir la búsqueda de fichas e imágenes en RetroBat.
 4. Probar la migración y la restauración con la biblioteca real. Validar en un PC limpio la instalación de RetroBat y sus complementos de Windows. Revisar el [PR #4](https://github.com/mardiles2k18-png/tecnotic_arcade/pull/4), que conserva la entrega del portable 40.
