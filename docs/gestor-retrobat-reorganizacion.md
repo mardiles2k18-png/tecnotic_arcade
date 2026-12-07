@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 79.** Después de reparar piezas, «Apartar juegos sin funcionar» mueve los ZIP que siguen incompletos a `roms/Sin funcionar/<sistema>` y guarda un CSV con nombre, piezas faltantes y rutas. Conserva la estructura de subcarpetas. Deja en su lugar las ROM que pueden aportar piezas a otros juegos instalados o tienen discos asociados. El informe y las ROM ya apartadas se mantienen al repetir el proceso.
+
 **Gestor 78.** La ventana de duplicados abre en «Pendientes». Al marcar una copia, todo su grupo pasa a «Decididos», donde se pueden cambiar las marcas o aplicar la selección. Quitar todas las marcas devuelve el grupo a «Pendientes». Se recuerdan las decisiones por instalación, incluidas las de MAME guardadas en versiones anteriores. Marcar una copia solo guarda la elección.
 
 **Gestor 77.** «Aplicar selección» afecta solo al grupo seleccionado. Los discos con descriptores y las carpetas de juegos quedan protegidos en el retiro de duplicados. Se excluyen del inventario de duplicados los metadatos AppleDouble confirmados por su cabecera. Las pruebas cubren dos grupos marcados, el par CUE/ISO de Saturn y una carpeta de TeknoParrot que contiene el archivo marcado.

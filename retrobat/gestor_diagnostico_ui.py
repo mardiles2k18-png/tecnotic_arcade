@@ -322,7 +322,7 @@ class PanelDiagnostico(tk.Toplevel):
                 messagebox.showerror(self.title(), str(error), parent=self)
 
     def reparar(self):
-        if self.gestor.ocupado:
+        if self.gestor.ocupado or self.trabajando:
             return
         ids = self.tabla.selection() or self.tabla.get_children()
         if not ids:
@@ -343,12 +343,16 @@ class PanelDiagnostico(tk.Toplevel):
             if carpeta:
                 extras.append(Path(carpeta))
 
+        from gestor_sin_funcionar import apartar_sin_funcionar, revisar_sin_funcionar
+
+        sistema = self.sistema
+
         def trabajar(informar):
             catalogo = self.cargar_catalogo(informar)
-            piezas = gestor_piezas.reparar_juegos(self.raiz, self.sistema, rutas, catalogo, informar,
+            piezas = gestor_piezas.reparar_juegos(self.raiz, sistema, rutas, catalogo, informar,
                                                   extras=extras, cancelar=self.cancelar)
             alternativos = []
-            if self.sistema == "mame":
+            if not self.cancelar.is_set() and sistema == "mame":
                 con_falta = {j.casefold() for p in piezas if p.estado in ("Falta", "Incompleta", "Dañada")
                              for j in p.juegos}
                 candidatos = [r for r in rutas if r.stem.casefold() in con_falta]
@@ -358,10 +362,15 @@ class PanelDiagnostico(tk.Toplevel):
                         alternativos = [r for r in candidatos if gestor_piezas.funciona_con_fbneo(self.raiz, r, fb)]
                     except (OSError, ValueError):
                         alternativos = []  # Sin catálogo de FBNeo no se sugiere el cambio.
-            return piezas, alternativos
+            casos = []
+            if not self.cancelar.is_set():
+                informar(0, None, "Verificando qué juegos siguen incompletos…")
+                alternativas = set(alternativos)
+                casos = revisar_sin_funcionar(self.raiz, sistema, [ruta for ruta in rutas if ruta not in alternativas], catalogo)
+            return piezas, alternativos, casos, catalogo
 
         def terminar(datos):
-            piezas, alternativos = datos
+            piezas, alternativos, casos, catalogo = datos
             self.cache.clear()
             self.resultados.clear()
             if not self.winfo_exists():
@@ -372,7 +381,38 @@ class PanelDiagnostico(tk.Toplevel):
                 texto += (f"\n\n{len(alternativos)} juego(s) con piezas pendientes en MAME están completos "
                           "para FinalBurn Neo: " + ", ".join(r.stem for r in alternativos[:12])
                           + ("…" if len(alternativos) > 12 else ""))
-            InformePiezas(self, texto)
+            aptos = [caso for caso in casos if not caso.proteccion]
+            protegidos = [caso for caso in casos if caso.proteccion]
+            if protegidos:
+                texto += "\n\nSe quedan en su carpeta:\n" + "\n".join(
+                    f"• {c.nombre} ({c.ruta.name}): {c.proteccion}" for c in protegidos)
+
+            def apartar(ventana):
+                if self.gestor.ocupado or self.trabajando:
+                    return
+                if not messagebox.askyesno("Apartar juegos sin funcionar",
+                                          f"¿Mover {len(aptos)} juegos a roms/Sin funcionar/{sistema}?\n\n"
+                                          "Quedarán fuera del menú de RetroBat y se guardará un informe con sus nombres y piezas faltantes.",
+                                          parent=ventana):
+                    return
+
+                def apartado(resultado):
+                    movidos, informe = resultado
+                    if ventana.winfo_exists():
+                        ventana.destroy()
+                    if self.winfo_exists():
+                        retirados = set(movidos)
+                        self.juegos = [ruta for ruta in self.juegos if ruta not in retirados]
+                        self.resultados.clear()
+                        self.filtrar()
+                    self.gestor.cargar_sistemas()
+                    padre = self if self.winfo_exists() else self.gestor
+                    messagebox.showinfo("Juegos sin funcionar", f"{len(movidos)} juegos apartados.\n\nInforme: {informe}", parent=padre)
+
+                self.gestor.ejecutar(lambda: apartar_sin_funcionar(self.raiz, sistema, casos, catalogo), apartado,
+                                     "Apartando juegos sin funcionar…", padre_dialogos=ventana)
+
+            InformePiezas(self, texto, apartar=apartar if aptos else None)
             if alternativos and messagebox.askyesno(
                     self.title(), f"¿Copiar esos {len(alternativos)} juegos al sistema FinalBurn Neo para jugarlos "
                     "desde ahí? El original se queda en MAME.", parent=self):
@@ -388,7 +428,7 @@ class PanelDiagnostico(tk.Toplevel):
 
 
 class InformePiezas(tk.Toplevel):
-    def __init__(self, padre, texto):
+    def __init__(self, padre, texto, *, apartar=None):
         super().__init__(padre)
         self.title("Resultado de la reparación")
         self.geometry("760x420")
@@ -401,6 +441,8 @@ class InformePiezas(tk.Toplevel):
         botones = ttk.Frame(marco)
         botones.pack(fill="x", pady=(8, 0))
         ttk.Button(botones, text="Guardar informe…", command=lambda: self.guardar(texto)).pack(side="left")
+        if apartar:
+            ttk.Button(botones, text="Apartar juegos sin funcionar…", command=lambda: apartar(self)).pack(side="left", padx=6)
         ttk.Button(botones, text="Cerrar", command=self.destroy).pack(side="right")
 
     def guardar(self, texto):

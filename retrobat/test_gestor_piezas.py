@@ -61,10 +61,57 @@ class PruebasPiezas(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.raiz = Path(self.dir.name) / "RetroBat"
         (self.raiz / "bios").mkdir(parents=True)
+        self.raiz = self.raiz.resolve()
         self.cat = gp.leer_catalogo_xml(io.BytesIO(XML.encode()))
 
     def tearDown(self):
         self.dir.cleanup()
+
+    def test_aparta_solo_juego_incompleto_y_emite_informe_por_sistema(self):
+        from unittest.mock import patch
+        from gestor_sin_funcionar import revisar_sin_funcionar, apartar_sin_funcionar
+
+        base = self.raiz / "roms" / "mame"
+        padre = zip_con(base / "padre.zip", {"otro.bin": b"incompleto"})
+        hijo = zip_con(base / "Lucha" / "hijo.zip", {"otro.bin": b"incompleto"})
+        desconocido = zip_con(base / "otro.zip", {"h.bin": HIJO})
+        contenido = hijo.read_bytes()
+        rutas = [padre, hijo, desconocido]
+        casos = revisar_sin_funcionar(self.raiz, "mame", rutas, self.cat)
+        self.assertTrue(casos[0].proteccion)
+        self.assertEqual(casos[1].nombre, "Hijo")
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            movidos, informe = apartar_sin_funcionar(self.raiz, "mame", casos, self.cat)
+        destino = self.raiz / "roms" / "Sin funcionar" / "mame" / "Lucha" / "hijo.zip"
+        self.assertEqual(movidos, [hijo.resolve()])
+        self.assertTrue(padre.exists() and desconocido.exists())
+        self.assertFalse(hijo.exists())
+        self.assertEqual(destino.read_bytes(), contenido)
+        self.assertEqual(informe.parent, destino.parent.parent)
+        texto = informe.read_text(encoding="utf-8-sig")
+        self.assertIn("Hijo", texto)
+        self.assertIn("h.bin", texto)
+        self.assertIn("roms/Sin funcionar/mame/Lucha/hijo.zip", texto)
+
+    def test_mover_no_sobrescribe_una_copia_ni_usa_un_diagnostico_obsoleto(self):
+        from unittest.mock import patch
+        from gestor_sin_funcionar import revisar_sin_funcionar, apartar_sin_funcionar
+
+        base = self.raiz / "roms" / "mame"
+        hijo = zip_con(base / "hijo.zip", {"otro.bin": b"incompleto"})
+        casos = revisar_sin_funcionar(self.raiz, "mame", [hijo], self.cat)
+        archivado = zip_con(self.raiz / "roms" / "Sin funcionar" / "mame" / "hijo.zip", {"anterior.bin": b"previo"})
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            movidos, informe = apartar_sin_funcionar(self.raiz, "mame", casos, self.cat)
+            self.assertFalse(movidos)
+            self.assertIn("ya existe", informe.read_text(encoding="utf-8-sig").casefold())
+            zip_con(hijo, {"h.bin": HIJO, "p.bin": PADRE, "euro.bin": BIOS_A})
+            movidos, informe = apartar_sin_funcionar(self.raiz, "mame", casos, self.cat)
+            self.assertFalse(movidos)
+            self.assertIn("cambió", informe.read_text(encoding="utf-8-sig"))
+        self.assertTrue(hijo.exists())
+        with ZipFile(archivado) as archivo:
+            self.assertEqual(archivo.namelist(), ["anterior.bin"])
 
     def test_catalogo_excluye_merge_nodump_y_bios_no_predeterminada(self):
         self.assertEqual([r[0] for r in self.cat["neo"]["r"]], ["euro.bin"])

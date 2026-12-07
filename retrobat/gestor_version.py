@@ -1,6 +1,6 @@
 """Identidad compartida del Gestor y su ejecutable portable."""
 
 NOMBRE = "Gestor Arcade Tecnoticis"
-VERSION = 78
+VERSION = 79
 TITULO = f"{NOMBRE} {VERSION}"
 NOMBRE_PORTABLE = TITULO.replace(" ", "-")
