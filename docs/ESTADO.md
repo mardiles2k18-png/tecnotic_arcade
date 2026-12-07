@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Validado en la máquina arcade (07-12):** Mauricio confirmó que RetroBat abre desde la bienvenida, que el PIN permite volver al escritorio de Windows y que las categorías muestran sus juegos, logos y fondos.
+
 - **Gestor 74 (07-12):** publicado, con la huella verificada y el acceso en el Escritorio. **Diagnóstico arcade → Reparar piezas** ahora también rehace el ZIP del propio juego cuando es de otra versión del emulador (el error de FBNeo «missing files for THIS VERSION»). Usa chips verificados de otros archivos y deja un respaldo. Marvel vs. Capcom quedó reparado en D: (10 versiones) y FBNeo lo abre. Después se repararon todos los de CPS1 a CPS3 del disco D:. Ahora funcionan 25/28 de CPS1, 42/228 de CPS2 y 3/5 de CPS3. **Falta:** conseguir los sets actuales de 17 juegos sin ninguna versión jugable (lista en `docs/informes/2026-12-07-arcade-cps-sin-reparar.md`). A la mayoría les falta solo la llave `.key` de CPS2. [Portable 74](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-74-491b9a3)
 - **Gestor 73 (07-12):** publicado, con la huella verificada y el acceso en el Escritorio. En la Biblioteca se agregaron cuatro funciones. (1) «Asignar categoría…»: lista para marcar a mano una o varias categorías de uno o varios juegos; la elección manda, se escribe como género y ofrece activar las categorías apagadas. (2) Al pulsar Actualizar, los juegos nuevos entran solos en las categorías activas. En `D:\RetroBat` ya entraron 11 de Windows, entre ellos Metal Slug XX en «Metal Slug». (3) «Corregir nombre…»: propone un nombre limpio y renombra el archivo, que es lo que busca el scraper (en arcade solo el nombre visible). (4) «Informe de juegos sin información…»: CSV y documento con lo que falta, la razón probable y el nombre sugerido. Informe de Windows: `docs/informes/2026-12-07-juegos-windows-sin-informacion.html` (17 juegos). «DiscContentPC» es Mortal Kombat Komplete Edition. **Falta:** que Mauricio corrija nombres y categorías, vuelva a scrapear y luego haga el encargo a Creative Studio con lo que siga sin información. [Portable 73](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-73-5d6da4c)
 - **Gestor 72 (06-12):** publicado, con acceso verificado en el Escritorio. El 71 reparó los permisos de E: (marca `permisos-reparados.txt` = 1) y los 8 `.lnk` ya se leen. Pero todos apuntan a `D:\roms\windows\Lucha\...`, que no existe en E: ni en F:, y RetroBat lo muestra como «El usuario ha cancelado la operación». Causa: «Cargar sistemas» solo copiaba el juego a `library\windows` cuando el origen venía de «detectar» (`carpeta_externa`). Si la carpeta se elegía a mano, creaba un acceso al disco original. Ahora todo juego de fuera de RetroBat se copia completo (`fuera_de_retrobat`). Los que ya tenían acceso sin copia aparecen como «En RetroBat sin copiar · listo para copiar» y `copiar_y_reemplazar_acceso` los copia y corrige su `.lnk`. Migrar sigue sin copiar los accesos directos, pero ahora indica que se use Cargar sistemas. Commit 63e9c7e. **Falta:** en el PC que tenga el disco D: con los juegos, usar Cargar sistemas → Windows eligiendo `D:\roms\windows\Lucha` (y `beat 'em up`). [Portable 72](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-72-63e9c7e)
@@ -72,7 +74,7 @@ El [estado general del ecosistema](https://github.com/mardiles2k18-png/tecnotic_
 
 ## Próximos pasos
 
-0. Conectar el disco E:, abrir el Gestor 71 (Revisar juegos corrige las categorías vacías) y, en Configurar RetroBat → Categorías, pulsar «Revisar juegos». Activar las sagas, guardar y aceptar «Agregar gráficas». Abrir RetroBat y revisar logos y fondos en Tecnotics Reload. Si algo no aparece, mirar `es_log.txt` («could not find file»).
+0. Conseguir archivos compatibles para los 17 juegos de CPS1 a CPS3 que aún no tienen ninguna versión jugable. Ver la [lista de juegos pendientes](informes/2026-12-07-arcade-cps-sin-reparar.md).
 
 0. En el arcade: abrir el Gestor 62 (se actualiza solo), confirmar que ya no aparece el aviso de ms-gamingoverlay y usar **Biblioteca → Diagnóstico arcade… → Reparar piezas…** en MAME, CPS2, NAOMI 2 y Atomiswave. Probar los juegos reparados y los copiados a FBNeo.
 
@@ -80,10 +82,10 @@ Revisar dist/Diagnostico-MAME-523.csv. Priorizar los cinco fallos detectados con
 
 1. Probar **Migrar RetroBat** del Gestor 59 con la biblioteca real. Verificar que aparecen las categorías de MAME, copiar una categoría con juegos elegidos y comprobar que abren en RetroBat. Revisar el ZIP padre y las BIOS si algún juego de un set dividido no arranca. Repetir el respaldo de `E:\RetroBat` en `C:\Sistemas Retrobat` y revisar la bitácora y el disco E: si vuelven los errores del 26 de noviembre.
 2. Probar la instalación de RetroBat desde el Gestor 59 en un PC limpio y **Complementos de Windows** en el arcade con internet y tras revisión humana. Confirmar el resultado, reiniciar si se solicita y abrir juegos de Windows desde RetroBat.
-3. Validar RetroBat en el equipo real. Revisar Fighting y Vertical Arcade en el menú principal (sin duplicados, rutas reconocidas y juegos sin estilo), la importación de intros y música, y los logos y pantallas de carga de los cuatro temas. Probar también importar y retirar un tema.
-4. Validar en el equipo dedicado el arranque, el PIN, la restauración del Modo arcade y la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
+3. Probar la importación de intros y música y la importación y retirada de temas. Revisar los logos y las pantallas de carga de las cuatro adaptaciones de temas.
+4. Validar en el equipo dedicado la restauración del Modo arcade y confirmar la edición de Windows. Probar la carga de juegos con TeknoParrot, el aviso de acceso denegado y si admite palanca y cruceta simultáneas.
 5. Revisar el PR #4 y verificar el paso de una versión anterior a la 41 desde el actualizador.
 
 ## Bloqueos o dudas abiertas
 
-Falta completar las pruebas en el arcade y revisar cómo se ven las cuatro adaptaciones en RetroBat.
+Quedan las pruebas específicas indicadas arriba, incluida la revisión visual de las cuatro adaptaciones en RetroBat.

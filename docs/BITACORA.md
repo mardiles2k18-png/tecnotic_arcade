@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Validación en la máquina arcade
+- Verificado por Mauricio: RetroBat abre desde la bienvenida, el PIN permite volver al escritorio de Windows y las categorías muestran sus juegos, logos y fondos.
+- Pendiente: recuperar los 17 juegos de CPS1 a CPS3 sin una versión jugable y completar la información de los juegos de Windows identificados en el informe del Gestor.
+
 ## 2026-12-07 — Claude · Gestor 74: juegos arcade de otra versión del emulador
 - Hecho: Marvel vs. Capcom (`D:\RetroBat\roms\cps2\mvsc.zip`) daba en FBNeo «one of your romsets is missing files for THIS VERSION»: le faltaban `mvsc.key` y el `mvce.04a` correcto (CRC 436c5a4e). Es un set de una versión anterior. Las piezas correctas estaban en `roms\mame\Lucha\mvsc.zip` (merged). El diagnóstico arcade solo revisaba piezas compartidas y daba estos juegos por completos. Ahora `gestor_piezas.revisar_propio` agrega la pieza «el propio juego» cuando al ZIP le faltan chips del catálogo, y `armar_propio` lo rehace con chips verificados de otros archivos, conserva el resto y deja un respaldo en `user\tecnotics-gestor\respaldos-piezas`. Si no hay chips, el informe explica que es un set de otra versión. Commit 491b9a3 en `codex/gestor-arcade-33` (también `claude/gestor-74`), release `retrobat-manager-preview-74-491b9a3`, portable en `dist/` con la huella verificada y el acceso 74 en el Escritorio.
 - Verificado: 319 pruebas pasaron y se omitieron 4 (3 nuevas). En D: se repararon las 10 versiones de mvsc. RetroArch con `fbneo_libretro.dll` abrió mvsc y mvscu: «No missing files, proceeding» e «Initialized driver».
