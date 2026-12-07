@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Gestor 79 aparta juegos que siguen incompletos
+- Hecho: se movieron Mega Twins, Nemo y Warriors of Fate fuera del sistema CPS-I activo de D:, a `roms/Sin funcionar/cps1`. El CSV de esa carpeta identifica nombres, faltantes y rutas. Se verificó que no se detectaron juegos del sistema dependientes de esos ZIP y que sus huellas no cambiaron.
+- Verificado: 25 archivos quedan en el inventario activo de CPS-I. La 79 se publicó desde `1e2a601`, pasó la verificación de GitHub Actions y se probó la actualización desde la 77 en un entorno aislado. Quedó el acceso de la 79 en el Escritorio.
+
 ## 2026-12-07 — Codex · Pendientes y Decididos del Gestor 78
 - Hecho: marcar una copia mueve su grupo a «Decididos» y conserva la elección tras volver a buscar. Si se quitan todas las marcas, el grupo vuelve a «Pendientes». Aplicar la selección sigue siendo una acción aparte.
 - Verificado: pruebas de persistencia en la ventana, importación de marcas previas de MAME, edición y vuelta a pendientes. Siguen válidas las 21 rutas marcadas en D:. Se compiló un portable local del commit `d6d12e6`.

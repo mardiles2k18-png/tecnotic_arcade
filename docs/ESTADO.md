@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 79 (07-12):** publicado y disponible en el Escritorio. Tras una reparación, «Apartar juegos sin funcionar» mueve las ROM incompletas aptas a `roms/Sin funcionar/<sistema>` y deja un CSV. En D: se apartaron `mtwins.zip`, `nemo.zip` y `wof.zip` de CPS-I, con huellas idénticas y 25 archivos restantes en el inventario activo. El informe quedó en `D:/RetroBat/roms/Sin funcionar/cps1/Informe-20261207-165835-f096a9bd.csv`. Se verificó el salto de 77 a 79. Esta versión incluye «Pendientes» y «Decididos» de la 78. [Portable 79](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-79-1e2a601)
+
 - **Gestor 78 (07-12, prueba local):** la ventana abre en «Pendientes» y pasa los grupos marcados a «Decididos». Las marcas se guardan por instalación y se recuperan las de MAME de versiones anteriores. Se verificaron 21 rutas con marcas anteriores en D:, incluida 1941. Portable de prueba en `dist/prueba-duplicados-78/`. El código está respaldado en `d6d12e6` y la [compilación oficial](https://github.com/mardiles2k18-png/tecnotic_arcade/actions/runs/47899748338) sigue en cola. Tras publicarse queda verificar el salto de 77 a 78 y actualizar el acceso del Escritorio.
 
 - **Gestor 77 (07-12):** publicado. «Aplicar selección» afecta solo al grupo seleccionado. Se protegen las carpetas de juegos y las piezas que forman un disco, como el CUE y el ISO de Sonic 3D Blast. Los metadatos AppleDouble confirmados dejan de aparecer como posibles duplicados. Se verificaron la compilación de GitHub, el salto de 76 a 77 con el actualizador y el acceso en el Escritorio. [Portable 77](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-77-e219db8)
