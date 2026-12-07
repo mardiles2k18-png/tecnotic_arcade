@@ -1485,9 +1485,15 @@ class Gestor(tk.Tk):
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="«Aplicar selección» afecta solo al grupo seleccionado. En grupos con MAME, las copias sin marcar "
-                 "se ocultan del menú y sus archivos se conservan. Marca todas para volver a mostrarlas.",
+            text="Al marcar una copia, el grupo pasa a «Decididos». Abre esa lista para cambiar las marcas o aplicar "
+                 "la selección del grupo. En grupos con MAME, las copias sin marcar se ocultan sin retirar sus archivos.",
         ).pack(fill="x")
+        opciones_vista = ttk.Frame(ventana, padding=(8, 0, 8, 6))
+        opciones_vista.pack(fill="x")
+        vista = tk.StringVar(ventana, value="pendientes")
+        titulos_vista = {clave: tk.StringVar(ventana) for clave in ("pendientes", "decididos")}
+        for clave, titulo in titulos_vista.items():
+            ttk.Radiobutton(opciones_vista, textvariable=titulo, value=clave, variable=vista).pack(side="left", padx=(0, 14))
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
         filtro = tk.StringVar(ventana)
@@ -1497,7 +1503,6 @@ class Gestor(tk.Tk):
         ttk.Label(filtros, textvariable=resumen).pack(side="right")
         fase_duplicados = tk.StringVar(ventana)
         ttk.Label(ventana, textvariable=fase_duplicados, padding=(8, 2)).pack(side="bottom", fill="x")
-        marcadas = set()
         acciones = ttk.Frame(ventana, padding=8)
         acciones.pack(side="bottom", fill="x")
         cuerpo = ttk.Frame(ventana, padding=(8, 0, 8, 0))
@@ -1529,29 +1534,46 @@ class Gestor(tk.Tk):
             entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
             for entrada in grupo.entradas
         }
-        clave_preferencia = "duplicados_mame_conservar"
-        instalacion = raiz.resolve().as_posix().casefold()
-        preferencias_mame = gestor_cargar_estilos.leer_preferencias(self.preferencias).get(clave_preferencia)
-        guardadas = preferencias_mame.get(instalacion) if isinstance(preferencias_mame, dict) else None
-        preferidas_mame = {ruta for ruta in guardadas if isinstance(ruta, str)} if isinstance(guardadas, list) else set()
+        clave_preferencia = "duplicados_conservar"
+        instalacion = raiz.as_posix().casefold()
 
         def clave_entrada(ruta):
             return ruta.relative_to(raiz).as_posix().casefold()
 
-        def seleccion_arcade(grupo):
-            return frozenset(e.ruta for e in grupo.entradas if clave_entrada(e.ruta) in preferidas_mame)
+        def preferencias_duplicados():
+            datos = gestor_cargar_estilos.leer_preferencias(self.preferencias)
+            actuales = datos.get(clave_preferencia)
+            actuales = dict(actuales) if isinstance(actuales, dict) else {}
+            anteriores = datos.get("duplicados_mame_conservar")
+            anteriores = anteriores if isinstance(anteriores, dict) else {}
+            guardadas = actuales.get(instalacion, anteriores.get(instalacion))
+            claves = {ruta for ruta in guardadas if isinstance(ruta, str)} if isinstance(guardadas, list) else set()
+            return actuales, claves
 
-        def guardar_preferidas(preferidas):
-            preferencias = gestor_cargar_estilos.leer_preferencias(self.preferencias).get(clave_preferencia)
-            preferencias = dict(preferencias) if isinstance(preferencias, dict) else {}
-            preferencias[instalacion] = sorted(preferidas)
+        _, claves_guardadas = preferencias_duplicados()
+        marcadas = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in claves_guardadas}
+
+        def seleccion_grupo(grupo):
+            return frozenset(e.ruta for e in grupo.entradas if e.ruta in marcadas)
+
+        def guardar_marcas(grupo, nuevas):
+            seleccion_anterior = seleccion_grupo(grupo)
+            preferencias, claves = preferencias_duplicados()
+            claves.difference_update(clave_entrada(ruta) for ruta in seleccion_anterior - nuevas)
+            claves.update(clave_entrada(ruta) for ruta in nuevas - seleccion_anterior)
+            preferencias[instalacion] = sorted(claves)
             try:
                 gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {clave_preferencia: preferencias})
             except OSError as error:
                 messagebox.showerror("Guardar versiones", f"No se pudo guardar la elección.\n\n{error}", parent=ventana)
                 return
-            preferidas_mame.clear()
-            preferidas_mame.update(preferidas)
+            marcadas.difference_update(seleccion_anterior)
+            marcadas.update(nuevas)
+            if bool(seleccion_anterior) == bool(nuevas):
+                actualizar_decisiones()
+            else:
+                fase_duplicados.set("Elección guardada en Decididos." if nuevas else "Grupo devuelto a Pendientes.")
+                cargar_lista()
 
         def actualizar_decisiones(*_):
             grupo_activo = grupo_seleccionado()
@@ -1566,7 +1588,6 @@ class Gestor(tk.Tk):
                 if entrada.ruta in rutas_protegidas:
                     prueba = diagnostico_entrada(self.diagnosticos_mame, entrada)
                     estado = prueba["estado"] if prueba else "sin_probar"
-                    marcada = clave_entrada(entrada.ruta) in preferidas_mame
                     decision = "Conservar" if marcada else "Protegida"
                     tabla.set(item, "arranque", {
                         "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
@@ -1576,7 +1597,7 @@ class Gestor(tk.Tk):
                     if grupo in recomendaciones:
                         elegidas, resultado = recomendaciones[grupo]
                         decision_revision, motivo_revision = resultado[entrada.ruta]
-                        if decision_revision == "No retirar" or seleccion_arcade(grupo) == elegidas:
+                        if decision_revision == "No retirar" or seleccion_grupo(grupo) == elegidas:
                             decision = decision_revision
                             motivo = " · ".join(filter(None, (motivo_revision, motivo)))
                 elif grupo == grupo_activo and motivo_proteccion:
@@ -1590,10 +1611,19 @@ class Gestor(tk.Tk):
 
         def cargar_lista(*_):
             consulta = clave_titulo(filtro.get())
+            actual = grupo_seleccionado()
+            padres_anteriores = list(por_grupo.values())
+            indice_anterior = padres_anteriores.index(actual) if actual in padres_anteriores else 0
+            mostrar_decididos = vista.get() == "decididos"
+            decididos = {grupo for grupo in grupos if seleccion_grupo(grupo)}
+            titulos_vista["pendientes"].set(f"Pendientes ({len(grupos) - len(decididos)})")
+            titulos_vista["decididos"].set(f"Decididos ({len(decididos)})")
             tabla.delete(*tabla.get_children())
             por_fila.clear()
             por_grupo.clear()
             for grupo in grupos:
+                if (grupo in decididos) != mostrar_decididos:
+                    continue
                 coincidencias = (grupo.nombre, *(entrada.ruta.stem for entrada in grupo.entradas),
                                  *(entrada.sistema.nombre for entrada in grupo.entradas))
                 if consulta and not any(consulta in clave_titulo(nombre) for nombre in coincidencias):
@@ -1607,19 +1637,21 @@ class Gestor(tk.Tk):
                         str(entrada.archivo) if entrada.archivo else "Destino no encontrado",
                     ))
                     por_fila[item] = entrada
+            if por_grupo and actual is not None:
+                padres = list(por_grupo)
+                fila = next((id_fila for id_fila in padres if por_grupo[id_fila] == actual),
+                            padres[min(indice_anterior, len(padres) - 1)])
+                tabla.selection_set(fila)
+                tabla.focus(fila)
+                tabla.see(fila)
             actualizar_decisiones()
 
         def alternar(item):
             if self.ocupado or item not in por_fila:
                 return
             ruta = por_fila[item].ruta
-            if ruta in rutas_protegidas:
-                guardar_preferidas(preferidas_mame ^ {clave_entrada(ruta)})
-            elif ruta in marcadas:
-                marcadas.remove(ruta)
-            else:
-                marcadas.add(ruta)
-            actualizar_decisiones()
+            grupo = por_grupo[tabla.parent(item)]
+            guardar_marcas(grupo, seleccion_grupo(grupo) ^ {ruta})
 
         def marcar_casilla(evento):
             item = tabla.identify_row(evento.y)
@@ -1640,11 +1672,7 @@ class Gestor(tk.Tk):
                 sistema = por_fila[item].sistema
                 grupo = por_grupo[tabla.parent(item)]
                 rutas = {entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema}
-                if por_fila[item].ruta in rutas_protegidas:
-                    guardar_preferidas(preferidas_mame | {clave_entrada(ruta) for ruta in rutas})
-                else:
-                    marcadas.update(rutas)
-                actualizar_decisiones()
+                guardar_marcas(grupo, seleccion_grupo(grupo) | rutas)
 
         def grupo_seleccionado():
             item = next(iter(tabla.selection()), "")
@@ -1656,7 +1684,7 @@ class Gestor(tk.Tk):
             arcade_activo = disponible and not self.ocupado
             probar.configure(state="normal" if arcade_activo else "disabled")
             revisar.configure(state="normal" if arcade_activo else "disabled")
-            pendiente = seleccion_arcade(grupo) if disponible else plan_duplicados([grupo], marcadas)[1] if grupo else []
+            pendiente = seleccion_grupo(grupo) if disponible else plan_duplicados([grupo], marcadas)[1] if grupo else []
             aplicar.configure(state="normal" if pendiente and not self.ocupado else "disabled")
             cantidad = f"{len(por_grupo)} de {len(grupos)} grupos" if len(por_grupo) != len(grupos) else f"{len(grupos)} grupos"
             estado = f"{len(pendiente)} marcadas en {grupo.nombre}" if disponible else f"{len(pendiente)} por retirar"
@@ -1680,7 +1708,7 @@ class Gestor(tk.Tk):
             grupo = grupo_seleccionado()
             if self.ocupado or not grupo:
                 return
-            elegidas = seleccion_arcade(grupo)
+            elegidas = seleccion_grupo(grupo)
 
             def terminar(resultado):
                 if ventana.winfo_exists():
@@ -1728,7 +1756,7 @@ class Gestor(tk.Tk):
             if grupo is None:
                 return
             if any(e.sistema.es_mame for e in grupo.entradas):
-                visibles = seleccion_arcade(grupo)
+                visibles = seleccion_grupo(grupo)
                 if not visibles:
                     return
                 nombres = "\n".join(f"• {e.sistema.nombre}: {e.ruta.name}" for e in grupo.entradas if e.ruta in visibles)
@@ -1805,6 +1833,7 @@ class Gestor(tk.Tk):
         tabla.bind("<Button-1>", marcar_casilla)
         tabla.bind("<space>", marcar_con_teclado)
         filtro.trace_add("write", cargar_lista)
+        vista.trace_add("write", cargar_lista)
         cargar_lista()
 
     def iniciar_panel_biblioteca(self, panel, *, solo_bios=False):

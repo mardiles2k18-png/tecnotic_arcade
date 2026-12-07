@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 78.** La ventana de duplicados abre en «Pendientes». Al marcar una copia, todo su grupo pasa a «Decididos», donde se pueden cambiar las marcas o aplicar la selección. Quitar todas las marcas devuelve el grupo a «Pendientes». Se recuerdan las decisiones por instalación, incluidas las de MAME guardadas en versiones anteriores. Marcar una copia solo guarda la elección.
+
 **Gestor 77.** «Aplicar selección» afecta solo al grupo seleccionado. Los discos con descriptores y las carpetas de juegos quedan protegidos en el retiro de duplicados. Se excluyen del inventario de duplicados los metadatos AppleDouble confirmados por su cabecera. Las pruebas cubren dos grupos marcados, el par CUE/ISO de Saturn y una carpeta de TeknoParrot que contiene el archivo marcado.
 
 **Gestor 76.** «Aplicar selección» deja visibles las versiones marcadas del grupo activo con MAME y oculta las demás en el catálogo de RetroBat. Las ROMs quedan disponibles como dependencias. Marcar todas y aplicar vuelve a mostrarlas. El progreso y los errores aparecen en la ventana de duplicados. Se verificó la operación y su reversión con un grupo mixto de MAME y CPS-I.

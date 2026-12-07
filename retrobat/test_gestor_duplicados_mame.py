@@ -153,7 +153,9 @@ class PruebasRepetidosMame(unittest.TestCase):
         tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
         aplicar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Aplicar selección…")
         self.assertTrue(aplicar.instate(["disabled"]))
-        for padre in tabla.get_children():
+        vista_decididos = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "decididos")
+        for nombre in ("Otro", "CrossFire"):
+            padre = next(fila for fila in tabla.get_children() if tabla.item(fila, "text") == nombre)
             fila = tabla.get_children(padre)[0]
             tabla.focus(fila)
             tabla.selection_set(fila)
@@ -161,12 +163,36 @@ class PruebasRepetidosMame(unittest.TestCase):
             app.update()
             tabla.event_generate("<space>")
             app.update()
+        self.assertFalse(tabla.get_children())
+        vista_decididos.invoke()
+        padre = next(fila for fila in tabla.get_children() if tabla.item(fila, "text") == "CrossFire")
+        tabla.selection_set(padre)
+        app.update()
         with patch("tkinter.messagebox.askyesno", return_value=True) as confirmar, patch("tkinter.messagebox.showinfo"):
             aplicar.invoke()
         self.assertIn("CrossFire", confirmar.call_args.args[1])
         self.assertNotIn("Otro", confirmar.call_args.args[1])
         self.assertFalse(grupos[1].entradas[1].ruta.exists())
         self.assertTrue(all(e.ruta.exists() for e in grupos[0].entradas))
+        app.winfo_children()[0].destroy()
+        gestor.gestionar_duplicados(app, self.raiz, grupos[:1])
+        tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+        self.assertFalse(tabla.get_children())
+        vista_decididos = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "decididos")
+        vista_decididos.invoke()
+        padre, = tabla.get_children()
+        fila = tabla.get_children(padre)[0]
+        self.assertEqual(tabla.set(fila, "conservar"), "☑")
+        tabla.focus(fila)
+        tabla.focus_force()
+        app.update()
+        tabla.event_generate("<space>")
+        app.update()
+        self.assertFalse(tabla.get_children())
+        vista_pendientes = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "pendientes")
+        vista_pendientes.invoke()
+        padre, = tabla.get_children()
+        self.assertEqual(tabla.item(padre, "text"), "Otro")
 
     def test_no_retira_una_carpeta_que_contiene_el_archivo_marcado(self):
         archivo = self.entrada("teknoparrot", "ChaosBreaker.teknoparrot/Chaos Breaker.zip")
@@ -240,6 +266,11 @@ class PruebasRepetidosMame(unittest.TestCase):
             tabla.focus_force()
             tabla.event_generate("<space>")
             app.update()
+            self.assertFalse(tabla.get_children())
+            vista_decididos = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "decididos")
+            vista_decididos.invoke()
+            padre, = tabla.get_children()
+            bien, mal, otra = tabla.get_children(padre)
             self.assertEqual(tabla.set(otra, "conservar"), "☑")
             self.assertEqual(tabla.set(otra, "decision"), "Conservar")
             revisar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Revisar dependencias")
@@ -264,10 +295,28 @@ class PruebasRepetidosMame(unittest.TestCase):
 
             gestor.gestionar_duplicados(app, self.raiz, [grupo])
             tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+            self.assertFalse(tabla.get_children())
+            vista_decididos = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "decididos")
+            vista_decididos.invoke()
             padre, = tabla.get_children()
             bien, _, otra = tabla.get_children(padre)
             self.assertEqual(tabla.set(otra, "conservar"), "☑")
             self.assertEqual(tabla.set(bien, "conservar"), "☐")
+
+        import json
+        app.winfo_children()[0].destroy()
+        app.preferencias.write_text(json.dumps({"duplicados_mame_conservar": {
+            self.raiz.as_posix().casefold(): [buena.ruta.relative_to(self.raiz).as_posix()]
+        }}), encoding="utf-8")
+        gestor.gestionar_duplicados(app, self.raiz, [grupo])
+        tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+        self.assertFalse(tabla.get_children())
+        vista_decididos = next(x for x in controles(app) if isinstance(x, ttk.Radiobutton) and x["value"] == "decididos")
+        vista_decididos.invoke()
+        padre, = tabla.get_children()
+        bien, _, otra = tabla.get_children(padre)
+        self.assertEqual(tabla.set(bien, "conservar"), "☑")
+        self.assertEqual(tabla.set(otra, "conservar"), "☐")
 
     def test_una_auditoria_somera_no_borra_un_arranque_del_mismo_motor(self):
         entrada = self.entrada("mame", "juego.zip")
