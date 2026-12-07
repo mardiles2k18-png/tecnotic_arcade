@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 75 (07-12):** publicado con la selección manual de copias arcade y la opción **Revisar dependencias**. La tabla marca en rojo las copias que pueden aportar archivos a otros juegos y señala las candidatas a retiro. GitHub verificó el arranque del portable. Se comprobó el salto de la 74 a la 75 con el actualizador de la 74 y un Escritorio aislado. En este PC quedó el acceso **Gestor Arcade Tecnoticis 75**. [Portable 75](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-75-53ff1c1)
+
 - **Validado en la máquina arcade (07-12):** Mauricio confirmó que RetroBat abre desde la bienvenida, que el PIN permite volver al escritorio de Windows y que las categorías muestran sus juegos, logos y fondos.
 
 - **Gestor 74 (07-12):** publicado, con la huella verificada y el acceso en el Escritorio. **Diagnóstico arcade → Reparar piezas** ahora también rehace el ZIP del propio juego cuando es de otra versión del emulador (el error de FBNeo «missing files for THIS VERSION»). Usa chips verificados de otros archivos y deja un respaldo. Marvel vs. Capcom quedó reparado en D: (10 versiones) y FBNeo lo abre. Después se repararon todos los de CPS1 a CPS3 del disco D:. Ahora funcionan 25/28 de CPS1, 42/228 de CPS2 y 3/5 de CPS3. **Falta:** conseguir los sets actuales de 17 juegos sin ninguna versión jugable (lista en `docs/informes/2026-12-07-arcade-cps-sin-reparar.md`). A la mayoría les falta solo la llave `.key` de CPS2. [Portable 74](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-74-491b9a3)

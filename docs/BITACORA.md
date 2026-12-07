@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Publicación del Gestor 75
+- Publicado el Gestor 75 con la revisión de dependencias para duplicados arcade. GitHub Actions compiló y probó el portable desde el commit `53ff1c1`.
+- Verificado: el actualizador de la 74 detectó y descargó la 75 desde GitHub en una carpeta aislada, validó su SHA-256 y migró el acceso de prueba. El acceso del Escritorio de este PC apunta al portable 75 en `dist/`.
+- Pendiente: revisar las recomendaciones de las copias reales de 1941 con los catálogos correspondientes.
+
 ## 2026-12-07 — Codex · Validación en la máquina arcade
 - Verificado por Mauricio: RetroBat abre desde la bienvenida, el PIN permite volver al escritorio de Windows y las categorías muestran sus juegos, logos y fondos.
 - Pendiente: recuperar los 17 juegos de CPS1 a CPS3 sin una versión jugable y completar la información de los juegos de Windows identificados en el informe del Gestor.
