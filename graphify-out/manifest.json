@@ -120,22 +120,22 @@
     "semantic_hash": "2afd0ab86c300c0161bc72e5e29457e7"
   },
   "docs/BITACORA.md": {
-    "mtime": 1796642566.7542667,
-    "seen": 1796642569.7287242,
-    "ast_hash": "2a7b0fcea4b27dcc6d9aa44b3a253301",
-    "semantic_hash": ""
+    "mtime": 1796665306.0186217,
+    "seen": 1796665916.7975357,
+    "ast_hash": "8054cbfd135a004b2802c8ad8950b049",
+    "semantic_hash": "8054cbfd135a004b2802c8ad8950b049"
   },
   "docs/DECISIONES.md": {
-    "mtime": 1796053015.947104,
-    "seen": 1796642569.7287252,
-    "ast_hash": "bc1fe9fa91fdd430f2e73ad4a581dbab",
-    "semantic_hash": ""
+    "mtime": 1796659648.7601883,
+    "seen": 1796665916.7975376,
+    "ast_hash": "ea3089ef79469d7800d6c07af8709cd9",
+    "semantic_hash": "ea3089ef79469d7800d6c07af8709cd9"
   },
   "docs/ESTADO.md": {
-    "mtime": 1796642566.7542667,
-    "seen": 1796642569.7287264,
-    "ast_hash": "a36fc4c09fd51d4cee8e55aa1acabe2b",
-    "semantic_hash": ""
+    "mtime": 1796665306.0186217,
+    "seen": 1796665916.7975392,
+    "ast_hash": "4917ae9ca0d8850567280ddb5fc41cf3",
+    "semantic_hash": "4917ae9ca0d8850567280ddb5fc41cf3"
   },
   "docs/PROYECTO.md": {
     "mtime": 1795650148.3192563,
@@ -472,5 +472,23 @@
     "seen": 1796642569.7287364,
     "ast_hash": "8dce8f3facdd072b0bccae3121104de4",
     "semantic_hash": ""
+  },
+  "docs/informes/2026-12-07-juegos-windows-sin-informacion.html": {
+    "mtime": 1796659604.3804955,
+    "seen": 1796659626.1562195,
+    "ast_hash": "0ff20c9741c92aa8e2fae6b01984b792",
+    "semantic_hash": ""
+  },
+  "docs/informes/2026-12-07-arcade-cps-sin-reparar.md": {
+    "mtime": 1796665297.3964257,
+    "seen": 1796665916.7975419,
+    "ast_hash": "afce981634df6d92a3f3bc4439dee323",
+    "semantic_hash": "afce981634df6d92a3f3bc4439dee323"
+  },
+  "docs/ideas/2026-12-07-juegos-que-fallaron.md": {
+    "mtime": 1796665790.5801525,
+    "seen": 1796665916.7975407,
+    "ast_hash": "1c36edacd0d2db007b9e52aa112220a5",
+    "semantic_hash": "1c36edacd0d2db007b9e52aa112220a5"
   }
 }

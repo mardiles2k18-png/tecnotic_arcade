@@ -1,17 +1,17 @@
-# Graph Report - tecnotic_arcade  (2026-12-06)
+# Graph Report - tecnotic_arcade  (2026-12-07)
 
 ## Corpus Check
-- 40 files · ~34,426 words
+- 41 files · ~39,255 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 15 file(s) not represented in the graph (top: .ttf 5, (none) 3, .xml 3)
+- Unclassified: 16 file(s) not represented in the graph (top: .ttf 5, (none) 3, .xml 3)
 
 ## Summary
-- 480 nodes · 720 edges · 37 communities (23 shown, 14 thin omitted)
+- 478 nodes · 720 edges · 37 communities (22 shown, 15 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.83)
 - Token cost: 231,247 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e3ec4fe9`
+- Built from commit: `398e3c1a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -33,7 +33,7 @@
 - Juegos NAOMI Capcom vs SNK
 - Estados del Modo Arcade
 - Registro de cambios
-- Lectura de mandos
+- Juegos CPS del disco D: que no se pudieron reparar (07-12-2026)
 - Juegos Windows con Wine
 - Historial del Gestor 33-51
 - Decisiones del proyecto
@@ -49,7 +49,7 @@
 - Encargo de Simon: el ícono nuevo de Tecnotics Arcade
 
 ## God Nodes (most connected - your core abstractions)
-1. `Bienvenida` - 53 edges
+1. `Bienvenida` - 52 edges
 2. `Ventana` - 49 edges
 3. `Bitácora de sesiones` - 17 edges
 4. `Nativo` - 15 edges
@@ -81,11 +81,7 @@
 - **Funciones de Configurar RetroBat del Gestor (intros, música OGG, categorías)** — docs_bitacora_gestor_48_intros_musica, docs_bitacora_gestor_49_musica_ogg, docs_bitacora_gestor_52_categorias, docs_bitacora_gestor_53_menu_principal [INFERRED 0.85]
 - **Protocolo de memoria compartida entre sesiones** — agents_inicio_de_sesion, agents_cierre_de_sesion, agents_memoria_del_proyecto, docs_decisiones_turnos_memoria_repo [INFERRED 0.85]
 
-## Communities (37 total, 14 thin omitted)
-
-### Community 0 - "Bienvenida del Modo Arcade"
-Cohesion: 0.07
-Nodes (3): Bienvenida, Configuracion, Registro
+## Communities (37 total, 15 thin omitted)
 
 ### Community 1 - "Interfaz del Configurador"
 Cohesion: 0.09
@@ -108,11 +104,11 @@ Cohesion: 0.08
 Nodes (24): Fase 6: copia maestra del disco, Fase 1: Windows mínimo (con internet, por última vez), Fase 2: probar los juegos de Windows, Fase 3: RetroBat, Fase 4: controles, Fase 5: modo quiosco (eliminar rastros de Windows), Fase 6: copia maestra, Fase 4: controles XInput (+16 more)
 
 ### Community 6 - "Programa del Configurador"
-Cohesion: 0.13
-Nodes (4): Programa, TecnoticsConfigurador, TecnoticsArcade, Programa
+Cohesion: 0.11
+Nodes (7): Programa, TecnoticsConfigurador, TecnoticsArcade, Mando, JOYINFOEX, Programa, Registro
 
 ### Community 7 - "Funciones nativas de Windows"
-Cohesion: 0.21
+Cohesion: 0.24
 Nodes (3): Nativo, LSA_OBJECT_ATTRIBUTES, LSA_UNICODE_STRING
 
 ### Community 8 - "Versiones recientes del Gestor"
@@ -177,22 +173,22 @@ Nodes (8): Cómo trabajarlo, Encargo de Simon: el ícono nuevo de Tecnotics Arca
 
 ## Knowledge Gaps
 - **45 isolated node(s):** `Actual`, `Nuevo`, `Repetido`, `Arcade`, `Botones` (+40 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 222 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 221 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Bienvenida` connect `Bienvenida del Modo Arcade` to `Interfaz del Configurador`, `Programa del Configurador`, `Funciones nativas de Windows`, `Estados del Modo Arcade`, `Lectura de mandos`?**
-  _High betweenness centrality (0.121) - this node is a cross-community bridge._
+- **Why does `Bienvenida` connect `Bienvenida del Modo Arcade` to `Interfaz del Configurador`, `Funciones nativas de Windows`, `Programa del Configurador`, `Estados del Modo Arcade`?**
+  _High betweenness centrality (0.117) - this node is a cross-community bridge._
 - **What connects `Actual`, `Nuevo`, `Repetido` to the rest of the system?**
   _45 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Bienvenida del Modo Arcade` be split into smaller, more focused modules?**
-  _Cohesion score 0.07322068612391193 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.07814207650273224 - nodes in this community are weakly interconnected._
 - **Why does `Ventana` connect `Interfaz del Configurador` to `Bienvenida del Modo Arcade`, `Programa del Configurador`?**
-  _High betweenness centrality (0.082) - this node is a cross-community bridge._
+  _High betweenness centrality (0.079) - this node is a cross-community bridge._
 - **Should `Interfaz del Configurador` be split into smaller, more focused modules?**
-  _Cohesion score 0.08636363636363636 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08701298701298701 - nodes in this community are weakly interconnected._
 - **Why does `RetroBat` connect `Intros y música en el Gestor (propuesta para el Gestor 48)` to `Programa del Configurador`?**
   _High betweenness centrality (0.044) - this node is a cross-community bridge._
 - **Should `Generador de recursos gráficos` be split into smaller, more focused modules?**

@@ -1,476 +1,488 @@
 {
   "arranque/instalar-logo-arranque.sh": {
-    "mtime": 1795832193.1272643,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0760381,
+    "seen": 1796642569.728691,
     "ast_hash": "8205885645b5767eebb0a62e82af1163",
     "semantic_hash": "8205885645b5767eebb0a62e82af1163"
   },
   "configurador/Configurador.cs": {
-    "mtime": 1795888623.8687646,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0790458,
+    "seen": 1796642569.7286973,
     "ast_hash": "b5686f2cba26aa68913e38e820a2ddd2",
     "semantic_hash": "b5686f2cba26aa68913e38e820a2ddd2"
   },
   "configurador/compilar.sh": {
-    "mtime": 1795888623.86909,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0790458,
+    "seen": 1796642569.7287004,
     "ast_hash": "20ab9ffc61a40a9c94233c6e0ec797d8",
     "semantic_hash": "20ab9ffc61a40a9c94233c6e0ec797d8"
   },
   "configurador/scripts/desinstalar.ps1": {
-    "mtime": 1795888623.870376,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.08052,
+    "seen": 1796642569.7287025,
     "ast_hash": "5a8355e2d65052d2c1f58c4b046ede37",
     "semantic_hash": "5a8355e2d65052d2c1f58c4b046ede37"
   },
   "configurador/scripts/estado.ps1": {
-    "mtime": 1795888623.870376,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.080893,
+    "seen": 1796642569.728704,
     "ast_hash": "08d4d9997f3ffce0a3a7e9bfd59ed0d8",
     "semantic_hash": "08d4d9997f3ffce0a3a7e9bfd59ed0d8"
   },
   "configurador/scripts/instalar.ps1": {
-    "mtime": 1795888623.8734992,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0828936,
+    "seen": 1796642569.728705,
     "ast_hash": "6959164c4e66f8c3dc78251275278622",
     "semantic_hash": "6959164c4e66f8c3dc78251275278622"
   },
   "configurador/scripts/optimizar.ps1": {
-    "mtime": 1795888623.8739781,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0828936,
+    "seen": 1796642569.7287064,
     "ast_hash": "6f4840b565f92b735dcf163668bd510e",
     "semantic_hash": "6f4840b565f92b735dcf163668bd510e"
   },
   "guardar.sh": {
-    "mtime": 1795888623.916473,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.4843585,
+    "seen": 1796642569.7287078,
     "ast_hash": "000efb618348ca73c87248f3f60a94a4",
     "semantic_hash": "000efb618348ca73c87248f3f60a94a4"
   },
   "herramientas/generar_recursos.py": {
-    "mtime": 1795832193.1743271,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.096668,
+    "seen": 1796642569.7287092,
     "ast_hash": "4b74870e0524004f6fc99694c653880c",
     "semantic_hash": "4b74870e0524004f6fc99694c653880c"
   },
   "herramientas/generar_tema_oficina.py": {
-    "mtime": 1795832193.1743271,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.7287104,
     "ast_hash": "cdf1c644b7988ff05c670ebfd4f0c02a",
     "semantic_hash": "cdf1c644b7988ff05c670ebfd4f0c02a"
   },
   "modo-arcade/TecnoticsArcade.cs": {
-    "mtime": 1795888623.919043,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.7287114,
     "ast_hash": "773efd54c2deefdc08a21b31d8fdaa87",
     "semantic_hash": "773efd54c2deefdc08a21b31d8fdaa87"
   },
   "retrobat/crear-accesos-carpeta.ps1": {
-    "mtime": 1795888623.9774034,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1449175,
+    "seen": 1796642569.7287128,
     "ast_hash": "ae4e0db96f7abb54df5427b9d6a77470",
     "semantic_hash": "ae4e0db96f7abb54df5427b9d6a77470"
   },
   "retrobat/crear-accesos-lucha.ps1": {
-    "mtime": 1795888623.9774034,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1449175,
+    "seen": 1796642569.728714,
     "ast_hash": "3f0f910155defa1f043f8a307ecbcff3",
     "semantic_hash": "3f0f910155defa1f043f8a307ecbcff3"
   },
   "sistema/configurar-placa-hp.sh": {
-    "mtime": 1795832193.20597,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1449175,
+    "seen": 1796642569.7287154,
     "ast_hash": "4c4a4f1ac118f766aaf774cd5b8342ac",
     "semantic_hash": "4c4a4f1ac118f766aaf774cd5b8342ac"
   },
   "sistema/scripts/tecnotics-wine.sh": {
-    "mtime": 1795832193.20597,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.146304,
+    "seen": 1796642569.7287169,
     "ast_hash": "1f66502783f42a7a7f563d824d83d8d6",
     "semantic_hash": "1f66502783f42a7a7f563d824d83d8d6"
   },
   "AGENTS.md": {
-    "mtime": 1796520115.875932,
-    "seen": 1796521602.4725547,
+    "mtime": 1796642565.5951982,
+    "seen": 1796642569.728718,
     "ast_hash": "bc6233aeb2f3121794e380a15b1aa068",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795888623.8645244,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.073463,
+    "seen": 1796642569.7287197,
     "ast_hash": "12740157bcbc2c02d64a1040c595285a",
     "semantic_hash": "12740157bcbc2c02d64a1040c595285a"
   },
   "CLAUDE.md": {
-    "mtime": 1795888623.8645244,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615414.3375654,
+    "seen": 1796642569.728721,
     "ast_hash": "4b9885e077a99d5a8fd6259b40aa3931",
     "semantic_hash": "4b9885e077a99d5a8fd6259b40aa3931"
   },
   "README.md": {
-    "mtime": 1795888623.8667612,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.073463,
+    "seen": 1796642569.728722,
     "ast_hash": "ab97bad4d01aa8137b8c43a3c2b69629",
     "semantic_hash": "ab97bad4d01aa8137b8c43a3c2b69629"
   },
   "configurador/LEEME.md": {
-    "mtime": 1795888623.86909,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0790458,
+    "seen": 1796642569.7287233,
     "ast_hash": "2afd0ab86c300c0161bc72e5e29457e7",
     "semantic_hash": "2afd0ab86c300c0161bc72e5e29457e7"
   },
   "docs/BITACORA.md": {
-    "mtime": 1796575801.1267579,
-    "seen": 1796576575.8593454,
-    "ast_hash": "9363b261f4ab8d64643ebd779df2fdc1",
+    "mtime": 1796665306.0186217,
+    "seen": 1796665307.4032059,
+    "ast_hash": "8054cbfd135a004b2802c8ad8950b049",
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
-    "mtime": 1795896501.2774487,
-    "seen": 1796521602.4725547,
-    "ast_hash": "fd991dc94bd4f9bb7e171d2fba4c406b",
+    "mtime": 1796659648.7601883,
+    "seen": 1796659649.9763105,
+    "ast_hash": "ea3089ef79469d7800d6c07af8709cd9",
     "semantic_hash": ""
   },
   "docs/ESTADO.md": {
-    "mtime": 1796576570.2558546,
-    "seen": 1796576575.8593454,
-    "ast_hash": "22d339c0608d89107aa5f5c5e4e673b9",
+    "mtime": 1796665306.0186217,
+    "seen": 1796665307.4032104,
+    "ast_hash": "4917ae9ca0d8850567280ddb5fc41cf3",
     "semantic_hash": ""
   },
   "docs/PROYECTO.md": {
-    "mtime": 1795888623.8989756,
-    "seen": 1796521602.4725547,
+    "mtime": 1795650148.3192563,
+    "seen": 1796642569.7287273,
     "ast_hash": "3d6202ea284a46e244165fb32595f8d1",
     "semantic_hash": "3d6202ea284a46e244165fb32595f8d1"
   },
   "docs/diseno/README.md": {
-    "mtime": 1795888623.8989756,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.4795988,
+    "seen": 1796642569.728728,
     "ast_hash": "5293fe6fa3b396a4fa854e39b7d8cdab",
     "semantic_hash": "5293fe6fa3b396a4fa854e39b7d8cdab"
   },
   "docs/ideas/README.md": {
-    "mtime": 1795888623.8989756,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.48084,
+    "seen": 1796642569.7287307,
     "ast_hash": "f1b3274a5cda5c380cec929477afd4d1",
     "semantic_hash": "f1b3274a5cda5c380cec929477afd4d1"
   },
   "docs/investigacion/README.md": {
-    "mtime": 1795888623.9045405,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.48084,
+    "seen": 1796642569.7287354,
     "ast_hash": "131327fc304c6d540d1d604b8d7603b1",
     "semantic_hash": "131327fc304c6d540d1d604b8d7603b1"
   },
   "docs/plan-windows-retrobat.md": {
-    "mtime": 1795832193.1586862,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.096668,
+    "seen": 1796642569.7287376,
     "ast_hash": "17f9c31d3d7107c9850d8a05df04e5ea",
     "semantic_hash": "17f9c31d3d7107c9850d8a05df04e5ea"
   },
   "docs/planes/README.md": {
-    "mtime": 1795888623.9045405,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.4822752,
+    "seen": 1796642569.728742,
     "ast_hash": "06f8734690cdc3f56dbabc3b3138f8d7",
     "semantic_hash": "06f8734690cdc3f56dbabc3b3138f8d7"
   },
   "modo-arcade/LEEME.md": {
-    "mtime": 1795888623.9174762,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.7287428,
     "ast_hash": "68eb68f55fa2e39ab0f27da88c6c8cc0",
     "semantic_hash": "68eb68f55fa2e39ab0f27da88c6c8cc0"
   },
   "pegasus/themes/tecnotics/CREDITOS.md": {
-    "mtime": 1795888623.919043,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1092412,
+    "seen": 1796642569.7287438,
     "ast_hash": "ff91d224209760ce56ce36cc975304ff",
     "semantic_hash": "ff91d224209760ce56ce36cc975304ff"
   },
   "pegasus/themes/tecnotics/LEEME.md": {
-    "mtime": 1795888623.919043,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1092412,
+    "seen": 1796642569.728745,
     "ast_hash": "3dfc7d3e61f99de8b41601c77f62c6b1",
     "semantic_hash": "3dfc7d3e61f99de8b41601c77f62c6b1"
   },
   "pegasus/themes/tecnotics/credits/original-readme.txt": {
-    "mtime": 1795888623.9743626,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1427298,
+    "seen": 1796642569.7287462,
     "ast_hash": "f51f4ba5803193d55c97da0405f6775f",
     "semantic_hash": "f51f4ba5803193d55c97da0405f6775f"
   },
   "themes/es-theme-oficina/art/fonts/OFL-IBMPlexSans.txt": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.180232,
+    "seen": 1796642569.7287474,
     "ast_hash": "4d4949dda4b23922e334f0cbf6179065",
     "semantic_hash": "4d4949dda4b23922e334f0cbf6179065"
   },
   "themes/es-theme-tecnotics/art/fonts/OFL-Anton.txt": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.187281,
+    "seen": 1796642569.7287486,
     "ast_hash": "59b951ad0c99321d6229fb3cb1c3c89d",
     "semantic_hash": "59b951ad0c99321d6229fb3cb1c3c89d"
   },
   "themes/es-theme-tecnotics/art/fonts/OFL-Barlow.txt": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1883464,
+    "seen": 1796642569.7287495,
     "ast_hash": "3aaf0dc0636aab3e49b731c28f2a680e",
     "semantic_hash": "3aaf0dc0636aab3e49b731c28f2a680e"
   },
   "arranque/boot-logo.png": {
-    "mtime": 1795832193.1272643,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0745642,
+    "seen": 1796642569.728751,
     "ast_hash": "f5e4fab0721691775a5436ee56984f64",
     "semantic_hash": ""
   },
   "logo/tecnotics-fondo-negro.jpg": {
-    "mtime": 1795832193.1743271,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.728752,
     "ast_hash": "d659a7b2da5dc32a7d072c040bfad894",
     "semantic_hash": ""
   },
   "logo/tecnotics-horizontal.png": {
-    "mtime": 1795832193.1743271,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.728753,
     "ast_hash": "e35dd0485d778604cce271b7f5abe0fd",
     "semantic_hash": ""
   },
   "logo/tecnotics-vertical.png": {
-    "mtime": 1795832193.1743271,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.102992,
+    "seen": 1796642569.7287543,
     "ast_hash": "d27a056b3b9710a0b77a698c4fa6e84c",
     "semantic_hash": ""
   },
   "modo-arcade/logo.png": {
-    "mtime": 1795888623.919043,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.107039,
+    "seen": 1796642569.7287552,
     "ast_hash": "d27a056b3b9710a0b77a698c4fa6e84c",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/fbneo.jpg": {
-    "mtime": 1795888623.919043,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1114936,
+    "seen": 1796642569.7287562,
     "ast_hash": "5f2f85b74a55005e75bfdeffa8bd4be7",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/mame.jpg": {
-    "mtime": 1795888623.9255197,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1114936,
+    "seen": 1796642569.728757,
     "ast_hash": "3682ad31fd165c2245e1040278c8a283",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/ps2.jpg": {
-    "mtime": 1795888623.9344652,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1114936,
+    "seen": 1796642569.728758,
     "ast_hash": "a938375d7c4f234cd214d0a1ddc4678f",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/ps3.jpg": {
-    "mtime": 1795888623.9390566,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1181505,
+    "seen": 1796642569.728759,
     "ast_hash": "c402ba90805162e2d910a5ded1858276",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/ps4.jpg": {
-    "mtime": 1795888623.9445324,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1246488,
+    "seen": 1796642569.7287598,
     "ast_hash": "676c8fff63b4c172954dba121e2c2868",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/switch.jpg": {
-    "mtime": 1795888623.9501953,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.12698,
+    "seen": 1796642569.7287607,
     "ast_hash": "5c09f97f1f4d82f6980c77b9855d0eba",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/windows.jpg": {
-    "mtime": 1795888623.9543464,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.130224,
+    "seen": 1796642569.7287617,
     "ast_hash": "9a1835cb954cb1b45e7e68024964974b",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/background/xbox360.jpg": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1322231,
+    "seen": 1796642569.7287626,
     "ast_hash": "6ad383506784497c27425eb2cbe5fc5a",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/fbneo.png": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.134037,
+    "seen": 1796642569.7287636,
     "ast_hash": "6b9ba15d2a61863a040db46a6e2e7c41",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/mame.png": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1352477,
+    "seen": 1796642569.7287648,
     "ast_hash": "00bee0a8c1caaa764eae071cebba82d8",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/ps2.png": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1352477,
+    "seen": 1796642569.7287657,
     "ast_hash": "8d5063d4221fde2184162af57ccfd51c",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/ps3.png": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1352477,
+    "seen": 1796642569.7287667,
     "ast_hash": "d15325e0b6e3ecc8431c2b94bf514b55",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/ps4.png": {
-    "mtime": 1795888623.9587712,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1372514,
+    "seen": 1796642569.7287676,
     "ast_hash": "c2027cdcfa950fe5fd11d796da8a703b",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/switch.png": {
-    "mtime": 1795888623.9689941,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.138111,
+    "seen": 1796642569.7287688,
     "ast_hash": "daa50da61028bde14370c35216f28aef",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/windows.png": {
-    "mtime": 1795888623.971296,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.139117,
+    "seen": 1796642569.7287695,
     "ast_hash": "6c6868d1546cf3c2789c428b512b2334",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/consoles/xbox360.png": {
-    "mtime": 1795888623.971296,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1403434,
+    "seen": 1796642569.7287705,
     "ast_hash": "a4b24d2ae7b8faada821a290928cf98e",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/tecnotics-logo.png": {
-    "mtime": 1795888623.9726164,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1403434,
+    "seen": 1796642569.7287717,
     "ast_hash": "e35dd0485d778604cce271b7f5abe0fd",
     "semantic_hash": ""
   },
   "pegasus/themes/tecnotics/art/tecnotics-logo.svg": {
-    "mtime": 1795888623.9726164,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.141719,
+    "seen": 1796642569.7287724,
     "ast_hash": "21e25ec4b32311fa3cc7d130d00a67d7",
     "semantic_hash": ""
   },
   "themes/es-theme-oficina/art/bg.png": {
-    "mtime": 1795832193.20597,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1473684,
+    "seen": 1796642569.7287734,
     "ast_hash": "5323b9d16b9c85dee6c8d43c6e902d8a",
     "semantic_hash": ""
   },
   "themes/es-theme-oficina/art/carpeta.png": {
-    "mtime": 1795832193.20597,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1473684,
+    "seen": 1796642569.7287743,
     "ast_hash": "f54d0c9e79de230cdbeff984e484ed0e",
     "semantic_hash": ""
   },
   "themes/es-theme-oficina/art/icono-app.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.180232,
+    "seen": 1796642569.7287755,
     "ast_hash": "70341aeb919d14754fd9dc8535a3910a",
     "semantic_hash": ""
   },
   "themes/es-theme-oficina/art/splash.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.180232,
+    "seen": 1796642569.7287765,
     "ast_hash": "80a4d4dd004d3e6852122addcc54e067",
     "semantic_hash": ""
   },
   "themes/es-theme-oficina/art/white.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.180232,
+    "seen": 1796642569.7287772,
     "ast_hash": "02d19af73f0911bd4fc447b6ebd56cb0",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/bg.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1837547,
+    "seen": 1796642569.7287781,
     "ast_hash": "8ac45992e6a44cbaa37ea8ffac0ec47c",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/gradient.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1883464,
+    "seen": 1796642569.728779,
     "ast_hash": "13a242bce06fd4cebd9ace7d32f5f892",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/logo-horizontal.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1883464,
+    "seen": 1796642569.7287803,
     "ast_hash": "e35dd0485d778604cce271b7f5abe0fd",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/logo-vertical.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1883464,
+    "seen": 1796642569.7287812,
     "ast_hash": "d27a056b3b9710a0b77a698c4fa6e84c",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/splash.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1903532,
+    "seen": 1796642569.7287824,
     "ast_hash": "c885cc5b1f4a52ec73a24310561917da",
     "semantic_hash": ""
   },
   "themes/es-theme-tecnotics/art/white.png": {
-    "mtime": 1795832193.2220113,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.1903532,
+    "seen": 1796642569.7287834,
     "ast_hash": "02d19af73f0911bd4fc447b6ebd56cb0",
     "semantic_hash": ""
   },
   "arranque/splash/tecnotics-arcade.mp4": {
-    "mtime": 1795832193.1272643,
-    "seen": 1796521602.4725547,
+    "mtime": 1795615413.0770462,
+    "seen": 1796642569.7287843,
     "ast_hash": "e5eff6dae4b64f9115aa8b53e31c4007",
     "semantic_hash": "e5eff6dae4b64f9115aa8b53e31c4007"
   },
   "docs/planes/2026-11-25-gestor-arcade-33-diseno.md": {
-    "mtime": 1795888623.9045405,
-    "seen": 1796521602.4725547,
+    "mtime": 1795650148.330473,
+    "seen": 1796642569.7287388,
     "ast_hash": "7ca06f0777f0e83b50a41b7210a69273",
     "semantic_hash": "7ca06f0777f0e83b50a41b7210a69273"
   },
   "docs/planes/2026-11-25-gestor-arcade-33-plan.md": {
-    "mtime": 1795888623.9045405,
-    "seen": 1796521602.4725547,
+    "mtime": 1795650148.330473,
+    "seen": 1796642569.7287397,
     "ast_hash": "ce0aafeb9f4375515e3c8924aa7e207a",
     "semantic_hash": "ce0aafeb9f4375515e3c8924aa7e207a"
   },
   "docs/investigacion/2026-11-27-capcom-vs-snk-naomi.md": {
-    "mtime": 1795888623.9040115,
-    "seen": 1796521602.4725547,
-    "ast_hash": "56d14878c0be1929b3b35aade4709580",
+    "mtime": 1795807602.862304,
+    "seen": 1796642569.7287319,
+    "ast_hash": "3a13575338bad28395680ebb4f220975",
     "semantic_hash": ""
   },
   "docs/planes/2026-12-01-intros-y-musica.md": {
-    "mtime": 1796425089.718893,
-    "seen": 1796521602.4725547,
-    "ast_hash": "60b6d21f191201de6bff8a112e2b365a",
+    "mtime": 1796132486.2218628,
+    "seen": 1796642569.728741,
+    "ast_hash": "9ac6dc840041f853c68b6154b69bcdb6",
     "semantic_hash": ""
   },
   "docs/investigacion/2026-12-01-conversion-audio-ogg.md": {
-    "mtime": 1796425089.718893,
-    "seen": 1796521602.4725547,
-    "ast_hash": "e0f18ee392ccce28332125186d39ec7e",
+    "mtime": 1796134625.9874575,
+    "seen": 1796642569.7287347,
+    "ast_hash": "6e86d56a101fb8ea303ca24864887c4c",
     "semantic_hash": ""
   },
   "docs/investigacion/2026-12-01-colecciones-por-genero.md": {
-    "mtime": 1796425089.718893,
-    "seen": 1796521602.4725547,
+    "mtime": 1796138003.0430102,
+    "seen": 1796642569.7287333,
     "ast_hash": "7d9a2da904bf0257a3545b3f689431f5",
     "semantic_hash": "7d9a2da904bf0257a3545b3f689431f5"
   },
   "docs/encargos/2026-12-05-iconos-tecnotics.md": {
-    "mtime": 1796519418.4944267,
-    "seen": 1796521602.4725547,
+    "mtime": 1796642566.7542667,
+    "seen": 1796642569.7287295,
     "ast_hash": "941f768225ba0cbeac5c3951a1d6b960",
     "semantic_hash": ""
   },
   "docs/memoria/2026-12-05-2246-codex.md": {
-    "mtime": 1796521599.5782092,
-    "seen": 1796521602.4725547,
+    "mtime": 1796642566.7542667,
+    "seen": 1796642569.7287364,
     "ast_hash": "8dce8f3facdd072b0bccae3121104de4",
+    "semantic_hash": ""
+  },
+  "docs/informes/2026-12-07-juegos-windows-sin-informacion.html": {
+    "mtime": 1796659604.3804955,
+    "seen": 1796659626.1562195,
+    "ast_hash": "0ff20c9741c92aa8e2fae6b01984b792",
+    "semantic_hash": ""
+  },
+  "docs/informes/2026-12-07-arcade-cps-sin-reparar.md": {
+    "mtime": 1796665297.3964257,
+    "seen": 1796665307.4032207,
+    "ast_hash": "afce981634df6d92a3f3bc4439dee323",
     "semantic_hash": ""
   }
 }
