@@ -242,6 +242,10 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Duplicados de MAME (07-12-2026).** La casilla «Conservar» acepta elecciones manuales en grupos mixtos, como 1941 de MAME y CPS-I. El Gestor recuerda la elección por instalación y muestra el resultado de arranque aparte. Las otras copias del grupo conservan la protección contra el retiro por lote, ya que pueden incluir archivos que necesita otro juego. La prueba de la ventana verifica que la elección se recupera al volver a abrirla.
+
+«Revisar dependencias» consulta el catálogo de cada emulador. Marca en rojo BIOS, dispositivos compartidos y copias que pueden aportar archivos a otro juego instalado en su carpeta. Recomienda retirar una copia únicamente si es idéntica a la elegida del mismo sistema, tiene el mismo nombre, no se detectan dependencias locales ni discos asociados y la elegida tiene arranque comprobado. Los demás casos quedan en revisión. Esta comprobación no mueve archivos.
+
 **Gestor 63.** En Mandos → Mandos conectados, «Configurar mando» captura botones, cruceta
 y palancas con la biblioteca SDL2 de EmulationStation. El perfil queda en `es_input.cfg`
 con el nombre e identificador del mando. En Configuración por sistema, «Aplicar palanca

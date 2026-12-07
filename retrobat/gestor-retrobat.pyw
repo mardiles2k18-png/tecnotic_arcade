@@ -52,7 +52,7 @@ from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
                          comprobar_actualizacion, enlace_busqueda, importar_bios_locales, revisar_bios_mame)
-from gestor_duplicados import diagnostico_entrada, registrar_diagnostico
+from gestor_duplicados import diagnostico_entrada, recomendar_duplicados_arcade, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
                                marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
@@ -1477,9 +1477,9 @@ class Gestor(tk.Tk):
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="En grupos con MAME, selecciona una fila y pulsa «Probar grupo MAME» para ver qué copia arranca. "
-                 "Se conservan también las posibles dependencias. En los demás grupos, marca las copias que "
-                 "quieres conservar antes de aplicar la selección.",
+            text="Marca las versiones que quieres conservar. En grupos con MAME, «Revisar dependencias» "
+                 "indica qué copias podrías retirar y marca en rojo cuáles debes conservar. "
+                 "Usa «Probar grupo MAME» para comprobar qué copia arranca.",
         ).pack(fill="x")
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
@@ -1499,7 +1499,7 @@ class Gestor(tk.Tk):
                              columns=("conservar", "arranque", "sistema", "tamano", "decision", "motivo", "ruta", "destino"))
         for campo, titulo, ancho in (("#0", "Juego / versión", 295), ("conservar", "Conservar", 86),
                                      ("arranque", "Última prueba", 154), ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
-                                     ("decision", "Decisión", 136), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
+                                     ("decision", "Decisión", 150), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
                                      ("destino", "Archivo o destino", 430)):
             tabla.heading(campo, text=titulo)
             tabla.column(campo, width=ancho, minwidth=70, stretch=False,
@@ -1514,10 +1514,35 @@ class Gestor(tk.Tk):
         tabla.tag_configure("conservar", foreground="#17643D")
         tabla.tag_configure("retirar", foreground="#854021")
         por_fila, por_grupo = {}, {}
+        recomendaciones = {}
+        tabla.tag_configure("no retirar", foreground="#a31424")
         rutas_protegidas = {
             entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
             for entrada in grupo.entradas
         }
+        clave_preferencia = "duplicados_mame_conservar"
+        instalacion = raiz.resolve().as_posix().casefold()
+        preferencias_mame = gestor_cargar_estilos.leer_preferencias(self.preferencias).get(clave_preferencia)
+        guardadas = preferencias_mame.get(instalacion) if isinstance(preferencias_mame, dict) else None
+        preferidas_mame = {ruta for ruta in guardadas if isinstance(ruta, str)} if isinstance(guardadas, list) else set()
+
+        def clave_entrada(ruta):
+            return ruta.relative_to(raiz).as_posix().casefold()
+
+        def seleccion_arcade(grupo):
+            return frozenset(e.ruta for e in grupo.entradas if clave_entrada(e.ruta) in preferidas_mame)
+
+        def guardar_preferidas(preferidas):
+            preferencias = gestor_cargar_estilos.leer_preferencias(self.preferencias).get(clave_preferencia)
+            preferencias = dict(preferencias) if isinstance(preferencias, dict) else {}
+            preferencias[instalacion] = sorted(preferidas)
+            try:
+                gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {clave_preferencia: preferencias})
+            except OSError as error:
+                messagebox.showerror("Guardar versiones", f"No se pudo guardar la elección.\n\n{error}", parent=ventana)
+                return
+            preferidas_mame.clear()
+            preferidas_mame.update(preferidas)
 
         def actualizar_decisiones():
             conservar, retirar = plan_duplicados(grupos, marcadas)
@@ -1528,16 +1553,22 @@ class Gestor(tk.Tk):
                 if entrada.ruta in rutas_protegidas:
                     prueba = diagnostico_entrada(self.diagnosticos_mame, entrada)
                     estado = prueba["estado"] if prueba else "sin_probar"
-                    marcada = estado == "arranca"
+                    marcada = clave_entrada(entrada.ruta) in preferidas_mame
                     decision = "Conservar" if marcada else "Protegida"
                     tabla.set(item, "arranque", {
                         "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
                         "verificado": "Auditoría correcta", "sin_probar": "Sin probar",
                     }.get(estado, "Sin probar"))
-                    tabla.set(item, "motivo", prueba["motivo"] if prueba else "")
-                    tabla.set(item, "conservar", "☑" if marcada else "—")
-                else:
-                    tabla.set(item, "conservar", "☑" if marcada else "☐")
+                    motivo = prueba["motivo"] if prueba else ""
+                    grupo = por_grupo[tabla.parent(item)]
+                    if grupo in recomendaciones:
+                        elegidas, resultado = recomendaciones[grupo]
+                        decision_revision, motivo_revision = resultado[entrada.ruta]
+                        if decision_revision == "No retirar" or seleccion_arcade(grupo) == elegidas:
+                            decision = decision_revision
+                            motivo = " · ".join(filter(None, (motivo_revision, motivo)))
+                    tabla.set(item, "motivo", motivo)
+                tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
             detalle = f"{len(grupos)} grupos · {len(retirar)} por retirar"
@@ -1572,8 +1603,8 @@ class Gestor(tk.Tk):
                 return
             ruta = por_fila[item].ruta
             if ruta in rutas_protegidas:
-                return
-            if ruta in marcadas:
+                guardar_preferidas(preferidas_mame ^ {clave_entrada(ruta)})
+            elif ruta in marcadas:
                 marcadas.remove(ruta)
             else:
                 marcadas.add(ruta)
@@ -1594,10 +1625,14 @@ class Gestor(tk.Tk):
 
         def marcar_sistema():
             item = tabla.focus()
-            if not self.ocupado and item in por_fila and por_fila[item].ruta not in rutas_protegidas:
+            if not self.ocupado and item in por_fila:
                 sistema = por_fila[item].sistema
                 grupo = por_grupo[tabla.parent(item)]
-                marcadas.update(entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema)
+                rutas = {entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema}
+                if por_fila[item].ruta in rutas_protegidas:
+                    guardar_preferidas(preferidas_mame | {clave_entrada(ruta) for ruta in rutas})
+                else:
+                    marcadas.update(rutas)
                 actualizar_decisiones()
 
         def grupo_seleccionado():
@@ -1608,6 +1643,23 @@ class Gestor(tk.Tk):
             grupo = grupo_seleccionado()
             disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
             probar.configure(state="normal" if disponible else "disabled")
+            revisar.configure(state="normal" if disponible else "disabled")
+
+        def revisar_grupo():
+            grupo = grupo_seleccionado()
+            if self.ocupado or not grupo:
+                return
+            elegidas = seleccion_arcade(grupo)
+
+            def terminar(resultado):
+                if ventana.winfo_exists():
+                    recomendaciones[grupo] = (elegidas, resultado)
+                    actualizar_decisiones()
+
+            diagnosticos = dict(self.diagnosticos_mame)
+            self.ejecutar(lambda informar: recomendar_duplicados_arcade(
+                raiz, grupo, elegidas, informar, diagnosticos=diagnosticos),
+                          terminar, "Revisando dependencias del grupo…", con_progreso=True)
 
         def probar_grupo():
             grupo = grupo_seleccionado()
@@ -1698,6 +1750,8 @@ class Gestor(tk.Tk):
         aplicar.pack(side="left", padx=(0, 6))
         probar = ttk.Button(acciones, text="Probar grupo MAME", command=probar_grupo, state="disabled")
         probar.pack(side="left", padx=(0, 6))
+        revisar = ttk.Button(acciones, text="Revisar dependencias", command=revisar_grupo, state="disabled")
+        revisar.pack(side="left", padx=(0, 6))
         tabla.bind("<<TreeviewSelect>>", habilitar_prueba)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")

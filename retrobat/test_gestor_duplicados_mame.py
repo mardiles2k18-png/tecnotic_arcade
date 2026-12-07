@@ -26,6 +26,29 @@ class PruebasRepetidosMame(unittest.TestCase):
         self.assertTrue(registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, resultado))
         return resultado
 
+    def test_recomienda_solo_copia_identica_y_protege_padre_del_clon_instalado(self):
+        from gestor_duplicados import recomendar_duplicados_arcade
+        from unittest.mock import patch
+
+        elegida = self.entrada("mame", "principal/1941.zip")
+        repetida = self.entrada("mame", "otra/1941.zip")
+        compartida = self.entrada("mame", "clones/1941.zip")
+        self.entrada("mame", "clones/1941j.zip")
+        cps = self.entrada("cps1", "1941.zip")
+        grupo = Grupo("1941", "Nombre", (elegida, repetida, compartida, cps))
+        catalogo = {"1941": {}, "1941j": {"p": "1941"}}
+        with patch("gestor_piezas.catalogo_para", return_value=catalogo):
+            sin_prueba = recomendar_duplicados_arcade(self.raiz, grupo, {elegida.ruta}, lambda *_: None,
+                                                      diagnosticos=self.cache)
+            self.diagnosticar(elegida, "arranca")
+            resultado = recomendar_duplicados_arcade(self.raiz, grupo, {elegida.ruta}, lambda *_: None,
+                                                      diagnosticos=self.cache)
+        self.assertEqual(sin_prueba[repetida.ruta][0], "Revisar")
+        self.assertEqual(resultado[repetida.ruta][0], "Candidata a retirar")
+        self.assertEqual(resultado[compartida.ruta][0], "No retirar")
+        self.assertIn("1941j", resultado[compartida.ruta][1])
+        self.assertEqual(resultado[cps.ruta][0], "Revisar")
+
     def test_copia_probada_se_distingue_de_fallida_sin_retirar_dependencias(self):
         buena = self.entrada("mame", "naves/juego.zip")
         mala = self.entrada("mame", "otra/juego.zip")
@@ -72,7 +95,7 @@ class PruebasRepetidosMame(unittest.TestCase):
         grupo = agrupar(versiones, {"juego": "mame/uno/juego.zip"})[0]
         self.assertEqual(grupo.elegido.ruta, b.ruta)
         self.assertNotEqual(versiones[0].clave, versiones[1].clave)
-    def test_ventana_marca_la_copia_que_arranca_y_muestra_el_motivo_de_la_otra(self):
+    def test_ventana_guarda_la_eleccion_manual_aunque_otra_copia_arranque(self):
         import runpy
         import tkinter as tk
         from tkinter import ttk
@@ -87,10 +110,12 @@ class PruebasRepetidosMame(unittest.TestCase):
         self.addCleanup(app.destroy)
         app.ocupado = False
         app.diagnosticos_mame = {}
+        app.preferencias = self.raiz / "preferencias.json"
         app.ejecutar = lambda tarea, fin, *_, **__: fin(tarea(lambda *_: None))
         buena = self.entrada("mame", "a/juego.zip")
         mala = self.entrada("mame", "b/juego.zip")
-        grupo = Grupo("juego", "Coinciden por nombre", (buena, mala))
+        cps = self.entrada("cps1", "juego.zip")
+        grupo = Grupo("juego", "Coinciden por nombre", (buena, mala, cps))
 
         def resultado(raiz, rom, *, probar):
             self.assertTrue(probar)
@@ -112,11 +137,36 @@ class PruebasRepetidosMame(unittest.TestCase):
             app.update()
             boton.invoke()
             self.assertEqual(simulado.call_count, 2)
-            bien, mal = tabla.get_children(padre)
+            bien, mal, otra = tabla.get_children(padre)
             self.assertEqual(tabla.set(bien, "arranque"), "Arranque comprobado")
-            self.assertEqual(tabla.set(bien, "conservar"), "☑")
+            self.assertEqual(tabla.set(bien, "conservar"), "☐")
             self.assertEqual(tabla.set(mal, "motivo"), "Falta BIOS")
             self.assertEqual(tabla.set(mal, "decision"), "Protegida")
+            tabla.focus(otra)
+            tabla.focus_force()
+            tabla.event_generate("<space>")
+            app.update()
+            self.assertEqual(tabla.set(otra, "conservar"), "☑")
+            self.assertEqual(tabla.set(otra, "decision"), "Conservar")
+            revisar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Revisar dependencias")
+            tabla.selection_set(otra)
+            app.update()
+            catalogo = {"juego": {}, "juegoj": {"p": "juego"}}
+            self.entrada("mame", "b/juegoj.zip")
+            with patch("gestor_piezas.catalogo_para", return_value=catalogo):
+                revisar.invoke()
+            self.assertEqual(tabla.set(mal, "decision"), "No retirar")
+            self.assertEqual(tabla.item(mal, "tags"), ("no retirar",))
+            self.assertIn("juegoj", tabla.set(mal, "motivo"))
+            self.assertTrue(all(e.ruta.exists() for e in grupo.entradas))
+            app.winfo_children()[0].destroy()
+
+            gestor.gestionar_duplicados(app, self.raiz, [grupo])
+            tabla = next(x for x in controles(app) if isinstance(x, ttk.Treeview))
+            padre, = tabla.get_children()
+            bien, _, otra = tabla.get_children(padre)
+            self.assertEqual(tabla.set(otra, "conservar"), "☑")
+            self.assertEqual(tabla.set(bien, "conservar"), "☐")
 
     def test_una_auditoria_somera_no_borra_un_arranque_del_mismo_motor(self):
         entrada = self.entrada("mame", "juego.zip")
