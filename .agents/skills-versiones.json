@@ -8,5 +8,20 @@
     "url": "https://github.com/managedcode/dotnet-skills",
     "ruta": "catalog/Tools/Official-DotNet-Authoring-Github-Workflows/skills/authoring-github-workflows",
     "commit": "c4b18fba0268273c35c151001b5d4d88b246239b"
+  },
+  "ai-seo": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/ai-seo",
+    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+  },
+  "seo-audit": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/seo-audit",
+    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+  },
+  "social": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/social",
+    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
   }
 }

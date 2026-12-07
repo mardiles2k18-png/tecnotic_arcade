@@ -33,16 +33,16 @@ Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentaci√
 | `subagent-driven-development` | jefe-de-proyecto | Trabajo en paralelo | https://github.com/obra/superpowers/tree/22f0b463e7a5/skills/subagent-driven-development | MIT |
 | `copywriting` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/copywriting | MIT |
 | `copy-editing` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/copy-editing | MIT |
-| `social` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/social | MIT |
+| `social` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/b985a4d73074/skills/social | MIT |
 | `ad-creative` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/ad-creative | MIT |
 | `marketing-psychology` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/marketing-psychology | MIT |
 | `content-strategy` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/content-strategy | MIT |
 | `competitor-profiling` | investigador | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/competitor-profiling | MIT |
 | `site-architecture` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/site-architecture | MIT |
 | `cro` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/cro | MIT |
-| `seo-audit` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/seo-audit | MIT |
+| `seo-audit` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/b985a4d73074/skills/seo-audit | MIT |
 | `schema` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/schema | MIT |
-| `ai-seo` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/ai-seo | MIT |
+| `ai-seo` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/b985a4d73074/skills/ai-seo | MIT |
 | `web-quality-audit` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/web-quality-audit | MIT |
 | `performance` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/performance | MIT |
 | `core-web-vitals` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/core-web-vitals | MIT |
