@@ -1,6 +1,6 @@
 # Estado actual
 
-**Turno:** libre
+**Turno:** Claude
 **Última actualización:** 2026-12-06
 
 ## En qué estamos
