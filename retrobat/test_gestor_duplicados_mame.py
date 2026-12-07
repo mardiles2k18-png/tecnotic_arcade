@@ -11,7 +11,7 @@ class PruebasRepetidosMame(unittest.TestCase):
     def setUp(self):
         self.temporal = TemporaryDirectory()
         self.addCleanup(self.temporal.cleanup)
-        self.raiz = Path(self.temporal.name)
+        self.raiz = Path(self.temporal.name).resolve()
         self.cache = {}
 
     def entrada(self, sistema, nombre):
