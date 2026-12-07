@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 76 (07-12):** publicado. En un grupo de duplicados con MAME, «Aplicar selección» deja visibles las versiones marcadas y oculta las otras sin mover los ZIP. Marcar todas y aplicar las muestra de nuevo. El progreso y los errores aparecen en la misma ventana. Se verificó la operación en una copia aislada de 1941 de MAME y CPS-I, el salto de 75 a 76 con el actualizador y el acceso nuevo del Escritorio. [Portable 76](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-76-92adb48)
+
 - **Gestor 75 (07-12):** publicado con la selección manual de copias arcade y la opción **Revisar dependencias**. La tabla marca en rojo las copias que pueden aportar archivos a otros juegos y señala las candidatas a retiro. GitHub verificó el arranque del portable. Se comprobó el salto de la 74 a la 75 con el actualizador de la 74 y un Escritorio aislado. En este PC quedó el acceso **Gestor Arcade Tecnoticis 75**. [Portable 75](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-75-53ff1c1)
 
 - **Validado en la máquina arcade (07-12):** Mauricio confirmó que RetroBat abre desde la bienvenida, que el PIN permite volver al escritorio de Windows y que las categorías muestran sus juegos, logos y fondos.

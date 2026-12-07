@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Gestor 76 aplica la selección de duplicados arcade
+- Hecho: «Aplicar selección» guarda la visibilidad del grupo activo de MAME en las fichas de RetroBat. Las copias ocultas siguen en disco y marcar todas permite mostrarlas otra vez.
+- Verificado: aplicación y reversión en una copia aislada de 1941 de MAME y CPS-I, compilación y arranque en GitHub Actions, actualización de 75 a 76 con el actualizador de la 75 y acceso del Escritorio a la 76. Publicación en `92adb48`.
+
 ## 2026-12-07 — Codex · Publicación del Gestor 75
 - Publicado el Gestor 75 con la revisión de dependencias para duplicados arcade. GitHub Actions compiló y probó el portable desde el commit `53ff1c1`.
 - Verificado: el actualizador de la 74 detectó y descargó la 75 desde GitHub en una carpeta aislada, validó su SHA-256 y migró el acceso de prueba. El acceso del Escritorio de este PC apunta al portable 75 en `dist/`.
