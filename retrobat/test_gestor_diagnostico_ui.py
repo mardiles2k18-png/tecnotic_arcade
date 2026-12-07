@@ -40,3 +40,54 @@ class SistemasArcade(unittest.TestCase):
             self.assertEqual([j.name for j in archivos_mame(raiz, "cps2")], ["sfa.zip"])
             self.assertEqual(sistema_de(raiz, raiz / "roms/cps2/sfa.zip"), "cps2")
             self.assertEqual(sistema_de(raiz, None), "mame")
+
+
+class VentanaApartado(unittest.TestCase):
+    def setUp(self):
+        import tkinter as tk
+
+        try:
+            self.app = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(str(error))
+        self.addCleanup(self.app.destroy)
+        self.app.withdraw()
+
+    def test_resultado_reserva_espacio_para_los_botones(self):
+        from tkinter import ttk
+        from gestor_diagnostico_ui import InformePiezas
+
+        informe = InformePiezas(self.app, "Faltan piezas", apartar=lambda _: None)
+        informe.update()
+        marco, = informe.winfo_children()
+        boton = next(hijo for fila in marco.winfo_children() for hijo in fila.winfo_children()
+                     if isinstance(hijo, ttk.Button) and hijo.cget("text").startswith("Apartar"))
+        self.assertTrue(boton.winfo_ismapped())
+        self.assertGreaterEqual(boton.winfo_height(), boton.winfo_reqheight())
+
+    def test_diagnostico_aparta_solo_la_seleccion_sin_repetir_la_reparacion(self):
+        from tkinter import ttk
+        from unittest.mock import patch
+        from gestor_diagnostico_ui import PanelDiagnostico
+        from gestor_sin_funcionar import JuegoSinFuncionar
+
+        self.app.diagnosticos_mame = {}
+        self.app.ocupado = False
+        self.app.ejecutar = lambda trabajo, fin, *_, **__: fin(trabajo(lambda *_: None))
+        with tempfile.TemporaryDirectory() as directorio:
+            raiz = Path(directorio).resolve()
+            carpeta = raiz / "roms" / "cps1"
+            carpeta.mkdir(parents=True)
+            juegos = [carpeta / nombre for nombre in ("primero.zip", "segundo.zip")]
+            panel = PanelDiagnostico(self.app, raiz, juegos, {}, sistema="cps1")
+            panel.catalogo = {}
+            ttk_frame = panel.winfo_children()[0]
+            boton = next(hijo for fila in ttk_frame.winfo_children() for hijo in fila.winfo_children()
+                         if isinstance(hijo, ttk.Button) and hijo.cget("text").startswith("Apartar"))
+            panel.tabla.selection_set("1")
+            caso = JuegoSinFuncionar(juegos[1], "Segundo", ("chip.bin",), ())
+            with patch("gestor_diagnostico_ui.revisar_sin_funcionar", return_value=[caso]) as revisar, patch.object(
+                    panel, "confirmar_apartado") as confirmar:
+                boton.invoke()
+            self.assertEqual(revisar.call_args.args[2], [juegos[1]])
+            self.assertEqual(confirmar.call_args.args[1], [caso])

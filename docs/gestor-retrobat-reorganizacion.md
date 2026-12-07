@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 80.** El botón «Apartar juegos sin funcionar» está disponible en la lista de Diagnóstico arcade. Revisa solo las filas seleccionadas y pide confirmación mostrando los juegos antes de moverlos. En el resultado de la reparación, la barra inferior conserva espacio para los botones al abrir o reducir la ventana.
+
 **Gestor 79.** Después de reparar piezas, «Apartar juegos sin funcionar» mueve los ZIP que siguen incompletos a `roms/Sin funcionar/<sistema>` y guarda un CSV con nombre, piezas faltantes y rutas. Conserva la estructura de subcarpetas. Deja en su lugar las ROM que pueden aportar piezas a otros juegos instalados o tienen discos asociados. El informe y las ROM ya apartadas se mantienen al repetir el proceso.
 
 **Gestor 78.** La ventana de duplicados abre en «Pendientes». Al marcar una copia, todo su grupo pasa a «Decididos», donde se pueden cambiar las marcas o aplicar la selección. Quitar todas las marcas devuelve el grupo a «Pendientes». Se recuerdan las decisiones por instalación, incluidas las de MAME guardadas en versiones anteriores. Marcar una copia solo guarda la elección.

@@ -11,6 +11,7 @@ from tkinter import filedialog, messagebox, ttk
 
 from gestor_diagnostico_mame import diagnosticar
 from gestor_duplicados import marca_archivo, registrar_diagnostico
+from gestor_sin_funcionar import apartar_sin_funcionar, revisar_sin_funcionar
 import gestor_piezas
 
 
@@ -155,7 +156,8 @@ class PanelDiagnostico(tk.Toplevel):
         if sistema == "mame":
             acciones += [("Probar selección", lambda: self.iniciar(True, False)),
                          ("Probar lista", lambda: self.iniciar(True, True))]
-        acciones += [("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar)]
+        acciones += [("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar),
+                     ("Apartar juegos sin funcionar…", self.apartar_seleccion)]
         for texto, accion in acciones:
             ttk.Button(botones, text=texto, command=accion).pack(side="left", padx=(0, 4))
         ttk.Label(marco, textvariable=self.avance).pack(anchor="w", pady=4)
@@ -321,6 +323,79 @@ class PanelDiagnostico(tk.Toplevel):
             except OSError as error:
                 messagebox.showerror(self.title(), str(error), parent=self)
 
+    def revisar_apartado(self, rutas, catalogo, informar):
+        informar(0, None, "Verificando qué juegos siguen incompletos…")
+        casos = revisar_sin_funcionar(self.raiz, self.sistema, rutas, catalogo)
+        if self.sistema != "mame" or not casos:
+            return casos, []
+        try:
+            fb = gestor_piezas.catalogo_fbneo(informar)
+            alternativas = {c.ruta for c in casos if gestor_piezas.funciona_con_fbneo(self.raiz, c.ruta, fb)}
+        except (OSError, ValueError, ElementTree.ParseError):
+            alternativas = set()
+        return [c for c in casos if c.ruta not in alternativas], sorted(alternativas)
+
+    def apartar_seleccion(self):
+        if self.gestor.ocupado or self.trabajando:
+            return
+        rutas = [self.juegos[int(i)] for i in self.tabla.selection()]
+        if not rutas:
+            messagebox.showinfo(self.title(), "Selecciona las filas de los juegos que quieres revisar para apartar.", parent=self)
+            return
+
+        def trabajar(informar):
+            catalogo = self.cargar_catalogo(informar)
+            casos, alternativas = self.revisar_apartado(rutas, catalogo, informar)
+            return casos, alternativas, catalogo
+
+        def terminar(resultado):
+            if self.winfo_exists():
+                casos, alternativas, catalogo = resultado
+                self.confirmar_apartado(self, casos, catalogo, alternativas=alternativas)
+
+        self.gestor.ejecutar(trabajar, terminar, "Revisando selección…", con_progreso=True, padre_dialogos=self,
+                             mostrar_fase=lambda fase: self.avance.set(fase) if self.winfo_exists() else None)
+
+    def confirmar_apartado(self, ventana, casos, catalogo, *, alternativas=()):
+        if self.gestor.ocupado or self.trabajando or not self.winfo_exists():
+            return
+        aptos = [c for c in casos if not c.proteccion]
+        protegidos = [c for c in casos if c.proteccion]
+        detalle = "\n".join(f"• {c.nombre}: {c.proteccion}" for c in protegidos[:8])
+        if len(protegidos) > 8:
+            detalle += f"\n… y {len(protegidos) - 8} más."
+        if alternativas:
+            detalle += f"\n\n{len(alternativas)} juego(s) completos para FinalBurn Neo se quedan en su sitio."
+        if not aptos:
+            messagebox.showinfo("Apartar juegos sin funcionar",
+                                "No se verificaron ZIP aptos para mover." + (f"\n\n{detalle}" if detalle else ""), parent=ventana)
+            return
+        nombres = "\n".join(f"• {c.nombre} ({c.ruta.name})" for c in aptos[:8])
+        if len(aptos) > 8:
+            nombres += f"\n… y {len(aptos) - 8} más."
+        if not messagebox.askyesno("Apartar juegos sin funcionar",
+                                  f"¿Mover {len(aptos)} juego(s) a roms/Sin funcionar/{self.sistema}?\n\n{nombres}\n\n"
+                                  "Quedarán fuera del menú de RetroBat. Sus nombres y piezas faltantes quedarán en el informe."
+                                  + (f"\n\nSe quedan en su sitio:\n{detalle}" if detalle else ""), parent=ventana):
+            return
+
+        def apartado(resultado):
+            movidos, informe = resultado
+            if ventana is not self and ventana.winfo_exists():
+                ventana.destroy()
+            if self.winfo_exists():
+                retirados = set(movidos)
+                self.juegos = [ruta for ruta in self.juegos if ruta not in retirados]
+                self.resultados.clear()
+                self.filtrar()
+                self.avance.set(f"{len(movidos)} juegos apartados.")
+            self.gestor.cargar_sistemas()
+            padre = self if self.winfo_exists() else self.gestor
+            messagebox.showinfo("Juegos sin funcionar", f"{len(movidos)} juegos apartados.\n\nInforme: {informe}", parent=padre)
+
+        self.gestor.ejecutar(lambda: apartar_sin_funcionar(self.raiz, self.sistema, casos, catalogo), apartado,
+                             "Apartando juegos sin funcionar…", padre_dialogos=ventana)
+
     def reparar(self):
         if self.gestor.ocupado or self.trabajando:
             return
@@ -343,30 +418,15 @@ class PanelDiagnostico(tk.Toplevel):
             if carpeta:
                 extras.append(Path(carpeta))
 
-        from gestor_sin_funcionar import apartar_sin_funcionar, revisar_sin_funcionar
-
         sistema = self.sistema
 
         def trabajar(informar):
             catalogo = self.cargar_catalogo(informar)
             piezas = gestor_piezas.reparar_juegos(self.raiz, sistema, rutas, catalogo, informar,
                                                   extras=extras, cancelar=self.cancelar)
-            alternativos = []
-            if not self.cancelar.is_set() and sistema == "mame":
-                con_falta = {j.casefold() for p in piezas if p.estado in ("Falta", "Incompleta", "Dañada")
-                             for j in p.juegos}
-                candidatos = [r for r in rutas if r.stem.casefold() in con_falta]
-                if candidatos:
-                    try:
-                        fb = gestor_piezas.catalogo_fbneo(informar)
-                        alternativos = [r for r in candidatos if gestor_piezas.funciona_con_fbneo(self.raiz, r, fb)]
-                    except (OSError, ValueError):
-                        alternativos = []  # Sin catálogo de FBNeo no se sugiere el cambio.
-            casos = []
+            casos, alternativos = [], []
             if not self.cancelar.is_set():
-                informar(0, None, "Verificando qué juegos siguen incompletos…")
-                alternativas = set(alternativos)
-                casos = revisar_sin_funcionar(self.raiz, sistema, [ruta for ruta in rutas if ruta not in alternativas], catalogo)
+                casos, alternativos = self.revisar_apartado(rutas, catalogo, informar)
             return piezas, alternativos, casos, catalogo
 
         def terminar(datos):
@@ -387,31 +447,7 @@ class PanelDiagnostico(tk.Toplevel):
                 texto += "\n\nSe quedan en su carpeta:\n" + "\n".join(
                     f"• {c.nombre} ({c.ruta.name}): {c.proteccion}" for c in protegidos)
 
-            def apartar(ventana):
-                if self.gestor.ocupado or self.trabajando:
-                    return
-                if not messagebox.askyesno("Apartar juegos sin funcionar",
-                                          f"¿Mover {len(aptos)} juegos a roms/Sin funcionar/{sistema}?\n\n"
-                                          "Quedarán fuera del menú de RetroBat y se guardará un informe con sus nombres y piezas faltantes.",
-                                          parent=ventana):
-                    return
-
-                def apartado(resultado):
-                    movidos, informe = resultado
-                    if ventana.winfo_exists():
-                        ventana.destroy()
-                    if self.winfo_exists():
-                        retirados = set(movidos)
-                        self.juegos = [ruta for ruta in self.juegos if ruta not in retirados]
-                        self.resultados.clear()
-                        self.filtrar()
-                    self.gestor.cargar_sistemas()
-                    padre = self if self.winfo_exists() else self.gestor
-                    messagebox.showinfo("Juegos sin funcionar", f"{len(movidos)} juegos apartados.\n\nInforme: {informe}", parent=padre)
-
-                self.gestor.ejecutar(lambda: apartar_sin_funcionar(self.raiz, sistema, casos, catalogo), apartado,
-                                     "Apartando juegos sin funcionar…", padre_dialogos=ventana)
-
+            apartar = lambda ventana: self.confirmar_apartado(ventana, casos, catalogo)
             InformePiezas(self, texto, apartar=apartar if aptos else None)
             if alternativos and messagebox.askyesno(
                     self.title(), f"¿Copiar esos {len(alternativos)} juegos al sistema FinalBurn Neo para jugarlos "
@@ -432,18 +468,19 @@ class InformePiezas(tk.Toplevel):
         super().__init__(padre)
         self.title("Resultado de la reparación")
         self.geometry("760x420")
+        self.minsize(580, 200)
         marco = ttk.Frame(self, padding=10)
         marco.pack(fill="both", expand=True)
         caja = tk.Text(marco, wrap="word")
         caja.insert("1.0", texto)
         caja.configure(state="disabled")
-        caja.pack(fill="both", expand=True)
         botones = ttk.Frame(marco)
-        botones.pack(fill="x", pady=(8, 0))
+        botones.pack(side="bottom", fill="x", pady=(8, 0))
         ttk.Button(botones, text="Guardar informe…", command=lambda: self.guardar(texto)).pack(side="left")
         if apartar:
             ttk.Button(botones, text="Apartar juegos sin funcionar…", command=lambda: apartar(self)).pack(side="left", padx=6)
         ttk.Button(botones, text="Cerrar", command=self.destroy).pack(side="right")
+        caja.pack(fill="both", expand=True)
 
     def guardar(self, texto):
         destino = filedialog.asksaveasfilename(parent=self, defaultextension=".txt",
