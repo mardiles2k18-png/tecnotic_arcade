@@ -160,6 +160,55 @@ class PruebasPiezas(unittest.TestCase):
             self.assertEqual(sorted(z.namelist()), ["p.bin", "viejo.bin"])
         self.assertEqual(len(list((self.raiz / "user").rglob("padre.zip"))), 1)
 
+    # -------------------------------------------------- ZIP del propio juego de otra versión
+    def catalogo_cps2(self):
+        return gp.leer_catalogo_xml(io.BytesIO(f"""<datafile>
+          <game name="mvsc"><description>Marvel Vs. Capcom</description>
+          <rom name="mvce.03a" size="64" crc="{crc(PADRE)}"/>
+          <rom name="mvce.04a" size="64" crc="{crc(HIJO)}"/>
+          <rom name="mvsc.key" size="64" crc="{crc(DEV)}"/></game></datafile>""".encode()))
+
+    def test_juego_de_otra_version_se_rehace_con_chips_de_otro_archivo(self):
+        cat = self.catalogo_cps2()
+        viejo = chip("version-vieja")
+        juego = zip_con(self.raiz / "roms" / "cps2" / "mvsc.zip",
+                        {"mvce.03a": PADRE, "mvce.04a": viejo, "mvsex.03a": b"extra"})
+        # La versión MAME (merged) trae los chips correctos, uno dentro de una subcarpeta.
+        zip_con(self.raiz / "roms" / "mame" / "Lucha" / "mvsc.zip",
+                {"mvce.04a": HIJO, "mvsc.key": DEV, "mvsca/otro.bin": b"y"})
+        piezas = gp.revisar_juego(self.raiz, "cps2", juego, cat)
+        propio = next(p for p in piezas if p.tipo == gp.PROPIO)
+        self.assertEqual(sorted(propio.faltan), ["mvce.04a", "mvsc.key"])
+        piezas = gp.reparar_juegos(self.raiz, "cps2", [juego], cat, Avance())
+        self.assertEqual([(p.nombre, p.estado) for p in piezas], [("mvsc", "Reparada")])
+        with ZipFile(juego) as z:
+            self.assertEqual(z.read("mvce.04a"), HIJO)
+            self.assertEqual(z.read("mvsc.key"), DEV)
+            self.assertEqual(z.read("mvce.03a"), PADRE)
+            self.assertEqual(z.read("mvsex.03a"), b"extra")  # lo demás se conserva
+        respaldos = list((self.raiz / "user").rglob("mvsc.zip"))
+        self.assertEqual(len(respaldos), 1)
+        with ZipFile(respaldos[0]) as z:
+            self.assertEqual(z.read("mvce.04a"), viejo)
+        self.assertIsNone(gp.revisar_propio(cat, juego))
+
+    def test_juego_de_otra_version_sin_chips_disponibles_lo_explica(self):
+        cat = self.catalogo_cps2()
+        juego = zip_con(self.raiz / "roms" / "cps2" / "mvsc.zip", {"mvce.03a": PADRE, "mvce.04a": b"v"})
+        original = juego.read_bytes()
+        piezas = gp.reparar_juegos(self.raiz, "cps2", [juego], cat, Avance())
+        self.assertEqual(juego.read_bytes(), original)
+        texto = gp.informe_texto(piezas)
+        self.assertIn("el propio juego", texto)
+        self.assertIn("otra versión", texto)
+
+    def test_juego_completo_no_genera_pieza_propia(self):
+        cat = self.catalogo_cps2()
+        juego = zip_con(self.raiz / "roms" / "cps2" / "mvsc.zip",
+                        {"a": PADRE, "b": HIJO, "c": DEV})
+        self.assertIsNone(gp.revisar_propio(cat, juego))
+
+
     def test_fbneo_rechaza_juego_incompleto(self):
         fb = gp.leer_catalogo_xml(io.BytesIO(f"""<datafile>
           <game name="hijo"><rom name="h.bin" size="64" crc="{crc(HIJO)}"/>

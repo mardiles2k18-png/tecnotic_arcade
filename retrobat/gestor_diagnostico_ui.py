@@ -331,9 +331,10 @@ class PanelDiagnostico(tk.Toplevel):
         rutas = [self.juegos[int(i)] for i in ids]
         alcance = "el juego elegido" if len(rutas) == 1 else f"los {len(rutas)} juegos de la lista"
         if not messagebox.askyesno(
-                self.title(), f"¿Buscar y armar las piezas compartidas (BIOS, dispositivos y juegos padre) "
-                f"que necesita {alcance}?\n\nSe usan chips verificados de tus propios archivos. "
-                "Los ZIP de los juegos no se modifican y lo que se complete queda respaldado.", parent=self):
+                self.title(), f"¿Buscar y armar las piezas (BIOS, dispositivos, juegos padre y chips del propio "
+                f"juego) que necesita {alcance}?\n\nSe usan chips verificados de tus propios archivos. "
+                "Si al archivo de un juego le faltan chips (un set de otra versión), se rehace con los "
+                "correctos. Todo lo que se cambie queda respaldado.", parent=self):
             return
         extras = []
         if messagebox.askyesno(self.title(), "¿Quieres buscar también en otra carpeta, por ejemplo un disco "

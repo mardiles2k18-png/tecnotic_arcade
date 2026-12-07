@@ -4,7 +4,9 @@ Sirve para todos los sistemas que usan romsets al estilo MAME (mame, fbneo, cps1
 neogeo, naomi, naomi2, atomiswave). El catálogo de cada emulador dice qué piezas
 necesita un juego y con qué CRC; el Gestor las busca en los ZIP de la propia
 biblioteca (y en una carpeta extra que elija el usuario), las verifica byte a byte
-y arma el ZIP que falta en la carpeta bios. Nunca modifica el ZIP del juego.
+y arma el ZIP que falta en la carpeta bios. Si al ZIP del propio juego le faltan
+chips (por ejemplo un set de otra versión, sin la llave .key de CPS2), lo rehace con
+los chips correctos encontrados en otros archivos y guarda antes un respaldo.
 
 Internet se usa solo para fuentes legales: el catálogo XML oficial de MAME y el
 DAT oficial de FinalBurn Neo. Las BIOS comerciales (qsound, naomi, stvbios…) no
@@ -46,6 +48,9 @@ SISTEMAS = {
 # Flycast usa el catálogo de MAME solo para la BIOS: no emula los dispositivos
 # auxiliares que MAME exige (jvs13551, segadimm, mie…).
 SOLO_BIOS = {"naomi", "naomi2", "atomiswave"}
+
+
+PROPIO = "el propio juego"
 
 
 @dataclass
@@ -322,15 +327,39 @@ def destino_piezas(raiz, sistema):
     return Path(raiz) / "bios" / sub if sub else Path(raiz) / "bios"
 
 
+def revisar_propio(catalogo, rom):
+    """Pieza con los chips que deben ir dentro del ZIP del juego, si le falta alguno. None si está bien.
+
+    Pasa con sets de otra versión del emulador: FBNeo dice «one of your romsets is missing files for
+    THIS VERSION» (por ejemplo mvsc.zip sin mvsc.key o con un mvce.04a distinto).
+    """
+    rom = Path(rom)
+    datos = catalogo.get(rom.stem.casefold())
+    if datos is None or rom.suffix.lower() != ".zip" or not datos["r"]:
+        return None
+    contenido = _crcs_zip(rom)
+    roms = [(*r, "") for r in datos["r"]]
+    pieza = Pieza(rom.stem, datos["d"], PROPIO, roms, [rom.stem], detalle=str(rom))
+    if contenido is None:
+        pieza.estado, pieza.faltan = "Dañada", [r[0] for r in roms]
+        return pieza
+    pieza.faltan = faltantes(roms, contenido)
+    if not pieza.faltan:
+        return None
+    pieza.estado = "Incompleta"
+    return pieza
+
+
 def revisar_juego(raiz, sistema, rom, catalogo):
-    """Piezas compartidas del juego con su estado. None si el catálogo no lo conoce."""
+    """Piezas del juego con su estado (el propio ZIP si le faltan chips, y las compartidas).
+    None si el catálogo no lo conoce."""
     rom = Path(rom)
     lista = requisitos(catalogo, rom.stem, dispositivos=sistema not in SOLO_BIOS)
     if lista is None:
         return None
     carpetas = carpetas_busqueda(raiz, sistema, rom.parent)
     propio = (_crcs_zip(rom) or set()) if rom.suffix.lower() == ".zip" else set()
-    piezas = []
+    piezas = [pieza for pieza in [revisar_propio(catalogo, rom)] if pieza is not None]
     for nombre, roms in lista:
         datos = catalogo[nombre]
         pieza = Pieza(datos["n"], datos["d"], tipo_pieza(catalogo, rom.stem, nombre), roms, [rom.stem])
@@ -467,6 +496,55 @@ def armar_pieza(pieza, indice, destino, respaldo):
     return True
 
 
+def armar_propio(pieza, indice, respaldo):
+    """Rehace el ZIP del juego con los chips que pide el catálogo. True si quedó completo.
+
+    Los chips correctos que ya tiene se conservan; los que faltan o tienen otro CRC se toman,
+    verificados, de otros archivos (por ejemplo la versión MAME del mismo juego). Lo demás que
+    traía el ZIP se mantiene. El original queda en «respaldo».
+    """
+    actual = Path(pieza.detalle)
+    try:
+        with ZipFile(actual) as viejo:
+            miembros = [i for i in viejo.infolist() if not i.is_dir()]
+            por_crc = {(i.file_size, f"{i.CRC:08x}"): i for i in miembros}
+            nuevos = {}
+            for nombre, tamano, crc, sha1, _ in pieza.roms:
+                if (tamano, crc) in por_crc:
+                    nuevos[nombre] = viejo.read(por_crc[(tamano, crc)])
+                    continue
+                datos = next((d for origen, miembro in indice.get((tamano, crc), [])
+                              if Path(origen).resolve() != actual.resolve()
+                              for d in [_leer_verificado(origen, miembro, tamano, crc, sha1)] if d is not None),
+                             None)
+                if datos is None:
+                    return False
+                nuevos[nombre] = datos
+            requeridos = {nombre.casefold() for nombre in nuevos}
+            resto = [(i.filename, viejo.read(i)) for i in miembros if i.filename.casefold() not in requeridos]
+    except (BadZipFile, OSError, EOFError, ValueError, zlib.error):
+        return False
+    with tempfile.NamedTemporaryFile(dir=actual.parent, suffix=".tmp", delete=False) as salida:
+        temporal = Path(salida.name)
+    try:
+        with ZipFile(temporal, "w", compression=ZIP_DEFLATED) as nuevo:
+            for nombre, datos in nuevos.items():
+                nuevo.writestr(nombre, datos)
+            for nombre, datos in resto:
+                nuevo.writestr(nombre, datos)
+        contenido = _crcs_zip(temporal)
+        if contenido is None or faltantes(pieza.roms, contenido):
+            raise ValueError("No se pudo verificar el ZIP armado.")
+        Path(respaldo).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(actual, Path(respaldo) / actual.name)
+        os.replace(temporal, actual)
+    except (OSError, ValueError, BadZipFile, zlib.error):
+        return False
+    finally:
+        temporal.unlink(missing_ok=True)
+    return True
+
+
 # ---------------------------------------------------------------- reparación
 
 def reparar_juegos(raiz, sistema, roms, catalogo, informar, *, extras=(), cancelar=None):
@@ -480,6 +558,8 @@ def reparar_juegos(raiz, sistema, roms, catalogo, informar, *, extras=(), cancel
                 continue
             # Cada clon hereda chips distintos del mismo padre: se suman los requisitos.
             previa.juegos.append(Path(rom).stem)
+            if pieza.tipo == PROPIO:  # el ZIP del juego es a la vez padre de un clon: se rehace entero
+                previa.tipo, previa.detalle, previa.descripcion = PROPIO, pieza.detalle, pieza.descripcion
             conocidas = {(r[1], r[2]) for r in previa.roms}
             previa.roms.extend(r for r in pieza.roms if (r[1], r[2]) not in conocidas)
             if pieza.estado != "Lista":
@@ -499,8 +579,15 @@ def reparar_juegos(raiz, sistema, roms, catalogo, informar, *, extras=(), cancel
         if pieza.estado == "Dañada":
             pieza.detalle = "El ZIP existente está dañado. Revísalo o reemplázalo a mano."
             continue
-        if armar_pieza(pieza, indice, destino, respaldo):
+        armada = (armar_propio(pieza, indice, respaldo) if pieza.tipo == PROPIO
+                  else armar_pieza(pieza, indice, destino, respaldo))
+        if armada:
             pieza.estado, pieza.faltan = "Reparada", []
+        elif pieza.tipo == PROPIO:
+            pieza.faltan = [r[0] for r in pieza.roms if not indice.get((r[1], r[2]))] or pieza.faltan
+            pieza.detalle = (f"{pieza.nombre}.zip es de otra versión del emulador y en tus archivos no están "
+                             "los chips que faltan. Consigue el set completo de esta versión (FBNeo/MAME "
+                             "actual) y reemplaza el archivo.")
         else:
             faltan = [r[0] for r in pieza.roms if not r[4] and not indice.get((r[1], r[2]))]
             pieza.faltan = faltan or pieza.faltan
@@ -529,6 +616,8 @@ def informe_texto(piezas):
             chips = ", ".join(p.faltan[:6]) + ("…" if len(p.faltan) > 6 else "")
             lineas.append(f"• {p.nombre}.zip ({p.tipo}: {p.descripcion}) — {len(p.juegos)} juego(s). "
                           f"Chips: {chips}")
+            if p.tipo == PROPIO and p.detalle and not p.detalle.endswith(".zip"):
+                lineas.append(f"  {p.detalle}")
     return "\n".join(lineas) or "Los juegos revisados no necesitan piezas compartidas."
 
 
