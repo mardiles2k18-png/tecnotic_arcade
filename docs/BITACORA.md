@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Gestor 77 aplica solo el grupo seleccionado
+- El intento de aplicar CrossFire en la 76 se detuvo por un archivo de Sonic 3D Blast que pertenecía a otro grupo marcado. Se limitó la operación al grupo activo y se protegieron discos con varias piezas y carpetas de juegos.
+- Verificado: los archivos de CrossFire de Mega Drive y NES y las piezas de Sonic siguen en D:. Pasaron las pruebas del cambio y GitHub publicó el portable de `e219db8`. El primer intento de actualización rechazó una descarga cuya huella no coincidía. La descarga directa y el reintento con el actualizador de la 76 coincidieron con el SHA-256 oficial. Quedó el acceso de la 77 en el Escritorio.
+
 ## 2026-12-07 — Codex · Gestor 76 aplica la selección de duplicados arcade
 - Hecho: «Aplicar selección» guarda la visibilidad del grupo activo de MAME en las fichas de RetroBat. Las copias ocultas siguen en disco y marcar todas permite mostrarlas otra vez.
 - Verificado: aplicación y reversión en una copia aislada de 1941 de MAME y CPS-I, compilación y arranque en GitHub Actions, actualización de 75 a 76 con el actualizador de la 75 y acceso del Escritorio a la 76. Publicación en `92adb48`.
