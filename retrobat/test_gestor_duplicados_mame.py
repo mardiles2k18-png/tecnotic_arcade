@@ -26,6 +26,29 @@ class PruebasRepetidosMame(unittest.TestCase):
         self.assertTrue(registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, resultado))
         return resultado
 
+    def test_recomienda_solo_copia_identica_y_protege_padre_del_clon_instalado(self):
+        from gestor_duplicados import recomendar_duplicados_arcade
+        from unittest.mock import patch
+
+        elegida = self.entrada("mame", "principal/1941.zip")
+        repetida = self.entrada("mame", "otra/1941.zip")
+        compartida = self.entrada("mame", "clones/1941.zip")
+        self.entrada("mame", "clones/1941j.zip")
+        cps = self.entrada("cps1", "1941.zip")
+        grupo = Grupo("1941", "Nombre", (elegida, repetida, compartida, cps))
+        catalogo = {"1941": {}, "1941j": {"p": "1941"}}
+        with patch("gestor_piezas.catalogo_para", return_value=catalogo):
+            sin_prueba = recomendar_duplicados_arcade(self.raiz, grupo, {elegida.ruta}, lambda *_: None,
+                                                      diagnosticos=self.cache)
+            self.diagnosticar(elegida, "arranca")
+            resultado = recomendar_duplicados_arcade(self.raiz, grupo, {elegida.ruta}, lambda *_: None,
+                                                      diagnosticos=self.cache)
+        self.assertEqual(sin_prueba[repetida.ruta][0], "Revisar")
+        self.assertEqual(resultado[repetida.ruta][0], "Candidata a retirar")
+        self.assertEqual(resultado[compartida.ruta][0], "No retirar")
+        self.assertIn("1941j", resultado[compartida.ruta][1])
+        self.assertEqual(resultado[cps.ruta][0], "Revisar")
+
     def test_copia_probada_se_distingue_de_fallida_sin_retirar_dependencias(self):
         buena = self.entrada("mame", "naves/juego.zip")
         mala = self.entrada("mame", "otra/juego.zip")
@@ -125,6 +148,16 @@ class PruebasRepetidosMame(unittest.TestCase):
             app.update()
             self.assertEqual(tabla.set(otra, "conservar"), "☑")
             self.assertEqual(tabla.set(otra, "decision"), "Conservar")
+            revisar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Revisar dependencias")
+            tabla.selection_set(otra)
+            app.update()
+            catalogo = {"juego": {}, "juegoj": {"p": "juego"}}
+            self.entrada("mame", "b/juegoj.zip")
+            with patch("gestor_piezas.catalogo_para", return_value=catalogo):
+                revisar.invoke()
+            self.assertEqual(tabla.set(mal, "decision"), "No retirar")
+            self.assertEqual(tabla.item(mal, "tags"), ("no retirar",))
+            self.assertIn("juegoj", tabla.set(mal, "motivo"))
             self.assertTrue(all(e.ruta.exists() for e in grupo.entradas))
             app.winfo_children()[0].destroy()
 

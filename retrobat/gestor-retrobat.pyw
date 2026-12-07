@@ -52,7 +52,7 @@ from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
                          comprobar_actualizacion, enlace_busqueda, importar_bios_locales, revisar_bios_mame)
-from gestor_duplicados import diagnostico_entrada, registrar_diagnostico
+from gestor_duplicados import diagnostico_entrada, recomendar_duplicados_arcade, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
                                marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
@@ -1477,9 +1477,9 @@ class Gestor(tk.Tk):
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Marca las versiones que quieres conservar. En los grupos con MAME, la elección se guarda "
-                 "y las demás copias quedan protegidas porque pueden contener piezas que usan otros juegos. "
-                 "Usa «Probar grupo MAME» para consultar qué copia arranca.",
+            text="Marca las versiones que quieres conservar. En grupos con MAME, «Revisar dependencias» "
+                 "indica qué copias podrías retirar y marca en rojo cuáles debes conservar. "
+                 "Usa «Probar grupo MAME» para comprobar qué copia arranca.",
         ).pack(fill="x")
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
@@ -1499,7 +1499,7 @@ class Gestor(tk.Tk):
                              columns=("conservar", "arranque", "sistema", "tamano", "decision", "motivo", "ruta", "destino"))
         for campo, titulo, ancho in (("#0", "Juego / versión", 295), ("conservar", "Conservar", 86),
                                      ("arranque", "Última prueba", 154), ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
-                                     ("decision", "Decisión", 136), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
+                                     ("decision", "Decisión", 150), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
                                      ("destino", "Archivo o destino", 430)):
             tabla.heading(campo, text=titulo)
             tabla.column(campo, width=ancho, minwidth=70, stretch=False,
@@ -1514,6 +1514,8 @@ class Gestor(tk.Tk):
         tabla.tag_configure("conservar", foreground="#17643D")
         tabla.tag_configure("retirar", foreground="#854021")
         por_fila, por_grupo = {}, {}
+        recomendaciones = {}
+        tabla.tag_configure("no retirar", foreground="#a31424")
         rutas_protegidas = {
             entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
             for entrada in grupo.entradas
@@ -1526,6 +1528,9 @@ class Gestor(tk.Tk):
 
         def clave_entrada(ruta):
             return ruta.relative_to(raiz).as_posix().casefold()
+
+        def seleccion_arcade(grupo):
+            return frozenset(e.ruta for e in grupo.entradas if clave_entrada(e.ruta) in preferidas_mame)
 
         def guardar_preferidas(preferidas):
             preferencias = gestor_cargar_estilos.leer_preferencias(self.preferencias).get(clave_preferencia)
@@ -1554,7 +1559,15 @@ class Gestor(tk.Tk):
                         "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
                         "verificado": "Auditoría correcta", "sin_probar": "Sin probar",
                     }.get(estado, "Sin probar"))
-                    tabla.set(item, "motivo", prueba["motivo"] if prueba else "")
+                    motivo = prueba["motivo"] if prueba else ""
+                    grupo = por_grupo[tabla.parent(item)]
+                    if grupo in recomendaciones:
+                        elegidas, resultado = recomendaciones[grupo]
+                        decision_revision, motivo_revision = resultado[entrada.ruta]
+                        if decision_revision == "No retirar" or seleccion_arcade(grupo) == elegidas:
+                            decision = decision_revision
+                            motivo = " · ".join(filter(None, (motivo_revision, motivo)))
+                    tabla.set(item, "motivo", motivo)
                 tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
@@ -1630,6 +1643,23 @@ class Gestor(tk.Tk):
             grupo = grupo_seleccionado()
             disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
             probar.configure(state="normal" if disponible else "disabled")
+            revisar.configure(state="normal" if disponible else "disabled")
+
+        def revisar_grupo():
+            grupo = grupo_seleccionado()
+            if self.ocupado or not grupo:
+                return
+            elegidas = seleccion_arcade(grupo)
+
+            def terminar(resultado):
+                if ventana.winfo_exists():
+                    recomendaciones[grupo] = (elegidas, resultado)
+                    actualizar_decisiones()
+
+            diagnosticos = dict(self.diagnosticos_mame)
+            self.ejecutar(lambda informar: recomendar_duplicados_arcade(
+                raiz, grupo, elegidas, informar, diagnosticos=diagnosticos),
+                          terminar, "Revisando dependencias del grupo…", con_progreso=True)
 
         def probar_grupo():
             grupo = grupo_seleccionado()
@@ -1720,6 +1750,8 @@ class Gestor(tk.Tk):
         aplicar.pack(side="left", padx=(0, 6))
         probar = ttk.Button(acciones, text="Probar grupo MAME", command=probar_grupo, state="disabled")
         probar.pack(side="left", padx=(0, 6))
+        revisar = ttk.Button(acciones, text="Revisar dependencias", command=revisar_grupo, state="disabled")
+        revisar.pack(side="left", padx=(0, 6))
         tabla.bind("<<TreeviewSelect>>", habilitar_prueba)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")

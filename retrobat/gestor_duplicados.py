@@ -299,6 +299,77 @@ def plan_duplicados(grupos, marcadas):
     return conservar, retirar
 
 
+def recomendar_duplicados_arcade(raiz, grupo, conservar, informar, *, diagnosticos):
+    """Da recomendaciones de solo lectura, sin autorizar el movimiento de ROMs arcade."""
+    from xml.etree.ElementTree import ParseError
+    from gestor_piezas import SISTEMAS, catalogo_para
+
+    catalogos = {}
+    resultado = {}
+    for entrada in grupo.entradas:
+        ruta = entrada.ruta
+        sistema = entrada.sistema.identificador
+        if not entrada.sistema.es_mame and sistema not in SISTEMAS:
+            resultado[ruta] = ("Revisar", "La otra copia pertenece a un sistema distinto.")
+            continue
+        tipo = SISTEMAS.get(sistema, ("mame", ""))[0]
+        if tipo not in catalogos:
+            try:
+                catalogos[tipo] = catalogo_para(raiz, sistema, informar)
+            except (OSError, ValueError, ParseError):
+                catalogos[tipo] = {}
+        catalogo = catalogos[tipo]
+        nombre = ruta.stem.casefold()
+        ficha = catalogo.get(nombre)
+        try:
+            validar_entrada(raiz, entrada)
+            if ficha is None:
+                resultado[ruta] = ("Revisar", "El catálogo disponible no identifica este archivo.")
+                continue
+            if ficha.get("b") or ficha.get("x"):
+                resultado[ruta] = ("No retirar", "El catálogo identifica este archivo como BIOS o dispositivo compartido.")
+                continue
+            # Se comprueba la carpeta donde el emulador puede buscar el set padre.
+            instalados = {archivo.stem.casefold() for archivo in ruta.parent.iterdir()
+                          if archivo.suffix.casefold() in {".zip", ".7z"} or archivo.is_dir()}
+            dependientes = sorted(juego for juego in instalados - {nombre}
+                                  if nombre in dependencias_catalogo(catalogo, juego))
+            if dependientes:
+                detalle = ", ".join(dependientes[:4])
+                if len(dependientes) > 4:
+                    detalle += f" y {len(dependientes) - 4} más"
+                resultado[ruta] = ("No retirar", f"Puede aportar archivos a {detalle}, en esta misma carpeta.")
+            elif ruta in conservar:
+                resultado[ruta] = ("Conservar", "Versión elegida.")
+            elif discos_mame(ruta):
+                resultado[ruta] = ("Revisar", "Hay imágenes de disco asociadas a esta copia.")
+            else:
+                elegidas = [otra for otra in grupo.entradas if otra.ruta in conservar
+                            and otra.sistema == entrada.sistema and otra.ruta.name.casefold() == ruta.name.casefold()
+                            and (diagnostico_entrada(diagnosticos, otra) or {}).get("estado") == "arranca"]
+                for otra in elegidas:
+                    validar_entrada(raiz, otra)
+                if any(not discos_mame(otra.ruta) and mismo_archivo(ruta, otra.ruta) for otra in elegidas):
+                    resultado[ruta] = ("Candidata a retirar", "Es idéntica a la elegida y no se hallaron dependencias en su carpeta.")
+                else:
+                    resultado[ruta] = ("Revisar", "Hace falta una copia idéntica del mismo sistema, elegida y con arranque comprobado.")
+        except (OSError, ValueError):
+            resultado[ruta] = ("Revisar", "La copia cambió o no se pudo verificar. Actualiza la búsqueda.")
+    return resultado
+
+
+def dependencias_catalogo(catalogo, juego):
+    vistos = {juego}
+    pendientes = [juego]
+    while pendientes:
+        ficha = catalogo.get(pendientes.pop(), {})
+        for nombre in (ficha.get("p"), ficha.get("c"), *ficha.get("v", ())):
+            if nombre and nombre not in vistos:
+                vistos.add(nombre)
+                pendientes.append(nombre)
+    return vistos - {juego}
+
+
 def carpeta_respaldos(raiz):
     return raiz / "user" / "tecnotics-gestor" / "respaldos"
 
