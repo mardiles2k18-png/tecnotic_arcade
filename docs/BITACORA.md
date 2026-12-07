@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Cierre de sesión
+- Entregado: Gestor 79 publicado, con acceso en el Escritorio y actualización verificada desde la 77. Incluye las listas «Pendientes» y «Decididos» y la opción «Apartar juegos sin funcionar».
+- Verificado: se conservaron intactos los ZIP de Mega Twins, Nemo y Warriors of Fate en `D:/RetroBat/roms/Sin funcionar/cps1`, junto a su CSV. El inventario activo de CPS-I quedó con 25 archivos.
+- Para retomar: comprobar el menú de RetroBat en D: y seguir con CPS2 y CPS3. Las ramas de código y memoria quedaron respaldadas en GitHub. El turno queda libre.
+
 ## 2026-12-07 — Codex · Gestor 79 aparta juegos que siguen incompletos
 - Hecho: se movieron Mega Twins, Nemo y Warriors of Fate fuera del sistema CPS-I activo de D:, a `roms/Sin funcionar/cps1`. El CSV de esa carpeta identifica nombres, faltantes y rutas. Se verificó que no se detectaron juegos del sistema dependientes de esos ZIP y que sus huellas no cambiaron.
 - Verificado: 25 archivos quedan en el inventario activo de CPS-I. La 79 se publicó desde `1e2a601`, pasó la verificación de GitHub Actions y se probó la actualización desde la 77 en un entorno aislado. Quedó el acceso de la 79 en el Escritorio.

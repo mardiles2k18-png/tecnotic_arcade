@@ -1,13 +1,17 @@
 # Graph Report - tecnotic_arcade  (2026-12-07)
 
 ## Corpus Check
-- 5 files · ~39,501 words
-- Verdict: corpus is large enough that graph structure adds value.
+- cluster-only mode — file stats not available
 
 ## Summary
-- 526 nodes · 761 edges · 52 communities (29 shown, 23 thin omitted)
+- 529 nodes · 764 edges · 51 communities (29 shown, 22 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 48 edges (avg confidence: 0.86)
-- Token cost: 109,814 input · 0 output
+- Token cost: 0 input · 0 output
+
+## Graph Freshness
+- Built from commit: `3d896a85`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - Bienvenida del Modo Arcade
@@ -28,7 +32,6 @@
 - Categorías por género
 - Comunidad 16
 - Juegos NAOMI Capcom vs SNK
-- Estados del Modo Arcade
 - Registro de cambios
 - Comunidad 20
 - Juegos Windows con Wine
@@ -66,18 +69,18 @@
 6. `DialogoPin` - 10 edges
 7. `tecnotic_arcade — instrucciones para los agentes` - 10 edges
 8. `Encargo de Simon: el ícono nuevo de Tecnotics Arcade` - 8 edges
-9. `Intros y música en el Gestor (propuesta para el Gestor 48)` - 8 edges
-10. `Convertir la música a OGG al pasarla a RetroBat` - 8 edges
+9. `Convertir la música a OGG al pasarla a RetroBat` - 8 edges
+10. `Intros y música en el Gestor (propuesta para el Gestor 48)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Configurador 1.2.0` --semantically_similar_to--> `Configurador (TecnoticsArcadeConfigurador.exe)`  [INFERRED] [semantically similar]
   docs/planes/2026-11-25-gestor-arcade-33-diseno.md → modo-arcade/LEEME.md
-- `Tema discreto es-theme-oficina` --references--> `RetroBat / EmulationStation (menú objetivo)`  [EXTRACTED]
-  README.md → docs/PROYECTO.md
-- `Una sola cuenta` --conceptually_related_to--> `Configurador 1.0.0 (una sola cuenta)`  [INFERRED]
-  configurador/LEEME.md → CHANGELOG.md
 - `Estructura de docs/diseno (GUIA, maquetas, recursos)` --conceptually_related_to--> `Equipo (roles)`  [INFERRED]
   docs/diseno/README.md → AGENTS.md
+- `Una sola cuenta` --conceptually_related_to--> `Configurador 1.0.0 (una sola cuenta)`  [INFERRED]
+  configurador/LEEME.md → CHANGELOG.md
+- `Fase 5: modo quiosco (Shell Launcher)` --conceptually_related_to--> `Modo arcade con una sola cuenta (Shell = TecnoticsArcade.exe)`  [INFERRED]
+  docs/plan-windows-retrobat.md → modo-arcade/LEEME.md
 - `Configurador Tecnotics Arcade (.exe portable)` --references--> `Pantalla de bienvenida de Tecnotics (TecnoticsArcade.cs)`  [EXTRACTED]
   configurador/LEEME.md → CHANGELOG.md
 
@@ -92,15 +95,19 @@
 - **Flujo de reparación de juegos CPS (Gestor 74)** — docs_bitacora_gestor_74, docs_bitacora_revisar_propio, docs_bitacora_gestor_piezas, docs_informes_2026_12_07_arcade_cps_sin_reparar_informe, docs_ideas_2026_12_07_juegos_que_fallaron_ocultar_versiones [INFERRED 0.85]
 - **Protocolo de memoria compartida entre sesiones** — agents_inicio_de_sesion, agents_cierre_de_sesion, agents_memoria_del_proyecto [INFERRED 0.85]
 
-## Communities (52 total, 23 thin omitted)
+## Communities (51 total, 22 thin omitted)
+
+### Community 0 - "Bienvenida del Modo Arcade"
+Cohesion: 0.06
+Nodes (10): Bienvenida, Estado, Arcade, Botones, CuentaAtras, EnWindows, Menu, Pin (+2 more)
 
 ### Community 1 - "Interfaz del Configurador"
-Cohesion: 0.08
-Nodes (7): DialogoPin, Actual, Nuevo, Repetido, Programa, Ventana, AlTerminar
+Cohesion: 0.09
+Nodes (6): DialogoPin, Actual, Nuevo, Repetido, Ventana, AlTerminar
 
 ### Community 2 - "Bitácora de sesiones"
 Cohesion: 0.05
-Nodes (33): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+25 more)
+Nodes (36): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+28 more)
 
 ### Community 3 - "Generador de recursos gráficos"
 Cohesion: 0.12
@@ -115,20 +122,20 @@ Cohesion: 0.08
 Nodes (24): Fase 6: copia maestra del disco, Fase 1: Windows mínimo (con internet, por última vez), Fase 2: probar los juegos de Windows, Fase 3: RetroBat, Fase 4: controles, Fase 5: modo quiosco (eliminar rastros de Windows), Fase 6: copia maestra, Fase 4: controles XInput (+16 more)
 
 ### Community 6 - "Programa del Configurador"
-Cohesion: 0.12
-Nodes (6): TecnoticsConfigurador, TecnoticsArcade, Mando, JOYINFOEX, Programa, Registro
+Cohesion: 0.11
+Nodes (6): Programa, TecnoticsConfigurador, TecnoticsArcade, Mando, JOYINFOEX, Programa
 
 ### Community 7 - "Configurador y bienvenida (7)"
-Cohesion: 0.10
-Nodes (21): Pantalla de bienvenida de Tecnotics (TecnoticsArcade.cs), Configurador 1.0.0 (una sola cuenta), Compilar, Configurador Tecnotics Arcade (.exe portable), Ediciones de Windows, Ediciones de Windows (Enterprise vs Home/Pro), Pestañas, Una sola cuenta (+13 more)
+Cohesion: 0.09
+Nodes (23): Pantalla de bienvenida de Tecnotics (TecnoticsArcade.cs), Configurador 1.0.0 (una sola cuenta), Compilar, Configurador Tecnotics Arcade (.exe portable), Ediciones de Windows, Ediciones de Windows (Enterprise vs Home/Pro), Pestañas, Una sola cuenta (+15 more)
 
 ### Community 8 - "Idea: «Juegos que fallaron…» y ocultar versiones que no arrancan"
 Cohesion: 0.12
 Nodes (19): FBNeo (fbneo_libretro), Gestor Arcade 60: Diagnóstico MAME, Gestor 61: piezas compartidas en sistemas arcade, Gestor 74: reparar juegos arcade de otra versión del emulador, gestor_piezas.py / Diagnóstico arcade, Marvel vs. Capcom (mvsc.zip, CPS2), Reparación CPS1-CPS3 del disco D:, gestor_piezas.revisar_propio / armar_propio (+11 more)
 
 ### Community 9 - "Arranque Batocera y placa HP"
-Cohesion: 0.10
-Nodes (21): 1. Vídeo de inicio, 2. Tema, 3. Logo fijo del primer instante, Al encender la máquina, Batocera enseña tres pantallas, Configuración de la placa HP ProOne 400 G2, Contenido, Instalación, Juegos de Windows: preparación automática (+13 more)
+Cohesion: 0.11
+Nodes (19): 1. Vídeo de inicio, 2. Tema, 3. Logo fijo del primer instante, Al encender la máquina, Batocera enseña tres pantallas, Configuración de la placa HP ProOne 400 G2, Contenido, Instalación, Juegos de Windows: preparación automática (+11 more)
 
 ### Community 10 - "Instrucciones para agentes"
 Cohesion: 0.11
@@ -161,10 +168,6 @@ Nodes (7): Gestor 52: categorías sin repetidos, Gestor 53: categorías en el me
 ### Community 17 - "Juegos NAOMI Capcom vs SNK"
 Cohesion: 0.29
 Nodes (6): Capcom Vs. SNK: Millennium Fight 2000 — ¿a qué sistema pertenece?, Conclusión, Cómo usarlo en el arcade, Fuentes, Los otros juegos de la misma descarga, Qué hay en la carpeta
-
-### Community 18 - "Estados del Modo Arcade"
-Cohesion: 0.29
-Nodes (7): Estado, Arcade, Botones, CuentaAtras, EnWindows, Menu, Pin
 
 ### Community 19 - "Registro de cambios"
 Cohesion: 0.33
@@ -211,24 +214,24 @@ Cohesion: 0.67
 Nodes (3): Configurador 1.1.0 (menú de salida y PIN obligatorio), Configurador 1.2.0 (Cambiar PIN), PIN del Modo Arcade
 
 ## Knowledge Gaps
-- **64 isolated node(s):** `Actual`, `Nuevo`, `Repetido`, `Arcade`, `Botones` (+59 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 244 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **67 isolated node(s):** `Actual`, `Nuevo`, `Repetido`, `Arcade`, `Botones` (+62 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 247 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Bienvenida` connect `Bienvenida del Modo Arcade` to `Interfaz del Configurador`, `Estados del Modo Arcade`, `Funciones nativas de Windows`, `Programa del Configurador`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+- **Why does `Bienvenida` connect `Bienvenida del Modo Arcade` to `Interfaz del Configurador`, `Funciones nativas de Windows`, `Programa del Configurador`?**
+  _High betweenness centrality (0.095) - this node is a cross-community bridge._
 - **What connects `Actual`, `Nuevo`, `Repetido` to the rest of the system?**
-  _64 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _67 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Bienvenida del Modo Arcade` be split into smaller, more focused modules?**
-  _Cohesion score 0.07814207650273224 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0649692712906058 - nodes in this community are weakly interconnected._
 - **Why does `Ventana` connect `Interfaz del Configurador` to `Bienvenida del Modo Arcade`, `Programa del Configurador`?**
   _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Should `Interfaz del Configurador` be split into smaller, more focused modules?**
-  _Cohesion score 0.08065458796025717 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08701298701298701 - nodes in this community are weakly interconnected._
 - **Why does `RetroBat` connect `Intros y música en el Gestor (propuesta para el Gestor 48)` to `Programa del Configurador`?**
   _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `Bitácora de sesiones` be split into smaller, more focused modules?**
-  _Cohesion score 0.05405405405405406 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05 - nodes in this community are weakly interconnected._
