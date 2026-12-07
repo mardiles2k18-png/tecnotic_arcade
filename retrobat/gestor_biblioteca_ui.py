@@ -11,6 +11,7 @@ from gestor_biblioteca import (agrupar_por_estilo, editar_nombre, eliminar_juego
 import gestor_diagnostico_ui
 from gestor_duplicados import Entrada, guardar_respaldo, marca_archivo
 from gestor_estilos import NO_ES_JUEGO, SIN_ESTILO
+import gestor_fichas
 from gestor_preparar import SIN_CARPETA, categoria_juego, juegos_instalados
 from gestor_preparar_ui import PanelEstado
 
@@ -59,6 +60,8 @@ class PanelBiblioteca(ttk.Frame):
         resumen = ttk.Frame(self)
         resumen.pack(fill="x", pady=(6, 4))
         ttk.Button(resumen, text="Diagnóstico arcade…", command=self.diagnostico_mame).pack(side="right")
+        ttk.Button(resumen, text="Informe de juegos sin información…", command=self.informe_sin_informacion).pack(
+            side="right", padx=6)
         ttk.Label(resumen, textvariable=self.resumen).pack(side="left")
 
         division = ttk.PanedWindow(self, orient="horizontal")
@@ -67,7 +70,7 @@ class PanelBiblioteca(ttk.Frame):
         izquierda = ttk.Frame(division)
         tabla = ttk.Frame(izquierda)
         tabla.pack(fill="both", expand=True)
-        self.arbol = ttk.Treeview(tabla, columns=("juegos",), show="tree headings", selectmode="browse")
+        self.arbol = ttk.Treeview(tabla, columns=("juegos",), show="tree headings", selectmode="extended")
         self.arbol.heading("#0", text="Sistema / categoría / juego")
         self.arbol.heading("juegos", text="Juegos")
         self.arbol.column("#0", width=300, minwidth=160)
@@ -85,8 +88,10 @@ class PanelBiblioteca(ttk.Frame):
         self.boton_categoria.pack(side="left", padx=6)
         self.boton_borrar = ttk.Button(botones, text="Eliminar juego…", command=self.quitar_juego)
         self.boton_borrar.pack(side="right")
-        self.boton_nombre = ttk.Button(botones, text="Editar nombre…", command=self.editar)
+        self.boton_nombre = ttk.Button(botones, text="Corregir nombre…", command=self.editar)
         self.boton_nombre.pack(side="right", padx=6)
+        self.boton_asignar = ttk.Button(botones, text="Asignar categoría…", command=self.asignar_categoria)
+        self.boton_asignar.pack(side="right")
         division.add(izquierda, weight=2)
 
         self.estado = PanelEstado(division, app)
@@ -122,12 +127,13 @@ class PanelBiblioteca(ttk.Frame):
 
             def leer(informar):
                 juegos = juegos_instalados(raiz, sistemas, informar)
+                categorias = sincronizar(raiz, juegos, informar)
                 if not con_estilos:
-                    return juegos, None, ""
-                return (juegos, *calcular_estilos(raiz, juegos, informar, previos))
+                    return juegos, None, "", categorias
+                return (juegos, *calcular_estilos(raiz, juegos, informar, previos), categorias)
 
             def mostrar(resultado):
-                juegos, estilos, nota = resultado
+                juegos, estilos, nota, categorias = resultado
                 if Path(self.app.raiz.get()).resolve() != raiz:
                     return
                 anterior = self.clave_elegida()
@@ -145,8 +151,8 @@ class PanelBiblioteca(ttk.Frame):
                 destino = elegir if elegir in self.por_sistema else anterior
                 self.sistema.set(next((k for k, v in self.opciones.items() if v == destino), TODOS))
                 self.mostrar_juegos()
-                if aviso:
-                    self.app.estado.set(aviso)
+                if aviso or categorias:
+                    self.app.estado.set(" ".join(texto for texto in (aviso, categorias) if texto))
 
             self.app.ejecutar(leer, mostrar, "Leyendo la biblioteca de RetroBat…", con_progreso=True)
 
@@ -263,9 +269,13 @@ class PanelBiblioteca(ttk.Frame):
                 self.estado.revisar_sistema(clave)
         self.refrescar_botones()
 
+    def juegos_elegidos(self):
+        return [self.filas_juego[fila] for fila in self.arbol.selection() if fila in self.filas_juego]
+
     def refrescar_botones(self):
         fila = self.seleccion()
         juego = "normal" if fila in self.filas_juego else "disabled"
+        self.boton_asignar.configure(state="normal" if self.juegos_elegidos() else "disabled")
         self.boton_nombre.configure(state=juego)
         self.boton_borrar.configure(state=juego)
         self.boton_sistema.configure(state="normal" if fila in self.filas_sistema or fila in self.filas_juego
@@ -283,23 +293,104 @@ class PanelBiblioteca(ttk.Frame):
 
     # ------------------------------------------------------------------ acciones (mismas reglas que la V28)
     def editar(self):
+        """Corrige el nombre visible y, si se puede, el del archivo (el que busca el scraper)."""
         fila = self.seleccion()
         if fila not in self.filas_juego or not self.valido():
             return
         juego = self.filas_juego[fila]
-        nombre = simpledialog.askstring("Editar nombre", "Nombre que se mostrará en RetroBat",
-                                       initialvalue=juego.titulo, parent=self)
-        if nombre is None:
+        datos = DialogoNombre(self, juego).resultado
+        if datos is None:
             return
+        nombre, renombrar = datos
+        raiz = self.raiz
+
+        def terminar(ruta):
+            cambio = f" Archivo: {ruta.name}." if ruta != juego.ruta else ""
+            self.app.estado.set(f"Nombre corregido: {nombre}.{cambio} Ahora puedes volver a scrapearlo en RetroBat.")
+            self.estado.limpiar()
+            self.actualizar(juego.clave)
+
+        self.app.ejecutar(lambda: gestor_fichas.corregir_nombre(raiz, juego, nombre, renombrar_archivo=renombrar),
+                          terminar, "Corrigiendo el nombre…")
+
+    def asignar_categoria(self):
+        """El usuario elige de una lista las categorías de uno o varios juegos."""
+        juegos = self.juegos_elegidos()
+        if not juegos or not self.valido():
+            return
+        raiz = self.raiz
         try:
-            entrada = Entrada(juego.sistema, juego.ruta, None, marca_archivo(juego.ruta))
-            titulo = editar_nombre(self.raiz, entrada, nombre)
+            from gestor_categorias import cargar_generos, estado_guardado, lista_categorias
+            generos, _ = cargar_generos(raiz)
+            categorias = lista_categorias(generos)
+            activas = set(estado_guardado(raiz)["activas"])
         except (OSError, ValueError, ParseError) as error:
-            messagebox.showerror("Editar nombre", str(error), parent=self)
+            messagebox.showerror("Asignar categoría", str(error), parent=self)
             return
-        self.arbol.item(fila, text=titulo)
-        self.app.estado.set(f"Nombre guardado: {titulo}. Recarga la lista de juegos en RetroBat.")
-        self.actualizar(juego.clave)
+        estilo = (self.estilos or {}).get(juegos[0].ruta, ("", ""))[0]
+        marcadas = gestor_fichas.categorias_actuales(raiz, juegos[0], estilo, categorias)
+        datos = DialogoCategorias(self, juegos, categorias, activas, marcadas).resultado
+        if datos is None:
+            return
+        claves = datos
+        apagadas = [c for c in categorias if c.clave in claves and c.clave not in activas]
+        activar = []
+        if apagadas and messagebox.askyesno(
+                "Asignar categoría",
+                "Estas categorías no están activadas en RetroBat:\n\n"
+                + "\n".join(f"• {c.nombre}" for c in apagadas)
+                + "\n\n¿Activarlas ahora para que el juego se vea en ellas?", parent=self):
+            activar = [c.clave for c in apagadas]
+        todos = list(self.juegos)
+
+        def tarea(informar):
+            gestor_fichas.asignar_categorias(raiz, juegos, claves, generos)
+            return sincronizar(raiz, todos, informar, activar=activar, forzar=True)
+
+        def terminar(texto):
+            nombres = ", ".join(j.titulo for j in juegos[:3]) + ("…" if len(juegos) > 3 else "")
+            elegido = "automática" if not claves else ", ".join(
+                c.nombre for c in categorias if c.clave in claves)
+            self.estilos = None
+            self.actualizar(aviso=f"{nombres}: categoría {elegido}. {texto}".strip())
+
+        self.app.ejecutar(tarea, terminar, "Guardando las categorías…", con_progreso=True)
+
+    def informe_sin_informacion(self):
+        if not self.valido():
+            return
+        clave = self.clave_elegida()
+        juegos = list(self.por_sistema.get(clave, ())) if clave else list(self.juegos)
+        if not juegos:
+            return
+        raiz = self.raiz
+        alcance = self.sistemas[clave].nombre if clave else "todos los sistemas"
+
+        def tarea(informar):
+            filas = gestor_fichas.filas_informe(juegos, informar)
+            return filas, (gestor_fichas.guardar_informe(raiz, filas, alcance) if filas else None)
+
+        def terminar(resultado):
+            filas, archivos = resultado
+            if not filas:
+                messagebox.showinfo("Informe", f"Todos los juegos de {alcance} tienen descripción e imagen.",
+                                    parent=self)
+                return
+            tabla, documento = archivos
+            sin = sum(f["Estado"] == "Sin información" for f in filas)
+            razones = Counter(f["Razón probable"] for f in filas)
+            lineas = [f"{len(filas)} juegos de {alcance} con ficha incompleta ({sin} sin ninguna información).", "",
+                      "Razones probables:", *(f"• {razon}: {n}" for razon, n in razones.most_common()), "",
+                      "El scraper de RetroBat no dice por qué no encuentra un juego: estas razones las deduce el "
+                      "Gestor a partir del nombre y de lo que falta en la ficha.", "",
+                      "Juegos con texto de más o nombre genérico: usa «Corregir nombre…» y vuelve a scrapear.",
+                      "El documento sirve para pedir a Creative Studio el arte que falta.", "",
+                      f"Hoja de cálculo: {tabla}", f"Documento: {documento}"]
+            self.app.informe("Informe de juegos sin información", lineas,
+                             (("Abrir hoja de cálculo", str(tabla)), ("Abrir documento", str(documento)),
+                              ("Abrir carpeta", str(tabla.parent))))
+
+        self.app.ejecutar(tarea, terminar, "Preparando el informe…", con_progreso=True)
 
     def quitar_juego(self):
         fila = self.seleccion()
@@ -455,3 +546,116 @@ def quitar_carpeta_vacia(carpeta):
         carpeta.rmdir()
     except OSError:
         pass  # quedan archivos (p. ej. un juego que no se pudo retirar): la carpeta se queda
+
+
+def sincronizar(raiz, juegos, informar, *, activar=(), forzar=False):
+    """Pone al día las categorías activas de RetroBat. Nunca impide leer la Biblioteca."""
+    from gestor_categorias import sincronizar_categorias
+    try:
+        return sincronizar_categorias(raiz, informar, rutas=[j.ruta for j in juegos], activar=activar,
+                                      forzar=forzar)
+    except Exception as error:  # las categorías son un extra: la Biblioteca sigue funcionando
+        return f"No se pudieron actualizar las categorías: {error or type(error).__name__}"
+
+
+class DialogoNombre(simpledialog.Dialog):
+    """Nombre correcto del juego, con la sugerencia del Gestor y la opción de renombrar el archivo."""
+
+    def __init__(self, padre, juego):
+        self.juego = juego
+        self.resultado = None
+        super().__init__(padre, "Corregir nombre")
+
+    def body(self, marco):
+        juego = self.juego
+        sugerido = "" if gestor_fichas.es_generico(juego.ruta.stem) else gestor_fichas.nombre_sugerido(juego.titulo)
+        ttk.Label(marco, text=f"Archivo actual: {juego.ruta.name}").grid(row=0, column=0, sticky="w")
+        ttk.Label(marco, text="Nombre correcto del juego (el oficial, sin versiones ni etiquetas):").grid(
+            row=1, column=0, sticky="w", pady=(8, 2))
+        self.nombre = tk.StringVar(value=sugerido or juego.titulo)
+        entrada = ttk.Entry(marco, textvariable=self.nombre, width=60)
+        entrada.grid(row=2, column=0, sticky="we")
+        puede = gestor_fichas.puede_renombrar_archivo(juego)
+        self.renombrar = tk.BooleanVar(value=puede)
+        casilla = ttk.Checkbutton(marco, variable=self.renombrar,
+                                  text="Cambiar también el nombre del archivo (el scraper busca por ese nombre)")
+        casilla.grid(row=3, column=0, sticky="w", pady=(8, 0))
+        if not puede:
+            casilla.state(["disabled"])
+            ayuda = "En arcade el archivo es el código de la ROM: solo se cambia el nombre que se ve."
+        elif gestor_fichas.es_generico(juego.ruta.stem):
+            ayuda = "El archivo tiene un nombre genérico: escribe el nombre real del juego."
+        else:
+            ayuda = "Se actualizan la ficha y las categorías. Cierra RetroBat antes de guardar."
+        ttk.Label(marco, text=ayuda, foreground="#555").grid(row=4, column=0, sticky="w", pady=(4, 0))
+        return entrada
+
+    def validate(self):
+        if not self.nombre.get().strip():
+            messagebox.showinfo("Corregir nombre", "Escribe el nombre del juego.", parent=self)
+            return False
+        return True
+
+    def apply(self):
+        self.resultado = (self.nombre.get().strip(), bool(self.renombrar.get()))
+
+
+class DialogoCategorias(simpledialog.Dialog):
+    """Lista de categorías para marcar las que corresponden al juego."""
+
+    def __init__(self, padre, juegos, categorias, activas, marcadas):
+        self.juegos, self.categorias, self.activas, self.marcadas = juegos, categorias, activas, set(marcadas)
+        self.resultado = None
+        super().__init__(padre, "Asignar categoría")
+
+    def body(self, marco):
+        nombres = ", ".join(j.titulo for j in self.juegos[:3]) + (
+            f" y {len(self.juegos) - 3} más" if len(self.juegos) > 3 else "")
+        ttk.Label(marco, text=f"Juego: {nombres}", wraplength=460).pack(anchor="w")
+        ttk.Label(marco, text="Marca las categorías donde debe aparecer (puedes marcar varias).\n"
+                              "La primera de estilo (Fighting, Beat'em Up…) será su categoría principal.",
+                  foreground="#555").pack(anchor="w", pady=(4, 6))
+        caja = ttk.Frame(marco)
+        caja.pack(fill="both", expand=True)
+        self.lista = tk.Listbox(caja, selectmode="multiple", height=18, width=58, exportselection=False)
+        barra = ttk.Scrollbar(caja, command=self.lista.yview)
+        self.lista.configure(yscrollcommand=barra.set)
+        barra.pack(side="right", fill="y")
+        self.lista.pack(side="left", fill="both", expand=True)
+        # Primero las activas, después el resto.
+        self.orden = sorted(self.categorias, key=lambda c: (c.clave not in self.activas, c.nombre.casefold()))
+        for indice, categoria in enumerate(self.orden):
+            ayuda = f" — {categoria.ayuda}" if categoria.ayuda and categoria.ayuda != categoria.nombre else ""
+            activa = "  ✓ activa" if categoria.clave in self.activas else ""
+            self.lista.insert("end", f"{categoria.nombre}{ayuda}{activa}")
+            if categoria.clave in self.marcadas:
+                self.lista.selection_set(indice)
+        return self.lista
+
+    def buttonbox(self):
+        caja = ttk.Frame(self)
+        ttk.Button(caja, text="Guardar", command=self.ok, default="active").pack(side="left", padx=5, pady=5)
+        ttk.Button(caja, text="Volver a automático", command=self.automatico).pack(side="left", padx=5, pady=5)
+        ttk.Button(caja, text="Cancelar", command=self.cancel).pack(side="left", padx=5, pady=5)
+        self.bind("<Escape>", self.cancel)
+        caja.pack()
+
+    def automatico(self):
+        self.lista.selection_clear(0, "end")
+        self.resultado = []
+        self.withdraw()
+        self.update_idletasks()
+        self.cancel()
+
+    def validate(self):
+        if not self.lista.curselection():
+            messagebox.showinfo("Asignar categoría", "Marca al menos una categoría, o usa «Volver a automático».",
+                                parent=self)
+            return False
+        return True
+
+    def apply(self):
+        elegidas = [self.orden[i] for i in self.lista.curselection()]
+        # El estilo principal va primero: así se escribe como género en la ficha.
+        elegidas.sort(key=lambda c: not c.clave.startswith("g"))
+        self.resultado = [c.clave for c in elegidas]

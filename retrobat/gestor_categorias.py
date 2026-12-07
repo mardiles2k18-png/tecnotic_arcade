@@ -392,7 +392,10 @@ def es_de_saga(clave, *nombres):
     return any(re.search(patron, texto) for patron in SAGAS[clave] for texto in textos)
 
 
-def _pertenece(categoria, juego):
+def _pertenece(categoria, juego, manuales=None):
+    elegidas = (manuales or {}).get(juego.clave.casefold())
+    if elegidas is not None:  # el usuario eligió a mano sus categorías: eso manda
+        return categoria.clave in elegidas
     if categoria.clave in SAGAS:
         return es_de_saga(categoria.clave, juego.titulo, juego.nombre)
     if categoria.clave == "vertical":
@@ -407,10 +410,12 @@ def analizar(raiz, elecciones, informar=lambda *_: None, clasificador=None, *, d
         from gestor_estilos import Clasificador  # importación diferida: gestor_estilos usa este módulo
         informar(0, None, "Preparando las listas de estilos…")
         clasificador = Clasificador(raiz)
+    from gestor_fichas import cargar_manuales
     juegos, sin_genero = leer_juegos(raiz, clasificador, informar, diagnosticos)
+    manuales = cargar_manuales(raiz)
     categorias = lista_categorias(clasificador.generos)
     for categoria in categorias:
-        categoria.grupos = agrupar([j for j in juegos if _pertenece(categoria, j)], elecciones)
+        categoria.grupos = agrupar([j for j in juegos if _pertenece(categoria, j, manuales)], elecciones)
     informar(1, 1, "Categorías listas")
     return Analisis(categorias, sin_genero, len(juegos))
 
@@ -610,3 +615,75 @@ def guardar(raiz, analisis, activas, elecciones):
         "menu_aplicado": bool(nuevas),
     }, ensure_ascii=False, indent=1), encoding="utf-8")
     return [c.archivo for c in nuevas], retiradas
+
+
+def _lineas_colecciones(raiz, nombres):
+    carpeta = _carpeta_colecciones(raiz)
+    lineas = {}
+    for nombre in nombres:
+        try:
+            texto = (carpeta / f"custom-{nombre}.cfg").read_text(encoding="utf-8")
+        except OSError:
+            texto = ""
+        lineas[nombre] = {linea.strip().casefold() for linea in texto.splitlines() if linea.strip()}
+    return lineas
+
+
+def huella_biblioteca(raiz, rutas):
+    """Texto que cambia si cambian los juegos, sus fichas o las categorías elegidas a mano."""
+    import hashlib
+    partes = sorted(str(ruta).casefold() for ruta in rutas)
+    carpetas = {Path(ruta).parent for ruta in rutas}
+    for carpeta in sorted(carpetas):
+        for ficha in (carpeta / "gamelist.xml",):
+            try:
+                partes.append(f"{ficha}:{ficha.stat().st_mtime_ns}")
+            except OSError:
+                pass
+    manuales = Path(raiz) / "user" / "tecnotics-gestor" / "categorias-manuales.json"
+    try:
+        partes.append(manuales.read_text(encoding="utf-8"))
+    except OSError:
+        pass
+    return hashlib.sha256("\n".join(partes).encode("utf-8")).hexdigest()
+
+
+def sincronizar_categorias(raiz, informar=lambda *_: None, *, rutas=None, activar=(), forzar=False):
+    """Vuelve a escribir las categorías activas para que entren los juegos nuevos o cambiados.
+
+    Devuelve un texto para el usuario, o "" si no había nada que hacer. Con RetroBat abierto no escribe
+    (al salir reescribiría sus ajustes) y lo avisa. `activar` agrega categorías a las activas.
+    """
+    raiz = Path(raiz)
+    estado = estado_guardado(raiz)
+    activas = list(dict.fromkeys(estado["activas"] + list(activar)))
+    if not activas:
+        return ""
+    huella = huella_biblioteca(raiz, rutas) if rutas is not None else None
+    archivo = _archivo_estado(raiz)
+    try:
+        datos = json.loads(archivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        datos = {}
+    if not forzar and not activar and huella is not None and datos.get("huella") == huella:
+        return ""
+    if retrobat_abierto():
+        return ("RetroBat está abierto: ciérralo y pulsa Actualizar para que los juegos nuevos entren en "
+                "sus categorías.")
+    analisis = analizar(raiz, estado["elecciones"], informar)
+    nombres = {c.clave: c.archivo for c in analisis.categorias}
+    antes = _lineas_colecciones(raiz, [nombres[c] for c in activas if c in nombres])
+    guardadas, _ = guardar(raiz, analisis, set(activas), estado["elecciones"])
+    despues = _lineas_colecciones(raiz, guardadas)
+    nuevos = {nombre: len(despues[nombre] - antes.get(nombre, set())) for nombre in guardadas}
+    if huella is not None:
+        try:
+            datos = json.loads(archivo.read_text(encoding="utf-8"))
+            datos["huella"] = huella
+            archivo.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+        except (OSError, ValueError):
+            pass
+    cambios = [f"{nombre} (+{cantidad})" for nombre, cantidad in nuevos.items() if cantidad]
+    if not cambios:
+        return "Categorías al día."
+    return "Juegos agregados a sus categorías: " + ", ".join(cambios) + "."

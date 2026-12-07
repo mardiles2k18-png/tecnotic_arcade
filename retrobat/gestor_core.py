@@ -210,8 +210,11 @@ def nombre_seguro(nombre):
     return nombre
 
 
-def destinos_accesos_windows(carpeta):
-    """Lee el destino de cada acceso directo sin ejecutar los juegos."""
+def destinos_accesos_windows(carpeta, *, solo_existentes=True):
+    """Lee el destino de cada acceso directo sin ejecutar los juegos.
+
+    Con `solo_existentes=False` devuelve también los destinos que no existen en este PC (para informar).
+    """
     rutas = sorted(ruta for ruta in carpeta.rglob("*.lnk") if ruta.is_file())
     if not rutas:
         return {}
@@ -237,6 +240,9 @@ def destinos_accesos_windows(carpeta):
     for ruta, objetivo in zip(rutas, json.loads(resultado.stdout), strict=True):
         destino = Path(objetivo) if objetivo else None
         valido = destino is not None and destino.is_absolute() and destino.is_file()
+        if not solo_existentes:
+            accesos[ruta] = destino
+            continue
         accesos[ruta] = destino.resolve() if valido else None
     return accesos
 

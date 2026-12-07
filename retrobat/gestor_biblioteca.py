@@ -153,10 +153,19 @@ def estilos_juegos(raiz, juegos, informar=None, previos=None, faltan=None):
     pendientes = [juego for juego in juegos if juego.ruta not in estilos]
     if not pendientes:
         return estilos
+    from gestor_categorias import lista_categorias
+    from gestor_fichas import cargar_manuales, clave_juego
     clasificador = Clasificador(raiz)
+    manuales = cargar_manuales(raiz)
+    por_clave = {c.clave: c for c in lista_categorias(clasificador.generos)} if manuales else {}
     fichas = {}
     explicaciones = {}
     for indice, juego in enumerate(pendientes):
+        elegidas = manuales.get(clave_juego(juego.clave, juego.sistema.carpeta, juego.ruta)) if manuales else None
+        estilo = next((por_clave[c] for c in elegidas or () if c.startswith("g") and c in por_clave), None)
+        if estilo is not None:  # categoría elegida a mano
+            estilos[juego.ruta] = (estilo.nombre, estilo.ayuda if estilo.ayuda != estilo.nombre else "")
+            continue
         if informar:
             informar(indice, len(pendientes), "Revisando el estilo de cada juego…")
         carpeta = str(juego.sistema.carpeta)
