@@ -26,6 +26,29 @@ class PruebasRepetidosMame(unittest.TestCase):
         self.assertTrue(registrar_diagnostico(self.cache, entrada.ruta, entrada.marca, resultado))
         return resultado
 
+    def test_aplicar_preferencia_oculta_la_otra_copia_y_se_puede_revertir(self):
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+        from gestor_biblioteca import aplicar_visibilidad_duplicados
+
+        mame = self.entrada("mame", "vertical/1941.zip")
+        cps = self.entrada("cps1", "1941.zip")
+        grupo = Grupo("1941", "Nombre", (mame, cps))
+        ficha_mame = mame.sistema.carpeta / "gamelist.xml"
+        ficha_mame.write_text("<gameList><game><path>./vertical/1941.zip</path>"
+                              "<name>1941</name><desc>Ficha existente</desc></game></gameList>", encoding="utf-8")
+        ficha_cps = cps.sistema.carpeta / "gamelist.xml"
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            aplicar_visibilidad_duplicados(self.raiz, grupo, {mame.ruta})
+            self.assertEqual(ET.parse(ficha_cps).findtext("game/hidden"), "true")
+            aplicar_visibilidad_duplicados(self.raiz, grupo, {cps.ruta})
+            self.assertEqual(ET.parse(ficha_mame).findtext("game/hidden"), "true")
+            self.assertEqual(ET.parse(ficha_cps).findtext("game/hidden"), "false")
+            aplicar_visibilidad_duplicados(self.raiz, grupo, {mame.ruta, cps.ruta})
+            self.assertEqual(ET.parse(ficha_mame).findtext("game/hidden"), "false")
+        self.assertEqual(ET.parse(ficha_mame).findtext("game/desc"), "Ficha existente")
+        self.assertTrue(mame.ruta.exists() and cps.ruta.exists())
+
     def test_recomienda_solo_copia_identica_y_protege_padre_del_clon_instalado(self):
         from gestor_duplicados import recomendar_duplicados_arcade
         from unittest.mock import patch
@@ -111,7 +134,8 @@ class PruebasRepetidosMame(unittest.TestCase):
         app.ocupado = False
         app.diagnosticos_mame = {}
         app.preferencias = self.raiz / "preferencias.json"
-        app.ejecutar = lambda tarea, fin, *_, **__: fin(tarea(lambda *_: None))
+        app.ejecutar = lambda tarea, fin, *_, con_progreso=False, **__: fin(
+            tarea(lambda *_: None) if con_progreso else tarea())
         buena = self.entrada("mame", "a/juego.zip")
         mala = self.entrada("mame", "b/juego.zip")
         cps = self.entrada("cps1", "juego.zip")
@@ -158,6 +182,13 @@ class PruebasRepetidosMame(unittest.TestCase):
             self.assertEqual(tabla.set(mal, "decision"), "No retirar")
             self.assertEqual(tabla.item(mal, "tags"), ("no retirar",))
             self.assertIn("juegoj", tabla.set(mal, "motivo"))
+            aplicar = next(x for x in controles(app) if isinstance(x, ttk.Button) and x["text"] == "Aplicar selección…")
+            self.assertFalse(aplicar.instate(["disabled"]))
+            with patch("tkinter.messagebox.askyesno", return_value=True), patch(
+                    "gestor_categorias.retrobat_abierto", return_value=False):
+                aplicar.invoke()
+            self.assertIn("<hidden>true</hidden>", (buena.sistema.carpeta / "gamelist.xml").read_text(encoding="utf-8"))
+            self.assertFalse((cps.sistema.carpeta / "gamelist.xml").exists())
             self.assertTrue(all(e.ruta.exists() for e in grupo.entradas))
             app.winfo_children()[0].destroy()
 

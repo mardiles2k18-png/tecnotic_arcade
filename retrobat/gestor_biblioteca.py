@@ -32,15 +32,69 @@ def catalogo_juegos(sistema):
 
 
 def guardar_catalogo(archivo, original, lista):
-    actual = archivo.read_bytes() if archivo.exists() else None
-    if actual != original or archivo.is_symlink():
-        raise ValueError("RetroBat modificó el catálogo. Actualiza la biblioteca e inténtalo de nuevo.")
     buffer = io.BytesIO()
     ET.ElementTree(lista).write(buffer, encoding="utf-8", xml_declaration=True)
+    contenido = buffer.getvalue()
+    guardar_contenido_catalogo(archivo, original, contenido)
+    return contenido
+
+
+def guardar_contenido_catalogo(archivo, original, contenido):
+    if archivo.is_symlink():
+        raise ValueError("El catálogo es un enlace a otro archivo.")
+    actual = archivo.read_bytes() if archivo.exists() else None
+    if actual != original:
+        raise ValueError("RetroBat modificó el catálogo. Actualiza la biblioteca e inténtalo de nuevo.")
+    if contenido is None:
+        archivo.unlink()
+        return
     with tempfile.TemporaryDirectory(dir=archivo.parent) as temporal:
         preparado = Path(temporal) / archivo.name
-        preparado.write_bytes(buffer.getvalue())
+        preparado.write_bytes(contenido)
         preparado.replace(archivo)
+
+
+def aplicar_visibilidad_duplicados(raiz, grupo, visibles):
+    from gestor_categorias import retrobat_abierto
+
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de cambiar qué versiones se ven en el menú.")
+    if not visibles or not visibles <= {entrada.ruta for entrada in grupo.entradas}:
+        raise ValueError("Marca al menos una versión del grupo para conservarla visible.")
+
+    catalogos = {}
+    for entrada in grupo.entradas:
+        validar_entrada(raiz, entrada)
+        sistema = entrada.sistema
+        archivo = sistema.carpeta / "gamelist.xml"
+        if archivo not in catalogos:
+            catalogos[archivo] = catalogo_juegos(sistema)
+        _, _, lista, juegos = catalogos[archivo]
+        nodos = juegos.get(entrada.ruta)
+        if not nodos:
+            if entrada.ruta in visibles:
+                continue
+            nodo = ET.SubElement(lista, "folder" if entrada.ruta.is_dir() else "game")
+            ET.SubElement(nodo, "path").text = "./" + entrada.ruta.relative_to(sistema.carpeta).as_posix()
+            ET.SubElement(nodo, "name").text = entrada.ruta.stem
+            nodos = [nodo]
+        for nodo in nodos:
+            oculto = nodo.find("hidden")
+            if oculto is None:
+                oculto = ET.SubElement(nodo, "hidden")
+            oculto.text = "false" if entrada.ruta in visibles else "true"
+
+    completados = []
+    try:
+        for archivo, original, lista, _ in catalogos.values():
+            if original is None and not len(lista):
+                continue
+            escrito = guardar_catalogo(archivo, original, lista)
+            completados.append((archivo, escrito, original))
+    except (OSError, ValueError):
+        for archivo, escrito, original in reversed(completados):
+            guardar_contenido_catalogo(archivo, escrito, original)
+        raise
 
 
 def editar_nombre(raiz, entrada, nombre):

@@ -694,7 +694,8 @@ class Gestor(tk.Tk):
 
         revisar()
 
-    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False, al_fallar=None):
+    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False, al_fallar=None,
+                 padre_dialogos=None, mostrar_fase=None):
         if self.ocupado:
             return
         self.ocupado = True
@@ -712,6 +713,8 @@ class Gestor(tk.Tk):
             hecho, total, fase = avance
             ahora = monotonic()
             if (fase, total) != fase_actual:
+                if mostrar_fase is not None:
+                    mostrar_fase(fase)
                 fase_actual = (fase, total)
                 inicio_fase = ahora
                 self.barra.stop()
@@ -757,7 +760,8 @@ class Gestor(tk.Tk):
                 self.estado.set(f"La operación falló: {detalle}")
                 if al_fallar is not None:
                     al_fallar()
-                messagebox.showerror("RetroBat", detalle, parent=self)
+                padre = padre_dialogos if padre_dialogos is not None and padre_dialogos.winfo_exists() else self
+                messagebox.showerror("RetroBat", detalle, parent=padre)
         self.consulta_pendiente = self.after(75, consultar)
 
     def cargar_sistemas(self, *, guardar=False):
@@ -1469,17 +1473,20 @@ class Gestor(tk.Tk):
         self.operar(revisar)
 
     def gestionar_duplicados(self, raiz, grupos):
+        from gestor_biblioteca import aplicar_visibilidad_duplicados
         from gestor_diagnostico_mame import diagnosticar
 
+        raiz = raiz.resolve()
         ventana = tk.Toplevel(self)
+        if self.winfo_viewable():
+            ventana.transient(self)
         ventana.title("Gestionar duplicados de RetroBat")
         ventana.geometry("1220x660")
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Marca las versiones que quieres conservar. En grupos con MAME, «Revisar dependencias» "
-                 "indica qué copias podrías retirar y marca en rojo cuáles debes conservar. "
-                 "Usa «Probar grupo MAME» para comprobar qué copia arranca.",
+            text="Marca las versiones que quieres ver y pulsa «Aplicar selección». En grupos con MAME, "
+                 "las otras copias se ocultan del menú y sus archivos se conservan. Marca todas para volver a mostrarlas.",
         ).pack(fill="x")
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
@@ -1488,6 +1495,8 @@ class Gestor(tk.Tk):
         ttk.Entry(filtros, textvariable=filtro, width=45).pack(side="left")
         resumen = tk.StringVar(ventana)
         ttk.Label(filtros, textvariable=resumen).pack(side="right")
+        fase_duplicados = tk.StringVar(ventana)
+        ttk.Label(ventana, textvariable=fase_duplicados, padding=(8, 2)).pack(side="bottom", fill="x")
         marcadas = set()
         acciones = ttk.Frame(ventana, padding=8)
         acciones.pack(side="bottom", fill="x")
@@ -1571,11 +1580,7 @@ class Gestor(tk.Tk):
                 tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
-            detalle = f"{len(grupos)} grupos · {len(retirar)} por retirar"
-            if len(por_grupo) != len(grupos):
-                detalle += f" · {len(por_grupo)} visibles"
-            resumen.set(detalle)
-            aplicar.configure(state="normal" if retirar else "disabled")
+            habilitar_prueba()
 
         def cargar_lista(*_):
             consulta = clave_titulo(filtro.get())
@@ -1636,14 +1641,34 @@ class Gestor(tk.Tk):
                 actualizar_decisiones()
 
         def grupo_seleccionado():
-            item = tabla.focus()
+            item = next(iter(tabla.selection()), "")
             return por_grupo.get(tabla.parent(item) if item in por_fila else item)
 
         def habilitar_prueba(*_):
             grupo = grupo_seleccionado()
             disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
-            probar.configure(state="normal" if disponible else "disabled")
-            revisar.configure(state="normal" if disponible else "disabled")
+            arcade_activo = disponible and not self.ocupado
+            probar.configure(state="normal" if arcade_activo else "disabled")
+            revisar.configure(state="normal" if arcade_activo else "disabled")
+            pendiente = seleccion_arcade(grupo) if disponible else plan_duplicados(grupos, marcadas)[1]
+            aplicar.configure(state="normal" if pendiente and not self.ocupado else "disabled")
+            cantidad = f"{len(por_grupo)} de {len(grupos)} grupos" if len(por_grupo) != len(grupos) else f"{len(grupos)} grupos"
+            estado = f"{len(pendiente)} marcadas en {grupo.nombre}" if disponible else f"{len(pendiente)} por retirar"
+            resumen.set(f"{cantidad} · {estado}")
+
+        def ejecutar_en_ventana(tarea, terminar, mensaje, *, con_progreso=False):
+            def mostrar(fase):
+                if ventana.winfo_exists():
+                    fase_duplicados.set(fase)
+                    habilitar_prueba()
+
+            def listo(resultado):
+                if ventana.winfo_exists():
+                    mostrar("Listo")
+                    terminar(resultado)
+
+            self.ejecutar(tarea, listo, mensaje, con_progreso=con_progreso, padre_dialogos=ventana,
+                          mostrar_fase=mostrar, al_fallar=lambda: mostrar("La operación falló."))
 
         def revisar_grupo():
             grupo = grupo_seleccionado()
@@ -1657,7 +1682,7 @@ class Gestor(tk.Tk):
                     actualizar_decisiones()
 
             diagnosticos = dict(self.diagnosticos_mame)
-            self.ejecutar(lambda informar: recomendar_duplicados_arcade(
+            ejecutar_en_ventana(lambda informar: recomendar_duplicados_arcade(
                 raiz, grupo, elegidas, informar, diagnosticos=diagnosticos),
                           terminar, "Revisando dependencias del grupo…", con_progreso=True)
 
@@ -1688,10 +1713,24 @@ class Gestor(tk.Tk):
                 if ventana.winfo_exists():
                     actualizar_decisiones()
 
-            self.ejecutar(tarea, terminar, "Probando el arranque del grupo…", con_progreso=True)
+            ejecutar_en_ventana(tarea, terminar, "Probando el arranque del grupo…", con_progreso=True)
 
         def aplicar_lote():
             if self.ocupado:
+                return
+            grupo = grupo_seleccionado()
+            if grupo and any(e.sistema.es_mame for e in grupo.entradas):
+                visibles = seleccion_arcade(grupo)
+                if not visibles:
+                    return
+                nombres = "\n".join(f"• {e.sistema.nombre}: {e.ruta.name}" for e in grupo.entradas if e.ruta in visibles)
+                if messagebox.askyesno("Aplicar selección en RetroBat",
+                                      f"Quedarán visibles en el menú:\n{nombres}\n\n"
+                                      "Las demás copias del grupo se ocultarán. Sus archivos quedarán en el disco.",
+                                      parent=ventana):
+                    ejecutar_en_ventana(lambda: aplicar_visibilidad_duplicados(raiz, grupo, visibles),
+                                        lambda _: fase_duplicados.set("Selección aplicada. Vuelve a abrir RetroBat para verla."),
+                                        "Guardando las versiones visibles…")
                 return
             conservar, retirar = plan_duplicados(grupos, marcadas)
             if not retirar:
