@@ -15,6 +15,7 @@ from gestor_sin_funcionar import (CARPETA_SIN_FUNCIONAR, JuegoNoArranca, apartar
                                   guardar_pruebas, leer_pruebas, prueba_guardada, renombrar_set,
                                   revisar_sin_funcionar)
 import gestor_piezas
+from gestor_ocultar_no_arrancan import mostrar_no_arrancan, ocultar_no_arrancan
 
 
 ESTADOS = {
@@ -200,6 +201,12 @@ class PanelDiagnostico(tk.Toplevel):
                     ("Apartar los que no arrancan…", self.apartar_no_arrancan)]
         for texto, accion in acciones:
             ttk.Button(botones, text=texto, command=accion).pack(side="left", padx=(0, 4))
+        menu = ttk.Frame(marco)
+        menu.pack(fill="x", pady=(4, 0))
+        ttk.Label(menu, text="Menú de RetroBat, todos los sistemas:").pack(side="left", padx=(0, 6))
+        ttk.Button(menu, text="Ocultar los que no arrancan", command=self.ocultar_en_menu).pack(
+            side="left", padx=(0, 4))
+        ttk.Button(menu, text="Volver a mostrarlos", command=self.mostrar_en_menu).pack(side="left")
         ttk.Label(marco, textvariable=self.avance).pack(anchor="w", pady=4)
         self.detalle = tk.Text(marco, height=5, wrap="word", state="disabled")
         self.detalle.pack(fill="x")
@@ -457,6 +464,50 @@ class PanelDiagnostico(tk.Toplevel):
                                 parent=self if self.winfo_exists() else self.gestor)
 
         self.gestor.ejecutar(trabajar, terminar, "Corrigiendo nombres de archivo…", padre_dialogos=self)
+
+    def ocultar_en_menu(self):
+        """Esconde del menú de RetroBat, en todos los sistemas, los juegos cuya prueba dice que no arrancan."""
+        if self.gestor.ocupado or self.trabajando:
+            return
+        if not messagebox.askyesno(
+                "Ocultar los que no arrancan",
+                "¿Ocultar del menú de RetroBat los juegos que no arrancan, en todos los sistemas?\n\n"
+                "Se usan las pruebas de «Probar lista» de cada sistema. Los archivos no se mueven: así las "
+                "versiones jugables que usan sus piezas siguen funcionando. Si después un juego pasa a ser "
+                "jugable, vuelve a aparecer al usar este botón otra vez.\n\nRetroBat debe estar cerrado.",
+                parent=self):
+            return
+
+        def terminar(resultado):
+            cuentas, mostrados = resultado
+            detalle = "\n".join(f"• {NOMBRES_SISTEMA.get(s, s)}: {n}" for s, n in sorted(cuentas.items()))
+            texto = (f"Quedaron ocultos {sum(cuentas.values())} juego(s) que no arrancan:\n\n{detalle}"
+                     if cuentas else "No hay juegos marcados como «No arranca» en las pruebas guardadas.")
+            if mostrados:
+                texto += f"\n\nVolvieron al menú {mostrados} que ahora son jugables."
+            texto += "\n\nLos archivos siguen en su carpeta. Al abrir RetroBat ya no aparecerán."
+            messagebox.showinfo("Ocultar los que no arrancan", texto,
+                                parent=self if self.winfo_exists() else self.gestor)
+            self.gestor.cargar_sistemas()
+
+        self.gestor.ejecutar(lambda: ocultar_no_arrancan(self.raiz), terminar,
+                             "Ocultando del menú los juegos que no arrancan…", padre_dialogos=self)
+
+    def mostrar_en_menu(self):
+        if self.gestor.ocupado or self.trabajando:
+            return
+        if not messagebox.askyesno("Volver a mostrarlos",
+                                   "¿Volver a mostrar en RetroBat todos los juegos que se ocultaron por no "
+                                   "arrancar? RetroBat debe estar cerrado.", parent=self):
+            return
+
+        def terminar(total):
+            messagebox.showinfo("Volver a mostrarlos", f"Volvieron al menú {total} juego(s).",
+                                parent=self if self.winfo_exists() else self.gestor)
+            self.gestor.cargar_sistemas()
+
+        self.gestor.ejecutar(lambda: mostrar_no_arrancan(self.raiz), terminar,
+                             "Mostrando de nuevo los juegos ocultos…", padre_dialogos=self)
 
     def apartar_no_arrancan(self):
         if self.gestor.ocupado or self.trabajando:
