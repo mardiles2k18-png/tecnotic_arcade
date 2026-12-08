@@ -9,6 +9,13 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Claude · Gestor 83: FBNeo con nombre desconocido
+- Mauricio vio que «JoJo's Venture (US) [CP3000U0G - CAP-JJK0A0] [N.A.].zip» salía «Jugable», pero en RetroBat mostraba «Romset is unknown» en pantalla blanca.
+- Causa: FBNeo reconoce el juego por el nombre del archivo; si no lo conoce, muestra el aviso y RetroArch sigue corriendo con código 0. Ahora `interpretar_nucleo` exige «Romset name» y «Driver successfully started».
+- Ese ZIP no es una ROM arcade: es el CD de instalación de CPS-3 (.img/.ccd/.sub) con escaneos. No se puede reparar; hay que conseguir `jojou.zip` (y su versión principal `jojo.zip`).
+- Hecho: `identificar_set` y `pista_nombre` en `gestor_piezas.py` (reconoce el juego por los CRC del ZIP o explica el CD y sugiere la versión), botón «Corregir nombre del archivo…» (`renombrar_set`, conserva ficha y colecciones). Las pruebas guardadas por la 82 se repiten (`VERSION_PRUEBAS = 2`).
+- Verificado: CPS-3 real en E:: JoJo = No arranca; redearth, sfiii2 y sfiii3 = Jugable. 334 pruebas (fallan solo las 10 de música por el FFmpeg local). Commit `75b98aa`. GitHub publicó la 83 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 83» en el Escritorio.
+
 ## 2026-12-07 — Claude · Gestor 82: Diagnóstico arcade con prueba real
 - Pedido de Mauricio: «Revisar lista» en CPS-1 solo decía «Archivos verificados». Quiere saber si cada juego abre, ver aparte los que no, repararlos si se puede y, si no, moverlos a `roms/Sin funcionar/<sistema>` con un informe TXT, y que quede registro en el RetroBat.
 - Hecho: `diagnosticar_sistema` en `gestor_diagnostico_mame.py` abre cada juego con el núcleo que RetroBat usa para su sistema (FBNeo en CPS/Neo Geo, Flycast en NAOMI/Atomiswave, MAME) y lee el registro de RetroArch (`interpretar_nucleo`). Estados «Jugable», «No arranca» y «Sin comprobar», con vistas y conteos. «Apartar los que no arrancan…» (`apartar_no_arrancan` en `gestor_sin_funcionar.py`) mueve los archivos, protege los que otros juegos usan como piezas y escribe `Juegos que no arrancan.txt`. Registros: `user/tecnotics-gestor/diagnostico-arcade.json` (las pruebas se recuperan al abrir, también en otro PC) y `sin-funcionar.json`.
