@@ -9,6 +9,10 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Gestor 87: ocultar del menú los que no arrancan
+- Mauricio: que RetroBat muestre solo los jugables, para que sus hijos no entren a juegos que no abren; en todos los sistemas.
+- Hecho: `retrobat/gestor_ocultar_no_arrancan.py` y dos botones en Diagnóstico arcade. Marca `hidden` en cada `gamelist.xml` según las pruebas guardadas, `ShowHiddenGames=false`, registro en `user/tecnotics-gestor/ocultos-no-arrancan.json`; si luego arranca, vuelve al menú; no toca lo ocultado por duplicados. 3 pruebas nuevas. En E: (solo lectura) afectaría a 18 de CPS-2; CPS-3 tiene 4 jugables y ningún fallo; los otros sistemas aún no tienen pruebas. Fallo local de categorías solo por RetroBat abierto. Commit `2430705`. GitHub compiló la 87 (verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 87» en el Escritorio.
+
 ## 2026-12-08 — Claude · Gestor 86: principales que necesitan los jugables
 - Mauricio: en CPS-2 tiene 42 «Jugable» y 18 «No arranca», y «Apartar los que no arrancan» no movía los 18.
 - Causa: los 18 son las versiones principales (1944, armwar, sfa, vsav, xmvsf…) de versiones Phoenix que sí son jugables y toman archivos de ellas. El Gestor hacía bien en dejarlas, pero la ventana las seguía mostrando como «No arranca».
