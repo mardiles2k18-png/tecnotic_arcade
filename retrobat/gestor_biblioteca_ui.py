@@ -60,6 +60,7 @@ class PanelBiblioteca(ttk.Frame):
         resumen = ttk.Frame(self)
         resumen.pack(fill="x", pady=(6, 4))
         ttk.Button(resumen, text="Diagnóstico arcade…", command=self.diagnostico_mame).pack(side="right")
+        ttk.Button(resumen, text="Colección arcade…", command=self.coleccion_arcade).pack(side="right", padx=(0, 6))
         ttk.Button(resumen, text="Informe de juegos sin información…", command=self.informe_sin_informacion).pack(
             side="right", padx=6)
         ttk.Label(resumen, textvariable=self.resumen).pack(side="left")
@@ -99,6 +100,12 @@ class PanelBiblioteca(ttk.Frame):
         self.refrescar_botones()
 
     # ------------------------------------------------------------------ datos
+    def coleccion_arcade(self):
+        import gestor_coleccion_ui
+        juego = self.filas_juego.get(self.seleccion())
+        sistema = getattr(getattr(juego, "sistema", None), "identificador", None)
+        self.app.operar(lambda raiz: gestor_coleccion_ui.abrir(self.app, raiz, sistema))
+
     def diagnostico_mame(self):
         juego = self.filas_juego.get(self.seleccion())
         self.app.operar(lambda raiz: gestor_diagnostico_ui.abrir(self.app, raiz, getattr(juego, "ruta", None)))
