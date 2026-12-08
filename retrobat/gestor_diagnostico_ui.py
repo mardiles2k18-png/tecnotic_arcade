@@ -9,10 +9,11 @@ import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from gestor_diagnostico_mame import diagnosticar_sistema
+from gestor_diagnostico_mame import NOMBRE_DESCONOCIDO, diagnosticar_sistema
 from gestor_duplicados import marca_archivo, registrar_diagnostico
 from gestor_sin_funcionar import (CARPETA_SIN_FUNCIONAR, JuegoNoArranca, apartar_no_arrancan, apartar_sin_funcionar,
-                                  guardar_pruebas, leer_pruebas, prueba_guardada, revisar_sin_funcionar)
+                                  guardar_pruebas, leer_pruebas, prueba_guardada, renombrar_set,
+                                  revisar_sin_funcionar)
 import gestor_piezas
 
 
@@ -170,6 +171,7 @@ class PanelDiagnostico(tk.Toplevel):
                     ("Probar selección", lambda: self.iniciar(True, False)),
                     ("Revisar solo archivos", lambda: self.iniciar(False, True)),
                     ("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar),
+                    ("Corregir nombre del archivo…", self.corregir_nombres),
                     ("Apartar los que no arrancan…", self.apartar_no_arrancan)]
         for texto, accion in acciones:
             ttk.Button(botones, text=texto, command=accion).pack(side="left", padx=(0, 4))
@@ -296,6 +298,8 @@ class PanelDiagnostico(tk.Toplevel):
                             resultado["motivo"] = (f"{faltan}. {resultado.get('motivo', '')}".strip()
                                                    if self.sistema == "mame" or probar
                                                    else f"{faltan}. Usa «Reparar piezas…».")
+                    if resultado.get("motivo") == NOMBRE_DESCONOCIDO and catalogo is not None:
+                        resultado.update(gestor_piezas.pista_nombre(catalogo, ruta))
                 except (ValueError, OSError) as error:
                     resultado = {"ruta": str(ruta), "estado": "sin_probar", "motivo": str(error)}
                 self.eventos.put((i, marca, resultado, numero, len(ids), probar))
@@ -353,6 +357,54 @@ class PanelDiagnostico(tk.Toplevel):
                 guardar_informe(destino, self.juegos, self.nombres, self.resultados)
             except OSError as error:
                 messagebox.showerror(self.title(), str(error), parent=self)
+
+    def corregir_nombres(self):
+        """Renombra al nombre corto que pide el emulador los ZIP cuyo contenido es un juego conocido."""
+        if self.gestor.ocupado or self.trabajando:
+            return
+        elegidos = [int(i) for i in self.tabla.selection()] or range(len(self.juegos))
+        cambios = [(i, self.resultados[i]["sugerido"]) for i in elegidos
+                   if self.resultados.get(i, {}).get("sugerido")]
+        if not cambios:
+            messagebox.showinfo(self.title(), "No hay archivos con un nombre que se pueda corregir. Primero usa "
+                                "«Probar lista»: si el contenido de un ZIP es un juego conocido con otro nombre, "
+                                "aquí se le pone el nombre correcto.", parent=self)
+            return
+        lista = "\n".join(f"• {self.juegos[i].name} → {codigo}{self.juegos[i].suffix}" for i, codigo in cambios[:10])
+        if len(cambios) > 10:
+            lista += f"\n… y {len(cambios) - 10} más."
+        if not messagebox.askyesno("Corregir nombre del archivo",
+                                   f"¿Cambiar el nombre de {len(cambios)} archivo(s)?\n\n{lista}\n\n"
+                                   "El nombre que ves en RetroBat y su ficha se conservan.", parent=self):
+            return
+
+        def trabajar():
+            hechos, errores = [], []
+            for i, codigo in cambios:
+                try:
+                    hechos.append((i, renombrar_set(self.raiz, self.sistema, self.juegos[i], codigo)))
+                except (OSError, ValueError) as error:
+                    errores.append(f"{self.juegos[i].name}: {error}")
+            return hechos, errores
+
+        def terminar(resultado):
+            hechos, errores = resultado
+            if self.winfo_exists():
+                for i, nueva in hechos:
+                    anterior = self.juegos[i]
+                    if anterior in self.nombres:
+                        self.nombres[nueva] = self.nombres.pop(anterior)
+                    self.juegos[i] = nueva
+                    self.resultados.pop(i, None)
+                self.filtrar()
+                self.avance.set(f"{len(hechos)} archivo(s) renombrados. Vuelve a probarlos con «Probar selección».")
+            texto = f"{len(hechos)} archivo(s) renombrados."
+            if errores:
+                texto += "\n\nNo se pudieron cambiar:\n" + "\n".join(errores[:8])
+            messagebox.showinfo("Corregir nombre del archivo", texto,
+                                parent=self if self.winfo_exists() else self.gestor)
+
+        self.gestor.ejecutar(trabajar, terminar, "Corrigiendo nombres de archivo…", padre_dialogos=self)
 
     def apartar_no_arrancan(self):
         if self.gestor.ocupado or self.trabajando:

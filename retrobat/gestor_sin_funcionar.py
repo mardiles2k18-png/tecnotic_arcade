@@ -137,6 +137,7 @@ def apartar_sin_funcionar(raiz, sistema, casos, catalogo):
 # --- Juegos que no arrancan en la prueba real -------------------------------------------------
 
 ARCHIVO_TXT = "Juegos que no arrancan.txt"
+VERSION_PRUEBAS = 2
 
 
 @dataclass(frozen=True)
@@ -192,8 +193,9 @@ def guardar_pruebas(raiz, resultados):
         except (OSError, ValueError):
             continue
         datos[clave] = {"estado": resultado.get("estado", ""), "motivo": resultado.get("motivo", ""),
-                        "motor": resultado.get("motor", ""), "evidencia": str(resultado.get("evidencia", ""))[:600],
-                        "tamano": info.st_size, "modificado": info.st_mtime_ns, "fecha": ahora, "equipo": _equipo()}
+                        "motor": resultado.get("motor", ""), "evidencia": str(resultado.get("evidencia", ""))[:600], "sugerido": resultado.get("sugerido", ""),
+                        "tamano": info.st_size, "modificado": info.st_mtime_ns, "fecha": ahora, "equipo": _equipo(),
+                        "version": VERSION_PRUEBAS}
     _escribir_json(registro_gestor(raiz, "diagnostico-arcade.json"), datos)
 
 
@@ -205,8 +207,13 @@ def prueba_guardada(raiz, ruta, datos=None):
         info = Path(ruta).stat()
     except (OSError, ValueError):
         return None
-    if isinstance(previo, dict) and previo.get("tamano") == info.st_size and previo.get("modificado") == info.st_mtime_ns:
-        return {k: previo.get(k, "") for k in ("estado", "motivo", "motor", "evidencia")}
+    # Las pruebas del Gestor 82 podían dar por jugable un juego que FBNeo no reconoce: se repiten.
+    if (isinstance(previo, dict) and previo.get("version", 0) >= VERSION_PRUEBAS
+            and previo.get("tamano") == info.st_size and previo.get("modificado") == info.st_mtime_ns):
+        datos = {k: previo.get(k, "") for k in ("estado", "motivo", "motor", "evidencia")}
+        if previo.get("sugerido"):
+            datos["sugerido"] = previo["sugerido"]
+        return datos
     return None
 
 
@@ -275,3 +282,58 @@ def apartar_no_arrancan(raiz, sistema, casos, catalogo=None, *, nombre_sistema=N
                   for fila in filas]
     _escribir_json(registro, historial)
     return movidos, informe
+
+
+def renombrar_set(raiz, sistema, ruta, codigo):
+    """Da al ZIP el nombre corto del juego (el que busca el emulador) y actualiza su ficha y colecciones."""
+    from types import SimpleNamespace
+    import re
+    import xml.etree.ElementTree as ET
+
+    from gestor_biblioteca import catalogo_juegos, guardar_catalogo
+    from gestor_categorias import retrobat_abierto
+    from gestor_fichas import _reemplazar_en_colecciones
+
+    if not re.fullmatch(r"[a-z0-9_+-]+", codigo or ""):
+        raise ValueError("El nombre sugerido no es válido.")
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de cambiar el nombre: al salir reescribe las fichas.")
+    raiz = Path(raiz).resolve(strict=True)
+    base = _carpeta_sistema(raiz, sistema)
+    ruta = Path(ruta)
+    if not ruta.is_file() or not ruta.is_relative_to(base):
+        raise ValueError("El archivo ya no está en su carpeta.")
+    nueva = ruta.with_name(codigo + ruta.suffix.lower())
+    if nueva == ruta:
+        return ruta
+    if nueva.exists() and nueva.resolve() != ruta.resolve():
+        raise ValueError(f"Ya existe {nueva.name} en esa carpeta.")
+    ficha, original, lista, nodos = catalogo_juegos(SimpleNamespace(carpeta=base))
+    encontrados = nodos.get(ruta) or []
+    if not encontrados:
+        nodo = ET.SubElement(lista, "game")
+        ET.SubElement(nodo, "path")
+        encontrados = [nodo]
+    for nodo in encontrados:
+        nodo.find("path").text = "./" + nueva.relative_to(base).as_posix()
+        if nodo.find("name") is None:
+            ET.SubElement(nodo, "name").text = ruta.stem
+    if nueva.name.casefold() == ruta.name.casefold():
+        intermedia = ruta.with_name(ruta.name + ".tecnotics-renombrando")
+        ruta.rename(intermedia)
+        intermedia.rename(nueva)
+    else:
+        ruta.rename(nueva)
+    try:
+        guardar_catalogo(ficha, original, lista)
+    except (OSError, ValueError):
+        nueva.rename(ruta)
+        raise
+    _reemplazar_en_colecciones(raiz, base, ruta.name, nueva.name)
+    historial = _leer_json(registro_gestor(raiz, "sin-funcionar.json"), [])
+    historial.append({"fecha": datetime.now().isoformat(timespec="seconds"), "equipo": _equipo(), "sistema": sistema,
+                      "juego": ruta.stem, "archivo": ruta.name, "motivo": "Nombre corregido para el emulador",
+                      "estado": "Renombrado", "origen": ruta.relative_to(raiz).as_posix(),
+                      "destino": nueva.relative_to(raiz).as_posix()})
+    _escribir_json(registro_gestor(raiz, "sin-funcionar.json"), historial)
+    return nueva

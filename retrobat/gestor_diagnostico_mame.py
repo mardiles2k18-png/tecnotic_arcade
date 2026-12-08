@@ -18,6 +18,7 @@ from gestor_preparar import Seleccion, ajustes_retrobat, seleccion_sistema
 
 
 LIMITE_SONDEO = 35
+NOMBRE_DESCONOCIDO = "El emulador no reconoce el nombre del archivo (Romset is unknown)."
 NOMBRE_SET = re.compile(r"[a-zA-Z0-9_+-]+")
 FALTA = re.compile(r"^.*?\b([\w.+-]+)\s+NOT FOUND(?:\s+\(tried in ([^)]+)\))?", re.I)
 FATAL = re.compile(r"(?:fatal error|required files are missing|romset .* is bad|unknown system|unknown option)", re.I)
@@ -121,6 +122,12 @@ def interpretar_nucleo(codigo, registro, juego):
     if faltan:
         return ("falla", "Faltan archivos del juego: " + ", ".join(dict.fromkeys(faltan)),
                 "\n".join(errores[-12:])[:2400], [])
+    if "[FBNeo]" in registro and not re.search(r"Romset name:", registro):
+        # FBNeo identifica el juego por el nombre del archivo. Si no lo conoce muestra «Romset is unknown»
+        # en una pantalla blanca y RetroArch sigue corriendo, así que el tiempo de ejecución no prueba nada.
+        return "falla", NOMBRE_DESCONOCIDO, "\n".join(errores[-6:]), []
+    if "[FBNeo]" in registro and not re.search(r"Driver successfully started", registro):
+        return "falla", "FinalBurn Neo no pudo iniciar el juego.", "\n".join(errores[-6:])[:2400], []
     if re.search(r"Romset is unknown|unknown romset|not supported by this core", registro, re.I):
         return "falla", "El emulador no reconoce este juego (nombre o versión distinta).", "\n".join(errores[-6:]), []
     if codigo == 0 and corrio and not errores:

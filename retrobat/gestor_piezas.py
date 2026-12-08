@@ -19,6 +19,7 @@ import gzip
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import xml.etree.ElementTree as ET
@@ -263,6 +264,73 @@ def _crcs_zip(archivo):
             return {(i.file_size, f"{i.CRC:08x}") for i in z.infolist() if not i.is_dir()}
     except (BadZipFile, OSError, EOFError, ValueError):
         return None
+
+
+def identificar_set(catalogo, rom):
+    """Nombre corto del juego del catálogo que mejor coincide con el contenido del ZIP.
+
+    Devuelve (nombre, descripción) si el ZIP contiene casi todos los chips propios de ese juego.
+    Sirve para corregir ZIP con nombres largos ("JoJo's Venture (US).zip") que el emulador no reconoce.
+    """
+    contenido = _crcs_zip(rom) if Path(rom).suffix.lower() == ".zip" else None
+    if not contenido:
+        return None
+    mejor, puntaje = None, 0.0
+    for nombre, datos in catalogo.items():
+        if datos.get("b") or datos.get("x") or not datos.get("r"):
+            continue
+        propias = {(r[1], r[2]) for r in datos["r"]}
+        comunes = len(propias & contenido)
+        if not comunes:
+            continue
+        # Se premia cubrir el juego completo y que el ZIP no traiga chips ajenos.
+        valor = comunes / len(propias) + comunes / len(contenido) / 100
+        if valor > puntaje:
+            mejor, puntaje = nombre, valor
+    if mejor is None or puntaje < 0.9:
+        return None
+    return mejor, catalogo[mejor].get("d", mejor)
+
+
+EXTENSIONES_DISCO = {".img", ".iso", ".cue", ".ccd", ".bin", ".chd", ".mdf", ".mds", ".cdi", ".gdi"}
+
+
+def pista_nombre(catalogo, rom):
+    """Explica por qué el emulador no reconoce un archivo y qué nombre o versión buscar."""
+    encontrado = identificar_set(catalogo, rom)
+    if encontrado:
+        codigo, descripcion = encontrado
+        return {"sugerido": codigo,
+                "motivo": f"El contenido es {descripcion}, pero el archivo debe llamarse {codigo}.zip. "
+                          "Usa «Corregir nombre del archivo…»."}
+    try:
+        with ZipFile(rom) as z:
+            discos = any(Path(n).suffix.lower() in EXTENSIONES_DISCO for n in z.namelist())
+    except (BadZipFile, OSError, EOFError, ValueError):
+        discos = False
+    titulo = re.split(r"[\(\[]", Path(rom).stem)[0].strip().casefold()
+    regiones = {"us": "usa", "usa": "usa", "eu": "europe", "europe": "europe", "jp": "japan", "japan": "japan",
+                "asia": "asia", "world": "world"}
+    region = next((v for k, v in regiones.items()
+                   if re.search(rf"[\(\[,]\s*{k}\s*[\)\],]", Path(rom).stem, re.I)), None)
+    candidatos = sorted((n for n, d in catalogo.items()
+                         if len(titulo) >= 3 and not d.get("b") and not d.get("x")
+                         and d.get("d", "").casefold().startswith(titulo)),
+                        key=lambda n: (not (region and region in catalogo[n].get("d", "").casefold()),
+                                       bool(catalogo[n].get("p")), n))[:3]
+    if discos:
+        texto = ("Este ZIP no es un juego arcade: trae una imagen de disco (CD) en lugar de los chips "
+                 "que pide el emulador. No se puede reparar.")
+    else:
+        texto = ("El emulador no reconoce el nombre del archivo y su contenido no coincide con ningún "
+                 "juego de su lista.")
+    if candidatos:
+        texto += (" Busca la versión arcade llamada " + " o ".join(f"{c}.zip" for c in candidatos)
+                  + f" ({catalogo[candidatos[0]].get('d', candidatos[0])}).")
+        padre = catalogo[candidatos[0]].get("p")
+        if padre:
+            texto += f" Esa versión necesita también {padre}.zip en la misma carpeta."
+    return {"motivo": texto}
 
 
 def buscar_set(nombre, carpetas):

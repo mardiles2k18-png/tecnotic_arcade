@@ -160,7 +160,7 @@ class LecturaNucleo(unittest.TestCase):
     def test_fbneo_distingue_jugable_y_piezas_faltantes(self):
         from gestor_diagnostico_mame import interpretar_nucleo
 
-        bueno = ("[libretro INFO] [FBNeo] Driver successfully started\n"
+        bueno = ("[libretro INFO] [FBNeo] Romset name: 1941\n[libretro INFO] [FBNeo] Driver successfully started\n"
                  "[INFO] [Runtime] Content ran for a total of: 00 hours, 00 minutes, 03 seconds.")
         self.assertEqual(interpretar_nucleo(0, bueno, "1941")[0], "arranca")
         malo = ("[libretro ERROR] [FBNeo] ROM at index 0 with name 41em_30.11f and CRC 0x4249ec61 is required\n"
@@ -169,3 +169,71 @@ class LecturaNucleo(unittest.TestCase):
         self.assertEqual(estado, "falla")
         self.assertIn("41em_30.11f", motivo)
         self.assertEqual(interpretar_nucleo(None, "", "1941")[0], "sin_probar")
+
+    def test_fbneo_con_nombre_desconocido_no_es_jugable(self):
+        from gestor_diagnostico_mame import NOMBRE_DESCONOCIDO, interpretar_nucleo
+
+        # Así queda el registro cuando FBNeo muestra «Romset is unknown» en pantalla blanca.
+        registro = ("[libretro INFO] [FBNeo] Running v1.0.0.03\n[libretro INFO] [FBNeo] Timing set to 60.000000 Hz\n"
+                    "[INFO] [Runtime] Content ran for a total of: 00 hours, 00 minutes, 02 seconds.")
+        self.assertEqual(interpretar_nucleo(0, registro, "JoJo's Venture (US)")[:2], ("falla", NOMBRE_DESCONOCIDO))
+
+
+class NombreDelSet(unittest.TestCase):
+    catalogo = {
+        "jojo": {"d": "JoJo's Venture (Europe 990128)", "r": [["a.u2", 4, "00000001", ""], ["s1", 8, "00000002", ""]]},
+        "jojou": {"d": "JoJo's Venture (USA 990128)", "p": "jojo", "r": [["b.u2", 4, "00000003", ""]]},
+        "cps3": {"d": "BIOS", "b": True, "r": [["bios", 4, "00000009", ""]]},
+    }
+
+    def zip_con(self, carpeta, nombre, archivos):
+        import zipfile
+        ruta = Path(carpeta) / nombre
+        with zipfile.ZipFile(ruta, "w") as z:
+            for interno, datos in archivos.items():
+                z.writestr(interno, datos)
+        return ruta
+
+    def test_reconoce_el_juego_por_su_contenido_y_explica_un_cd(self):
+        import zlib
+        import gestor_piezas
+
+        datos_a, datos_s1 = b"abcd", b"12345678"
+        catalogo = {k: dict(v) for k, v in self.catalogo.items()}
+        catalogo["jojo"]["r"] = [["a.u2", 4, f"{zlib.crc32(datos_a):08x}", ""],
+                                 ["s1", 8, f"{zlib.crc32(datos_s1):08x}", ""]]
+        with tempfile.TemporaryDirectory() as carpeta:
+            largo = self.zip_con(carpeta, "JoJo's Venture (Europe).zip", {"x/a.u2": datos_a, "s1": datos_s1})
+            self.assertEqual(gestor_piezas.identificar_set(catalogo, largo)[0], "jojo")
+            self.assertEqual(gestor_piezas.pista_nombre(catalogo, largo)["sugerido"], "jojo")
+            cd = self.zip_con(carpeta, "JoJo's Venture (US) [CP3000U0G].zip",
+                              {"Media/disco.img": b"0" * 10, "Art/tapa.tif": b"1"})
+            pista = gestor_piezas.pista_nombre(catalogo, cd)
+            self.assertNotIn("sugerido", pista)
+            self.assertIn("imagen de disco", pista["motivo"])
+            self.assertIn("jojou.zip", pista["motivo"])
+            self.assertIn("jojo.zip", pista["motivo"])
+
+    def test_renombrar_conserva_la_ficha_y_lo_registra(self):
+        import json
+        import xml.etree.ElementTree as ET
+        from unittest.mock import patch
+        from gestor_sin_funcionar import renombrar_set
+
+        with tempfile.TemporaryDirectory() as directorio:
+            raiz = Path(directorio).resolve()
+            carpeta = raiz / "roms" / "cps3"
+            carpeta.mkdir(parents=True)
+            largo = self.zip_con(carpeta, "JoJo Largo.zip", {"a": b"1"})
+            (carpeta / "gamelist.xml").write_text(
+                "<gameList><game><path>./JoJo Largo.zip</path><name>JoJo's Venture</name></game></gameList>",
+                encoding="utf-8")
+            with patch("gestor_categorias.retrobat_abierto", return_value=False):
+                nueva = renombrar_set(raiz, "cps3", largo, "jojo")
+            self.assertEqual(nueva, carpeta / "jojo.zip")
+            self.assertTrue(nueva.is_file() and not largo.exists())
+            ficha = ET.parse(carpeta / "gamelist.xml")
+            self.assertEqual(ficha.findtext("game/path"), "./jojo.zip")
+            self.assertEqual(ficha.findtext("game/name"), "JoJo's Venture")
+            registro = json.loads((raiz / "user/tecnotics-gestor/sin-funcionar.json").read_text(encoding="utf-8"))
+            self.assertEqual(registro[-1]["estado"], "Renombrado")
