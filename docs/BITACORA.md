@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Juegos que quedaban en pausa al abrir
+- Mauricio: cada juego lanzado desde RetroBat quedaba en negro y en pausa.
+- Causa: RetroArch pausa el juego cuando su ventana pierde el foco (`pause_nonactive`), y una ventana del Explorador abierta («music») se lo quitaba. RetroBat reescribe ese valor en cada juego según la opción `nopauseonlostfocus` (código de `LibRetro.Generator.cs`), así que editar `retroarch.cfg` no basta.
+- Hecho (solo en este PC, E:\RetroBat): `<string name="global.nopauseonlostfocus" value="1" />` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-pausa.bak`). Probado lanzando `fhawk` y pasando el foco al Explorador: `pause_nonactive = "false"` y el juego siguió corriendo.
+- Pendiente: que el Gestor ofrezca este ajuste en «Configurar RetroBat» para otros PC.
+
 ## 2026-12-08 — Claude · Gestor 87: ocultar del menú los que no arrancan
 - Mauricio: que RetroBat muestre solo los jugables, para que sus hijos no entren a juegos que no abren; en todos los sistemas.
 - Hecho: `retrobat/gestor_ocultar_no_arrancan.py` y dos botones en Diagnóstico arcade. Marca `hidden` en cada `gamelist.xml` según las pruebas guardadas, `ShowHiddenGames=false`, registro en `user/tecnotics-gestor/ocultos-no-arrancan.json`; si luego arranca, vuelve al menú; no toca lo ocultado por duplicados. 3 pruebas nuevas. En E: (solo lectura) afectaría a 18 de CPS-2; CPS-3 tiene 4 jugables y ningún fallo; los otros sistemas aún no tienen pruebas. Fallo local de categorías solo por RetroBat abierto. Commit `2430705`. GitHub compiló la 87 (verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 87» en el Escritorio.
