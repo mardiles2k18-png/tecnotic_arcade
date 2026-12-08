@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Gestor 86: principales que necesitan los jugables
+- Mauricio: en CPS-2 tiene 42 «Jugable» y 18 «No arranca», y «Apartar los que no arrancan» no movía los 18.
+- Causa: los 18 son las versiones principales (1944, armwar, sfa, vsav, xmvsf…) de versiones Phoenix que sí son jugables y toman archivos de ellas. El Gestor hacía bien en dejarlas, pero la ventana las seguía mostrando como «No arranca».
+- Hecho: estado «Necesario para un jugable» (`piezas_de_jugables` en `gestor_diagnostico_ui.py`), con el nombre de la versión que lo usa; «Apartar…» lo excluye. En `apartar_no_arrancan`, si el principal y todas sus versiones fallan, salen juntos. 2 pruebas nuevas; suite completa sin fallos nuevos (los 10 de FFmpeg de siempre; una de respaldos falló una vez por tiempo y pasó 3 de 3 sola). Commit `61704dd`. GitHub compiló la 86 (verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 86» en el Escritorio.
+
 ## 2026-12-08 — Claude · Gestor 85: Colección arcade
 - Pedido de Mauricio: ver por sistema arcade cuántos juegos oficiales existen, cuáles tiene y cuáles faltan, con categorías; solo juegos oficiales jugables.
 - Hecho: `retrobat/gestor_coleccion_arcade.py` (cálculo e informe) y `gestor_coleccion_ui.py` (ventana), botón «Colección arcade…» en Biblioteca. Placa por `sourcefile` del -listxml de MAME (se guarda un índice propio en `complementos/coleccion`); FBNeo usa su DAT; categorías de catver.ini. Excluye bootleg, hack, prototipo, demo y lo que no es juego de salón; el «preliminary» de MAME solo aplica al sistema MAME. Archivos fuera de la lista se explican (por ejemplo `bbros.zip` en CPS-1 es de la placa Mitchell; `xtrmhnt2.zip` en NAOMI es de Atomiswave).

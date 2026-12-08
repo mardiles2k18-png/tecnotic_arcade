@@ -1,9 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-08
 
 ## En qué estamos
+
+- **Gestor 86 (08-12):** en Diagnóstico arcade, los ZIP principales que no abren solos pero que usa una versión jugable (por ejemplo `1944.zip` para `1944d.zip`) salen como «Necesario para un jugable» y ya no como «No arranca»; «Apartar…» no los ofrece. Caso real: los 18 «No arranca» de CPS-2 en E: son principales de versiones Phoenix jugables. **Falta:** que Mauricio lo vea con E:. [Portable 86](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-86-61704dd)
 
 - **Gestor 85 (08-12):** Biblioteca → «Colección arcade…»: juegos oficiales jugables por sistema, los que tienes y los que faltan, con categoría y archivo a buscar; informe TXT/CSV en `user/tecnotics-gestor/informes`. [Portable 85](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-85-145e7c8)
 
