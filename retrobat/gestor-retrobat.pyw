@@ -212,6 +212,7 @@ class Gestor(tk.Tk):
                                         intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
         self.panel_categorias = PanelCategorias(secciones, self,
                                                 paquete=RECURSOS / "logo" / "graficas-categorias")
+        self.iniciar_pantalla_juegos(secciones)
         self.iniciar_complementos_windows(secciones)
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.
@@ -2609,6 +2610,54 @@ class Gestor(tk.Tk):
             if archivo:
                 subprocess.Popen(["notepad.exe", archivo])
         self.operar(editar)
+
+    def iniciar_pantalla_juegos(self, secciones):
+        import gestor_pantalla_juegos
+
+        panel = ttk.Frame(secciones, padding=16)
+        secciones.add(panel, text="Pantalla de juegos")
+        ttk.Label(panel, text="Cómo se ven los juegos en todos los sistemas").pack(anchor="w")
+        ttk.Label(
+            panel, wraplength=640, justify="left",
+            text="El marco decorativo es el dibujo que RetroBat pone alrededor del juego (la máquina, el panel de "
+                 "controles). Estirar la imagen hace que el juego ocupe toda la pantalla; los juegos antiguos, "
+                 "pensados para pantallas cuadradas, se verán más anchos. Los juegos ya abren siempre a pantalla "
+                 "completa. Cierra RetroBat antes de guardar.",
+        ).pack(anchor="w", pady=(8, 12))
+        marco = tk.BooleanVar(value=True)
+        estirar = tk.BooleanVar(value=False)
+        ttk.Checkbutton(panel, text="Mostrar el marco decorativo alrededor de los juegos",
+                        variable=marco).pack(anchor="w")
+        ttk.Checkbutton(panel, text="Estirar la imagen para llenar toda la pantalla",
+                        variable=estirar).pack(anchor="w", pady=(4, 12))
+        botones = ttk.Frame(panel)
+        botones.pack(anchor="w")
+        estado = tk.StringVar()
+        ttk.Label(panel, textvariable=estado, wraplength=640, justify="left").pack(anchor="w", pady=(12, 0))
+
+        def leer(*_):
+            try:
+                actual = gestor_pantalla_juegos.leer_estado(self.raiz_retrobat().resolve())
+            except (OSError, ValueError, ParseError) as error:
+                estado.set(str(error))
+                return
+            marco.set(actual["marco"])
+            estirar.set(actual["estirar"])
+            estado.set("Ahora: " + ("con marco" if actual["marco"] else "sin marco") + " · " +
+                       ("imagen estirada a toda la pantalla." if actual["estirar"]
+                        else "imagen con su forma original."))
+
+        def guardar():
+            def aplicar(raiz):
+                self.ejecutar(lambda: gestor_pantalla_juegos.aplicar(raiz.resolve(), marco=marco.get(),
+                                                                     estirar=estirar.get()),
+                              lambda _: (leer(), estado.set(estado.get() + " Guardado para todos los sistemas.")),
+                              "Guardando la pantalla de los juegos…")
+            self.operar(aplicar)
+
+        ttk.Button(botones, text="Guardar para todos los sistemas", command=guardar).pack(side="left")
+        ttk.Button(botones, text="Volver a leer", command=leer).pack(side="left", padx=8)
+        panel.bind("<Map>", leer)
 
     def iniciar_complementos_windows(self, secciones):
         panel = ttk.Frame(secciones, padding=16)
