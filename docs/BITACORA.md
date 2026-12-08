@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Gestor 84: marco decorativo e imagen estirada
+- Mauricio logró jugar JoJo's Venture (consiguió la versión arcade) y pidió quitar el marco decorativo para todos los sistemas y que los juegos llenen la pantalla.
+- Hecho: `retrobat/gestor_pantalla_juegos.py` y la sub-pestaña «Pantalla de juegos» en Configurar RetroBat. Casillas «Mostrar el marco decorativo» (`global.bezel=none`) y «Estirar la imagen» (`global.ratio=full`). Se quitan las elecciones por sistema o juego que mandarían sobre el global. RetroBat cerrado y respaldo de `es_settings.cfg`.
+- Verificado: pruebas nuevas (`test_gestor_pantalla_juegos.py`), la sub-pestaña lee bien E: (con marco, forma original). Commit `47ac94e`. GitHub publicó la 84 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 84» en el Escritorio. Falta que Mauricio guarde y lo vea en RetroBat.
+
 ## 2026-12-07 — Claude · Gestor 83: FBNeo con nombre desconocido
 - Mauricio vio que «JoJo's Venture (US) [CP3000U0G - CAP-JJK0A0] [N.A.].zip» salía «Jugable», pero en RetroBat mostraba «Romset is unknown» en pantalla blanca.
 - Causa: FBNeo reconoce el juego por el nombre del archivo; si no lo conoce, muestra el aviso y RetroArch sigue corriendo con código 0. Ahora `interpretar_nucleo` exige «Romset name» y «Driver successfully started».

@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 84 (08-12):** Configurar RetroBat → «Pantalla de juegos»: quitar el marco decorativo y estirar la imagen a toda la pantalla, para todos los sistemas. **Falta:** que Mauricio lo pruebe en RetroBat. [Portable 84](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-84-47ac94e)
+
 - **Gestor 83 (07-12):** corrige que un ZIP que FinalBurn Neo no reconoce («Romset is unknown») saliera «Jugable». Explica cuando el ZIP es un CD y no la ROM arcade (caso JoJo's Venture de CPS-3: falta conseguir `jojou.zip` + `jojo.zip`). Nuevo «Corregir nombre del archivo…» cuando el contenido es un juego conocido con otro nombre. [Portable 83](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-83-75b98aa)
 
 - **Gestor 82 (07-12):** Diagnóstico arcade abre de verdad cada juego con el emulador de RetroBat y lo marca «Jugable» o «No arranca». «Apartar los que no arrancan…» los mueve a `roms/Sin funcionar/<sistema>` con `Juegos que no arrancan.txt`. Los resultados quedan guardados en el propio RetroBat. **Falta:** que Mauricio lo use con CPS-1/CPS-2 reales y probar NAOMI/Atomiswave. [Portable 82](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-82-8ee4a98)
