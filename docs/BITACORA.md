@@ -9,6 +9,59 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Codex · Cierre con el Gestor 80
+- Entregado: el botón de apartado está en Diagnóstico arcade y el cuadro de resultados reserva espacio para sus botones. Pasaron las pruebas del Gestor, se publicó la 80 y quedó verificada la actualización desde la 79 y su acceso del Escritorio.
+- Para retomar: usar el Gestor 80 para verificar el apartado desde la lista real de MAME. Ace Driver tiene una pieza de dispositivo faltante y Rival Schools tiene dos archivos faltantes de su propio ZIP. La revisión de las capturas no movió estos juegos.
+- Turno libre. El código está en `codex/gestor-arcade-33` y el portable oficial en `dist/`.
+
+## 2026-12-07 — Codex · Gestor 80 muestra el botón de apartado en Diagnóstico arcade
+- Hecho: se añadió «Apartar juegos sin funcionar» a la lista de diagnóstico. Revisa solo los juegos seleccionados y confirma su nombre antes de moverlos. La barra de botones del resultado mantiene su altura.
+- Verificado: pruebas de selección, diseño del cuadro y reparación. GitHub publicó desde `1b082cd`; se probó la actualización de 79 a 80 y el acceso quedó en el Escritorio. No se movieron los ZIP de las capturas.
+
+## 2026-12-07 — Codex · Cierre de sesión
+- Entregado: Gestor 79 publicado, con acceso en el Escritorio y actualización verificada desde la 77. Incluye las listas «Pendientes» y «Decididos» y la opción «Apartar juegos sin funcionar».
+- Verificado: se conservaron intactos los ZIP de Mega Twins, Nemo y Warriors of Fate en `D:/RetroBat/roms/Sin funcionar/cps1`, junto a su CSV. El inventario activo de CPS-I quedó con 25 archivos.
+- Para retomar: comprobar el menú de RetroBat en D: y seguir con CPS2 y CPS3. Las ramas de código y memoria quedaron respaldadas en GitHub. El turno queda libre.
+
+## 2026-12-07 — Codex · Gestor 79 aparta juegos que siguen incompletos
+- Hecho: se movieron Mega Twins, Nemo y Warriors of Fate fuera del sistema CPS-I activo de D:, a `roms/Sin funcionar/cps1`. El CSV de esa carpeta identifica nombres, faltantes y rutas. Se verificó que no se detectaron juegos del sistema dependientes de esos ZIP y que sus huellas no cambiaron.
+- Verificado: 25 archivos quedan en el inventario activo de CPS-I. La 79 se publicó desde `1e2a601`, pasó la verificación de GitHub Actions y se probó la actualización desde la 77 en un entorno aislado. Quedó el acceso de la 79 en el Escritorio.
+
+## 2026-12-07 — Codex · Pendientes y Decididos del Gestor 78
+- Hecho: marcar una copia mueve su grupo a «Decididos» y conserva la elección tras volver a buscar. Si se quitan todas las marcas, el grupo vuelve a «Pendientes». Aplicar la selección sigue siendo una acción aparte.
+- Verificado: pruebas de persistencia en la ventana, importación de marcas previas de MAME, edición y vuelta a pendientes. Siguen válidas las 21 rutas marcadas en D:. Se compiló un portable local del commit `d6d12e6`.
+- Pendiente: GitHub mantiene la compilación oficial en cola (`47899748338`). Una vez publicada, verificar el actualizador desde la 77 y sustituir el acceso del Escritorio.
+
+## 2026-12-07 — Codex · Gestor 77 aplica solo el grupo seleccionado
+- El intento de aplicar CrossFire en la 76 se detuvo por un archivo de Sonic 3D Blast que pertenecía a otro grupo marcado. Se limitó la operación al grupo activo y se protegieron discos con varias piezas y carpetas de juegos.
+- Verificado: los archivos de CrossFire de Mega Drive y NES y las piezas de Sonic siguen en D:. Pasaron las pruebas del cambio y GitHub publicó el portable de `e219db8`. El primer intento de actualización rechazó una descarga cuya huella no coincidía. La descarga directa y el reintento con el actualizador de la 76 coincidieron con el SHA-256 oficial. Quedó el acceso de la 77 en el Escritorio.
+
+## 2026-12-07 — Codex · Gestor 76 aplica la selección de duplicados arcade
+- Hecho: «Aplicar selección» guarda la visibilidad del grupo activo de MAME en las fichas de RetroBat. Las copias ocultas siguen en disco y marcar todas permite mostrarlas otra vez.
+- Verificado: aplicación y reversión en una copia aislada de 1941 de MAME y CPS-I, compilación y arranque en GitHub Actions, actualización de 75 a 76 con el actualizador de la 75 y acceso del Escritorio a la 76. Publicación en `92adb48`.
+
+## 2026-12-07 — Codex · Publicación del Gestor 75
+- Publicado el Gestor 75 con la revisión de dependencias para duplicados arcade. GitHub Actions compiló y probó el portable desde el commit `53ff1c1`.
+- Verificado: el actualizador de la 74 detectó y descargó la 75 desde GitHub en una carpeta aislada, validó su SHA-256 y migró el acceso de prueba. El acceso del Escritorio de este PC apunta al portable 75 en `dist/`.
+- Pendiente: revisar las recomendaciones de las copias reales de 1941 con los catálogos correspondientes.
+
+## 2026-12-07 — Codex · Validación en la máquina arcade
+- Verificado por Mauricio: RetroBat abre desde la bienvenida, el PIN permite volver al escritorio de Windows y las categorías muestran sus juegos, logos y fondos.
+- Pendiente: recuperar los 17 juegos de CPS1 a CPS3 sin una versión jugable y completar la información de los juegos de Windows identificados en el informe del Gestor.
+
+## 2026-12-07 — Claude · Gestor 74: juegos arcade de otra versión del emulador
+- Hecho: Marvel vs. Capcom (`D:\RetroBat\roms\cps2\mvsc.zip`) daba en FBNeo «one of your romsets is missing files for THIS VERSION»: le faltaban `mvsc.key` y el `mvce.04a` correcto (CRC 436c5a4e). Es un set de una versión anterior. Las piezas correctas estaban en `roms\mame\Lucha\mvsc.zip` (merged). El diagnóstico arcade solo revisaba piezas compartidas y daba estos juegos por completos. Ahora `gestor_piezas.revisar_propio` agrega la pieza «el propio juego» cuando al ZIP le faltan chips del catálogo, y `armar_propio` lo rehace con chips verificados de otros archivos, conserva el resto y deja un respaldo en `user\tecnotics-gestor\respaldos-piezas`. Si no hay chips, el informe explica que es un set de otra versión. Commit 491b9a3 en `codex/gestor-arcade-33` (también `claude/gestor-74`), release `retrobat-manager-preview-74-491b9a3`, portable en `dist/` con la huella verificada y el acceso 74 en el Escritorio.
+- Verificado: 319 pruebas pasaron y se omitieron 4 (3 nuevas). En D: se repararon las 10 versiones de mvsc. RetroArch con `fbneo_libretro.dll` abrió mvsc y mvscu: «No missing files, proceeding» e «Initialized driver».
+- Después, con el OK de Mauricio, se repararon todos los de CPS1 a CPS3 del disco D:. Ahora funcionan 25 de 28 en CPS1, 42 de 228 en CPS2 y 3 de 5 en CPS3. Se probaron en FBNeo sf2, ffight, 19xx y msh, y arrancan. A 127 de los restantes solo les falta la llave `.key`, que no está en ningún archivo del disco. 123 archivos tienen otra versión del mismo juego que funciona, y 17 juegos no tienen ninguna versión jugable. Detalle en `docs/informes/2026-12-07-arcade-cps-sin-reparar.md`.
+- Pendiente: conseguir los sets actuales de esos 17 juegos. Idea: que el Gestor oculte en RetroBat las versiones que no arrancan cuando existe otra que sí.
+- Notas para el otro agente: para probar FBNeo a mano, lanza RetroArch desde PowerShell con rutas de Windows; desde Git Bash la ruta del ZIP se pierde («No romset found at .\mvsc»).
+
+## 2026-12-07 — Claude · Gestor 73: categoría a mano, nombres para el scraper e informe
+- Hecho: con el disco `D:\RetroBat` (de otro PC, conectado con adaptador) Mauricio vio juegos de Windows sin categoría y Metal Slug XX fuera de «Metal Slug». Causa: las colecciones del Gestor solo se escribían al guardar en Categorías, así que los juegos agregados después no entraban. En la Biblioteca se agregaron: «Asignar categoría…», que muestra una lista para marcar las categorías a mano (varias a la vez, con oferta de activar las apagadas); la reescritura automática de las categorías activas al pulsar Actualizar si cambió la huella; «Corregir nombre…», que propone un nombre limpio y renombra también el archivo; e «Informe de juegos sin información…», con un CSV y un HTML que indican qué falta, la razón probable y el nombre sugerido. Código en `retrobat/gestor_fichas.py`. Commits 32f7fdd y 5d6da4c en `codex/gestor-arcade-33` (también `claude/gestor-73`), release `retrobat-manager-preview-73-5d6da4c`, portable en `dist/` con la huella verificada y el acceso 73 en el Escritorio (se retiró el del 72).
+- Verificado: 316 pruebas pasaron y se omitieron 4 (14 nuevas en `test_gestor_fichas.py`). En `D:\RetroBat` la puesta al día agregó 11 juegos de Windows a sus categorías: Metal Slug XX entró en Metal Slug y Run and Gun. Las ventanas nuevas se abrieron en una prueba con Tk. El informe de Windows tiene 17 juegos y quedó en `D:\RetroBat\user\tecnotics-gestor\informes` y en `docs/informes/2026-12-07-juegos-windows-sin-informacion.*`. «DiscContentPC» es Mortal Kombat Komplete Edition (abre `MKKE.exe`).
+- Pendiente: que Mauricio corrija los nombres (DiscContentPC → Mortal Kombat Komplete Edition y los que el informe sugiere), asigne a mano las categorías que falten y vuelva a scrapear en RetroBat. Luego, generar de nuevo el informe y dejar el encargo a Creative Studio con los juegos que sigan sin información. No se abrió el portable 73 porque pide administrador.
+- Notas para el otro agente: los accesos de `D:\RetroBat\roms\windows` apuntan a `C:\RetroBat\library\windows\…`, que no existe en este PC. `destinos_accesos_windows(..., solo_existentes=False)` los lee igual para el informe. El workflow del portable no se dispara si solo cambia `test_gestor_version.py`: usar `gh workflow run`.
+
 ## 2026-12-06 — Claude · Gestor 72: juegos de Windows copiados completos
 - Hecho: «Cargar sistemas» copia la carpeta completa de cada juego de Windows a `library\windows` cuando el juego está fuera de RetroBat, y deja el acceso en `roms\windows`. Los juegos con acceso pero sin copia se marcan para copiarlos, y su acceso se corrige. Se agregaron 3 pruebas con accesos reales. Commit 63e9c7e, release `retrobat-manager-preview-72-63e9c7e`, con el portable en `dist/` y el acceso en el Escritorio.
 - Pendiente: copiar los 8 juegos desde el disco D: original. Migrar RetroBat aún no copia el juego de un `.lnk` (solo avisa). Confirmar en el arcade.
