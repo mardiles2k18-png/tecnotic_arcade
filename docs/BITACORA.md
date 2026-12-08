@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Gestor 85: Colección arcade
+- Pedido de Mauricio: ver por sistema arcade cuántos juegos oficiales existen, cuáles tiene y cuáles faltan, con categorías; solo juegos oficiales jugables.
+- Hecho: `retrobat/gestor_coleccion_arcade.py` (cálculo e informe) y `gestor_coleccion_ui.py` (ventana), botón «Colección arcade…» en Biblioteca. Placa por `sourcefile` del -listxml de MAME (se guarda un índice propio en `complementos/coleccion`); FBNeo usa su DAT; categorías de catver.ini. Excluye bootleg, hack, prototipo, demo y lo que no es juego de salón; el «preliminary» de MAME solo aplica al sistema MAME. Archivos fuera de la lista se explican (por ejemplo `bbros.zip` en CPS-1 es de la placa Mitchell; `xtrmhnt2.zip` en NAOMI es de Atomiswave).
+- Números reales en E: (MAME 0.289): CPS-1 35 juegos (tienes 24), CPS-2 39 (tienes 32), CPS-3 6 (tienes 4), Neo Geo 144 (0), NAOMI 149 (38), NAOMI 2 23 (3), Atomiswave 28 (16), MAME 3289 (372), FBNeo 2564 (5).
+- Verificado: 3 pruebas nuevas; la ventana abre con E:. Una prueba de temas falló solo porque RetroBat estaba abierto en este PC (no corrige categorías con RetroBat abierto, como corresponde). Commit `145e7c8`. GitHub compiló y probó la 85 sin RetroBat abierto (todo en verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 85» en el Escritorio.
+
 ## 2026-12-08 — Claude · Gestor 84: marco decorativo e imagen estirada
 - Mauricio logró jugar JoJo's Venture (consiguió la versión arcade) y pidió quitar el marco decorativo para todos los sistemas y que los juegos llenen la pantalla.
 - Hecho: `retrobat/gestor_pantalla_juegos.py` y la sub-pestaña «Pantalla de juegos» en Configurar RetroBat. Casillas «Mostrar el marco decorativo» (`global.bezel=none`) y «Estirar la imagen» (`global.ratio=full`). Se quitan las elecciones por sistema o juego que mandarían sobre el global. RetroBat cerrado y respaldo de `es_settings.cfg`.

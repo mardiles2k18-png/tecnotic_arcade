@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 85 (08-12):** Biblioteca → «Colección arcade…»: juegos oficiales jugables por sistema, los que tienes y los que faltan, con categoría y archivo a buscar; informe TXT/CSV en `user/tecnotics-gestor/informes`. [Portable 85](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-85-145e7c8)
+
 - **Gestor 84 (08-12):** Configurar RetroBat → «Pantalla de juegos»: quitar el marco decorativo y estirar la imagen a toda la pantalla, para todos los sistemas. **Falta:** que Mauricio lo pruebe en RetroBat. [Portable 84](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-84-47ac94e)
 
 - **Gestor 83 (07-12):** corrige que un ZIP que FinalBurn Neo no reconoce («Romset is unknown») saliera «Jugable». Explica cuando el ZIP es un CD y no la ROM arcade (caso JoJo's Venture de CPS-3: falta conseguir `jojou.zip` + `jojo.zip`). Nuevo «Corregir nombre del archivo…» cuando el contenido es un juego conocido con otro nombre. [Portable 83](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-83-75b98aa)
