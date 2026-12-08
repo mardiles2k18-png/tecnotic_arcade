@@ -156,6 +156,37 @@ class VentanaApartado(unittest.TestCase):
             self.assertEqual(panel.juegos, [juegos[0]])
 
 
+
+class PiezasDeJugables(unittest.TestCase):
+    CATALOGO = {"1944": {}, "1944d": {"c": "1944", "p": "1944"}, "armwar": {}, "otro": {}}
+
+    def test_el_principal_que_usa_una_version_jugable_no_cuenta_como_no_arranca(self):
+        from gestor_diagnostico_ui import piezas_de_jugables
+        carpeta = Path("E:/RetroBat/roms/cps2")
+        juegos = [carpeta / n for n in ("1944.zip", "1944d.zip", "armwar.zip")]
+        resultados = {0: {"estado": "falla"}, 1: {"estado": "arranca"}, 2: {"estado": "falla"}}
+        self.assertEqual(piezas_de_jugables(self.CATALOGO, juegos, resultados), {0: ["1944d.zip"]})
+        self.assertEqual(piezas_de_jugables(None, juegos, resultados), {})
+
+    def test_apartar_saca_juntos_el_principal_y_su_version_si_ninguno_arranca(self):
+        from unittest.mock import patch
+        from gestor_duplicados import marca_archivo
+        from gestor_sin_funcionar import JuegoNoArranca, apartar_no_arrancan
+        with tempfile.TemporaryDirectory() as directorio:
+            raiz = Path(directorio).resolve()
+            carpeta = raiz / "roms" / "cps2"
+            carpeta.mkdir(parents=True)
+            rutas = []
+            for nombre in ("1944.zip", "1944d.zip", "otro.zip"):
+                rutas.append(carpeta / nombre)
+                rutas[-1].write_bytes(b"PK")
+            casos = [JuegoNoArranca(r, r.stem, "No abre", marca_archivo(r)) for r in rutas[:2]]
+            with patch("gestor_categorias.retrobat_abierto", return_value=False):
+                movidos, _ = apartar_no_arrancan(raiz, "cps2", casos, self.CATALOGO)
+            self.assertEqual(sorted(r.name for r in movidos), ["1944.zip", "1944d.zip"])
+            self.assertTrue(rutas[2].exists())
+
+
 class LecturaNucleo(unittest.TestCase):
     def test_fbneo_distingue_jugable_y_piezas_faltantes(self):
         from gestor_diagnostico_mame import interpretar_nucleo

@@ -229,6 +229,17 @@ def apartar_no_arrancan(raiz, sistema, casos, catalogo=None, *, nombre_sistema=N
     raiz = Path(raiz).resolve(strict=True)
     base = _carpeta_sistema(raiz, sistema)
     dependientes = _dependientes(base, catalogo) if catalogo else {}
+    # Un juego principal solo se queda si lo usa algo que también se queda: si sus versiones
+    # dependientes se mueven en esta misma pasada, ya no hace falta.
+    salen = {Path(c.ruta).stem.casefold() for c in casos}
+    quedan = set()
+    while True:
+        nuevos = {n for n in salen - quedan
+                  if set(dependientes.get(n, ())) - {n} - (salen - quedan)}
+        if not nuevos:
+            break
+        quedan |= nuevos
+    dependientes = {n: set(v) - (salen - quedan) for n, v in dependientes.items()}
     destino_sistema = _carpeta_local(raiz / "roms", (CARPETA_SIN_FUNCIONAR, sistema), crear=True)
     fecha = datetime.now()
     filas, movidos = [], []

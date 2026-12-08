@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from gestor_diagnostico_mame import NOMBRE_DESCONOCIDO, diagnosticar_sistema
-from gestor_duplicados import marca_archivo, registrar_diagnostico
+from gestor_duplicados import dependencias_catalogo, marca_archivo, registrar_diagnostico
 from gestor_sin_funcionar import (CARPETA_SIN_FUNCIONAR, JuegoNoArranca, apartar_no_arrancan, apartar_sin_funcionar,
                                   guardar_pruebas, leer_pruebas, prueba_guardada, renombrar_set,
                                   revisar_sin_funcionar)
@@ -20,6 +20,7 @@ import gestor_piezas
 ESTADOS = {
     "arranca": "Jugable",
     "falla": "No arranca",
+    "pieza": "Necesario para un jugable",
     "verificado": "Archivos verificados",
     "sin_probar": "Sin comprobar",
 }
@@ -100,6 +101,28 @@ def motivo_piezas(piezas):
     return "Faltan piezas: " + ", ".join(f"{p.nombre}.zip ({p.tipo})" for p in malas)
 
 
+def piezas_de_jugables(catalogo, juegos, resultados):
+    """{índice: [archivos jugables]} de los que no arrancan solos pero cuyas piezas usa una versión jugable.
+
+    Por ejemplo 1944.zip no abre, pero 1944d.zip (jugable) toma archivos de él: debe quedarse.
+    """
+    if not catalogo:
+        return {}
+    usados = {}
+    for i, ruta in enumerate(juegos):
+        if resultados.get(i, {}).get("estado") == "arranca":
+            for nombre in dependencias_catalogo(catalogo, ruta.stem.casefold()):
+                usados.setdefault(nombre, []).append(ruta.name)
+    return {i: sorted(set(usados[ruta.stem.casefold()])) for i, ruta in enumerate(juegos)
+            if resultados.get(i, {}).get("estado") == "falla" and ruta.stem.casefold() in usados}
+
+
+def motivo_pieza(jugables):
+    lista = ", ".join(jugables[:3]) + (f" y {len(jugables) - 3} más" if len(jugables) > 3 else "")
+    return (f"No arranca solo, pero la versión jugable {lista} usa sus archivos. Se queda en su lugar: "
+            "si lo mueves, esa versión deja de funcionar.")
+
+
 class PanelDiagnostico(tk.Toplevel):
     def __init__(self, gestor, raiz, juegos, nombres, elegido=None, sistema="mame"):
         super().__init__(gestor)
@@ -128,6 +151,7 @@ class PanelDiagnostico(tk.Toplevel):
                 if anterior:
                     self.resultados[i] = anterior
         self.probados = {}
+        self.piezas = {}
         self.cancelar = Event()
         self.eventos = Queue()
         self.trabajando = False
@@ -151,7 +175,8 @@ class PanelDiagnostico(tk.Toplevel):
         vistas.pack(fill="x", pady=(6, 0))
         ttk.Label(vistas, text="Ver").pack(side="left", padx=(0, 6))
         self.titulos = {}
-        for valor in ("Todos", ESTADOS["arranca"], ESTADOS["falla"], ESTADOS["sin_probar"], ESTADOS["verificado"]):
+        for valor in ("Todos", ESTADOS["arranca"], ESTADOS["falla"], ESTADOS["pieza"],
+                      ESTADOS["sin_probar"], ESTADOS["verificado"]):
             self.titulos[valor] = tk.StringVar(value=valor)
             ttk.Radiobutton(vistas, textvariable=self.titulos[valor], value=valor,
                             variable=self.estado).pack(side="left", padx=(0, 10))
@@ -187,6 +212,7 @@ class PanelDiagnostico(tk.Toplevel):
             item = str(juegos.index(elegido))
             self.tabla.selection_set(item)
             self.tabla.see(item)
+        self.after(300, self.buscar_piezas)
 
     def cerrar(self):
         self.cancelar.set()
@@ -209,13 +235,37 @@ class PanelDiagnostico(tk.Toplevel):
                                  f"internet y vuelve a intentar. ({error})") from error
         return self.catalogo
 
+    def buscar_piezas(self):
+        """Al abrir: si hay jugables y fallidos, revisa cuáles fallidos necesita una versión jugable."""
+        if not self.winfo_exists() or self.gestor.ocupado or self.trabajando:
+            return
+        estados = {r.get("estado") for r in self.resultados.values()}
+        if not {"arranca", "falla"} <= estados:
+            return
+        if self.catalogo is not None:
+            self.actualizar_piezas()
+            return
+        self.gestor.ejecutar(lambda informar: self.cargar_catalogo(informar),
+                             lambda _: self.winfo_exists() and self.actualizar_piezas(),
+                             "Revisando qué versiones usan piezas de otras…", con_progreso=True,
+                             padre_dialogos=self, al_fallar=lambda *_: None)
+
+    def actualizar_piezas(self):
+        self.piezas = piezas_de_jugables(self.catalogo, self.juegos, self.resultados)
+        self.filtrar()
+
+    def estado_de(self, i):
+        if i in self.piezas:
+            return ESTADOS["pieza"]
+        return ESTADOS.get(self.resultados.get(i, {}).get("estado"), ESTADOS["sin_probar"])
+
     def fila(self, i):
         ruta = self.juegos[i]
         resultado = self.resultados.get(i, {})
         relativa = ruta.relative_to(self.raiz / "roms" / self.sistema).as_posix()
         nombre = self.nombres.get(ruta)
-        return (f"{nombre} · {relativa}" if nombre else relativa,
-                ESTADOS.get(resultado.get("estado"), ESTADOS["sin_probar"]), resultado.get("motivo", ""))
+        motivo = motivo_pieza(self.piezas[i]) if i in self.piezas else resultado.get("motivo", "")
+        return (f"{nombre} · {relativa}" if nombre else relativa, self.estado_de(i), motivo)
 
     def visible(self, fila):
         return (self.estado.get() in ("Todos", fila[1]) and
@@ -224,7 +274,7 @@ class PanelDiagnostico(tk.Toplevel):
     def contar(self):
         cuentas = {}
         for i in range(len(self.juegos)):
-            estado = ESTADOS.get(self.resultados.get(i, {}).get("estado"), ESTADOS["sin_probar"])
+            estado = self.estado_de(i)
             cuentas[estado] = cuentas.get(estado, 0) + 1
         for valor, variable in self.titulos.items():
             variable.set(f"{valor} ({len(self.juegos) if valor == 'Todos' else cuentas.get(valor, 0)})")
@@ -242,7 +292,9 @@ class PanelDiagnostico(tk.Toplevel):
     def mostrar_detalle(self):
         seleccion = self.tabla.selection()
         resultado = self.resultados.get(int(seleccion[0]), {}) if seleccion else {}
-        lineas = [resultado.get("motor"), resultado.get("motivo"), resultado.get("evidencia")]
+        i = int(seleccion[0]) if seleccion else None
+        motivo = motivo_pieza(self.piezas[i]) if i in self.piezas else resultado.get("motivo")
+        lineas = [resultado.get("motor"), motivo, resultado.get("evidencia")]
         self.detalle.configure(state="normal")
         self.detalle.delete("1.0", "end")
         self.detalle.insert("1.0", "\n".join(str(v) for v in lineas if v))
@@ -308,7 +360,7 @@ class PanelDiagnostico(tk.Toplevel):
             self.trabajando = False
             if self.winfo_exists():
                 self.recibir()
-                self.contar()
+                self.actualizar_piezas()
                 if self.probados:
                     try:
                         guardar_pruebas(self.raiz, self.probados)
@@ -396,7 +448,7 @@ class PanelDiagnostico(tk.Toplevel):
                         self.nombres[nueva] = self.nombres.pop(anterior)
                     self.juegos[i] = nueva
                     self.resultados.pop(i, None)
-                self.filtrar()
+                self.actualizar_piezas()
                 self.avance.set(f"{len(hechos)} archivo(s) renombrados. Vuelve a probarlos con «Probar selección».")
             texto = f"{len(hechos)} archivo(s) renombrados."
             if errores:
@@ -410,8 +462,13 @@ class PanelDiagnostico(tk.Toplevel):
         if self.gestor.ocupado or self.trabajando:
             return
         elegidos = [int(i) for i in self.tabla.selection()] or range(len(self.juegos))
-        ids = [i for i in elegidos if self.resultados.get(i, {}).get("estado") == "falla"]
+        ids = [i for i in elegidos if self.resultados.get(i, {}).get("estado") == "falla" and i not in self.piezas]
         if not ids:
+            if any(i in self.piezas for i in elegidos):
+                messagebox.showinfo(self.title(), "Los que quedan sin arrancar son «Necesario para un jugable»: "
+                                    "tus versiones jugables usan sus archivos, por eso se quedan en su lugar.",
+                                    parent=self)
+                return
             messagebox.showinfo(self.title(), "No hay juegos marcados como «No arranca». Primero usa «Probar lista»."
                                 "\n\nSi alguno se puede reparar, usa antes «Reparar piezas…» y vuelve a probarlo.",
                                 parent=self)
@@ -450,7 +507,7 @@ class PanelDiagnostico(tk.Toplevel):
                 anteriores = {ruta: self.resultados.get(i) for i, ruta in enumerate(self.juegos)}
                 self.juegos = [ruta for ruta in self.juegos if ruta not in retirados]
                 self.resultados = {i: anteriores[ruta] for i, ruta in enumerate(self.juegos) if anteriores.get(ruta)}
-                self.filtrar()
+                self.actualizar_piezas()
                 self.avance.set(f"{len(movidos)} juegos apartados · informe en {informe}")
             self.gestor.cargar_sistemas()
             padre = self if self.winfo_exists() else self.gestor
