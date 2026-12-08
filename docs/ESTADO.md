@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 82 (07-12):** Diagnóstico arcade abre de verdad cada juego con el emulador de RetroBat y lo marca «Jugable» o «No arranca». «Apartar los que no arrancan…» los mueve a `roms/Sin funcionar/<sistema>` con `Juegos que no arrancan.txt`. Los resultados quedan guardados en el propio RetroBat. **Falta:** que Mauricio lo use con CPS-1/CPS-2 reales y probar NAOMI/Atomiswave. [Portable 82](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-82-8ee4a98)
+
 - **Gestor 81 (07-12):** publicado y en el Escritorio. En «Verificar y gestionar duplicados», doble clic sobre una copia la deja en RetroBat y oculta las demás del grupo (los archivos no se mueven). Las ocultas quedan en «Fuera del sistema por selección», con «Volver a ingresar». Las decisiones se guardan en el propio RetroBat (`user/tecnotics-gestor/duplicados.json`), así siguen en cualquier PC. RetroBat debe estar cerrado al hacer doble clic. **Falta:** que Mauricio lo pruebe con el disco real. [Portable 81](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-81-49d59a3)
 
 - **Gestor 80 (07-12):** publicado y disponible en el Escritorio. Se puede apartar una selección desde la ventana principal de Diagnóstico arcade y los botones de la ventana de resultados quedan visibles. Se comprobó el salto de 79 a 80 con el actualizador. En MAME, Ace Driver sigue pendiente de `c74.bin` y Rival Schools de `jste_04.2h` y `cp06` en su propio ZIP. [Portable 80](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-80-1b082cd)

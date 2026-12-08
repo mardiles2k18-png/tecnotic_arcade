@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Claude · Gestor 82: Diagnóstico arcade con prueba real
+- Pedido de Mauricio: «Revisar lista» en CPS-1 solo decía «Archivos verificados». Quiere saber si cada juego abre, ver aparte los que no, repararlos si se puede y, si no, moverlos a `roms/Sin funcionar/<sistema>` con un informe TXT, y que quede registro en el RetroBat.
+- Hecho: `diagnosticar_sistema` en `gestor_diagnostico_mame.py` abre cada juego con el núcleo que RetroBat usa para su sistema (FBNeo en CPS/Neo Geo, Flycast en NAOMI/Atomiswave, MAME) y lee el registro de RetroArch (`interpretar_nucleo`). Estados «Jugable», «No arranca» y «Sin comprobar», con vistas y conteos. «Apartar los que no arrancan…» (`apartar_no_arrancan` en `gestor_sin_funcionar.py`) mueve los archivos, protege los que otros juegos usan como piezas y escribe `Juegos que no arrancan.txt`. Registros: `user/tecnotics-gestor/diagnostico-arcade.json` (las pruebas se recuperan al abrir, también en otro PC) y `sin-funcionar.json`.
+- Verificado: prueba real en E: con 1941, sf2 y willow de CPS-1 = Jugable; un ZIP de 1941 recortado = No arranca con los chips que faltan. Pruebas automáticas nuevas para la ventana, el apartado y el informe. Commit `8ee4a98`. GitHub publicó la 82 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 82» en el Escritorio.
+- Pendiente: probar NAOMI y Atomiswave (Flycast) con juegos reales; la lectura de su registro es genérica.
+
 ## 2026-12-07 — Claude · Gestor 81: duplicados que siguen al disco
 - Pedido de Mauricio: las marcas de duplicados hechas en otro PC no se veían en este y los juegos repetidos seguían en RetroBat. Quiere doble clic para dejar una copia y una lista «Fuera del sistema» con opción de volver a ingresar.
 - Hecho: módulo `retrobat/gestor_duplicados_registro.py`. Las decisiones se guardan en `user/tecnotics-gestor/duplicados.json` dentro del RetroBat (rutas relativas, historial con equipo y fecha). Doble clic oculta las otras copias del grupo en sus `gamelist.xml` (los archivos no se mueven) y fija `ShowHiddenGames=false`. Vista nueva «Fuera del sistema por selección» con «Volver a ingresar». Las marcas locales de versiones anteriores se pasan al registro al abrir; lo ya oculto en los gamelist cuenta como fuera.
