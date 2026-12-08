@@ -9,15 +9,16 @@ import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from gestor_diagnostico_mame import diagnosticar
+from gestor_diagnostico_mame import diagnosticar_sistema
 from gestor_duplicados import marca_archivo, registrar_diagnostico
-from gestor_sin_funcionar import apartar_sin_funcionar, revisar_sin_funcionar
+from gestor_sin_funcionar import (CARPETA_SIN_FUNCIONAR, JuegoNoArranca, apartar_no_arrancan, apartar_sin_funcionar,
+                                  guardar_pruebas, leer_pruebas, prueba_guardada, revisar_sin_funcionar)
 import gestor_piezas
 
 
 ESTADOS = {
-    "arranca": "Arranque comprobado",
-    "falla": "Falla detectada",
+    "arranca": "Jugable",
+    "falla": "No arranca",
     "verificado": "Archivos verificados",
     "sin_probar": "Sin comprobar",
 }
@@ -111,6 +112,7 @@ class PanelDiagnostico(tk.Toplevel):
         self.juegos = juegos
         self.nombres = nombres
         self.resultados = {}
+        guardadas = leer_pruebas(raiz)
         for i, ruta in enumerate(juegos):
             previo = self.cache.get(ruta)
             if previo:
@@ -119,6 +121,12 @@ class PanelDiagnostico(tk.Toplevel):
                         self.resultados[i] = previo[1]
                 except OSError:
                     pass
+            if i not in self.resultados:
+                # Pruebas hechas antes, incluso en otro PC: quedan guardadas dentro de este RetroBat.
+                anterior = prueba_guardada(raiz, ruta, guardadas)
+                if anterior:
+                    self.resultados[i] = anterior
+        self.probados = {}
         self.cancelar = Event()
         self.eventos = Queue()
         self.trabajando = False
@@ -138,8 +146,14 @@ class PanelDiagnostico(tk.Toplevel):
         ttk.Label(filtros, text="Buscar").pack(side="left")
         ttk.Entry(filtros, textvariable=self.filtro).pack(side="left", fill="x", expand=True, padx=6)
         ttk.Button(filtros, text="Guardar informe…", command=self.guardar).pack(side="right")
-        ttk.Combobox(filtros, textvariable=self.estado, state="readonly",
-                     values=["Todos", *ESTADOS.values()]).pack(side="left")
+        vistas = ttk.Frame(marco)
+        vistas.pack(fill="x", pady=(6, 0))
+        ttk.Label(vistas, text="Ver").pack(side="left", padx=(0, 6))
+        self.titulos = {}
+        for valor in ("Todos", ESTADOS["arranca"], ESTADOS["falla"], ESTADOS["sin_probar"], ESTADOS["verificado"]):
+            self.titulos[valor] = tk.StringVar(value=valor)
+            ttk.Radiobutton(vistas, textvariable=self.titulos[valor], value=valor,
+                            variable=self.estado).pack(side="left", padx=(0, 10))
         self.tabla = ttk.Treeview(marco, columns=("ruta", "estado", "motivo"), show="headings",
                                   selectmode="extended", height=13)
         for col, titulo, ancho in (("ruta", "Juego y carpeta", 330), ("estado", "Estado", 150),
@@ -152,12 +166,11 @@ class PanelDiagnostico(tk.Toplevel):
         self.tabla.pack(fill="both", expand=True, pady=6)
         botones = ttk.Frame(marco)
         botones.pack(fill="x")
-        acciones = [("Revisar lista", lambda: self.iniciar(False, True))]
-        if sistema == "mame":
-            acciones += [("Probar selección", lambda: self.iniciar(True, False)),
-                         ("Probar lista", lambda: self.iniciar(True, True))]
-        acciones += [("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar),
-                     ("Apartar juegos sin funcionar…", self.apartar_seleccion)]
+        acciones = [("Probar lista", lambda: self.iniciar(True, True)),
+                    ("Probar selección", lambda: self.iniciar(True, False)),
+                    ("Revisar solo archivos", lambda: self.iniciar(False, True)),
+                    ("Detener", self.cancelar.set), ("Reparar piezas…", self.reparar),
+                    ("Apartar los que no arrancan…", self.apartar_no_arrancan)]
         for texto, accion in acciones:
             ttk.Button(botones, text=texto, command=accion).pack(side="left", padx=(0, 4))
         ttk.Label(marco, textvariable=self.avance).pack(anchor="w", pady=4)
@@ -206,7 +219,16 @@ class PanelDiagnostico(tk.Toplevel):
         return (self.estado.get() in ("Todos", fila[1]) and
                 self.filtro.get().casefold() in " ".join(fila).casefold())
 
+    def contar(self):
+        cuentas = {}
+        for i in range(len(self.juegos)):
+            estado = ESTADOS.get(self.resultados.get(i, {}).get("estado"), ESTADOS["sin_probar"])
+            cuentas[estado] = cuentas.get(estado, 0) + 1
+        for valor, variable in self.titulos.items():
+            variable.set(f"{valor} ({len(self.juegos) if valor == 'Todos' else cuentas.get(valor, 0)})")
+
     def filtrar(self):
+        self.contar()
         seleccion = self.tabla.selection()
         self.tabla.delete(*self.tabla.get_children())
         for i in range(len(self.juegos)):
@@ -253,8 +275,8 @@ class PanelDiagnostico(tk.Toplevel):
                 marca = None
                 try:
                     marca = marca_archivo(ruta)
-                    if self.sistema == "mame":
-                        resultado = diagnosticar(self.raiz, ruta, probar=probar)
+                    if probar or self.sistema == "mame":
+                        resultado = diagnosticar_sistema(self.raiz, self.sistema, ruta, probar=probar)
                     else:
                         resultado = {"ruta": str(ruta), "estado": "verificado",
                                      "motivo": "Juego y piezas completos según el catálogo del emulador."}
@@ -262,17 +284,18 @@ class PanelDiagnostico(tk.Toplevel):
                               if catalogo is not None else None)
                     if catalogo is None:
                         resultado.setdefault("evidencia", aviso)
-                        if self.sistema != "mame":
+                        if self.sistema != "mame" and not probar:
                             resultado.update(estado="sin_probar", motivo=aviso)
-                    elif piezas is None and self.sistema != "mame":
+                    elif piezas is None and self.sistema != "mame" and not probar:
                         resultado.update(estado="sin_probar",
                                          motivo="El catálogo del emulador no reconoce este nombre de archivo.")
                     elif piezas and motivo_piezas(piezas):
                         faltan = motivo_piezas(piezas)
                         if resultado.get("estado") != "arranca":
                             resultado["estado"] = "falla"
-                        resultado["motivo"] = (f"{faltan}. {resultado.get('motivo', '')}".strip()
-                                               if self.sistema == "mame" else f"{faltan}. Usa «Reparar piezas…».")
+                            resultado["motivo"] = (f"{faltan}. {resultado.get('motivo', '')}".strip()
+                                                   if self.sistema == "mame" or probar
+                                                   else f"{faltan}. Usa «Reparar piezas…».")
                 except (ValueError, OSError) as error:
                     resultado = {"ruta": str(ruta), "estado": "sin_probar", "motivo": str(error)}
                 self.eventos.put((i, marca, resultado, numero, len(ids), probar))
@@ -281,6 +304,13 @@ class PanelDiagnostico(tk.Toplevel):
             self.trabajando = False
             if self.winfo_exists():
                 self.recibir()
+                self.contar()
+                if self.probados:
+                    try:
+                        guardar_pruebas(self.raiz, self.probados)
+                    except OSError:
+                        pass
+                    self.probados = {}
                 prefijo = "Detenido" if self.cancelar.is_set() else "Listo"
                 self.avance.set(f"{prefijo} · {self.avance.get()}")
 
@@ -298,6 +328,7 @@ class PanelDiagnostico(tk.Toplevel):
                     else:
                         res = {"estado": "sin_probar", "motivo": "El archivo cambió durante la revisión."}
                 self.resultados[i] = res
+                self.probados[ruta] = res
                 fila = self.fila(i)
                 if self.tabla.exists(str(i)):
                     if self.visible(fila):
@@ -322,6 +353,65 @@ class PanelDiagnostico(tk.Toplevel):
                 guardar_informe(destino, self.juegos, self.nombres, self.resultados)
             except OSError as error:
                 messagebox.showerror(self.title(), str(error), parent=self)
+
+    def apartar_no_arrancan(self):
+        if self.gestor.ocupado or self.trabajando:
+            return
+        elegidos = [int(i) for i in self.tabla.selection()] or range(len(self.juegos))
+        ids = [i for i in elegidos if self.resultados.get(i, {}).get("estado") == "falla"]
+        if not ids:
+            messagebox.showinfo(self.title(), "No hay juegos marcados como «No arranca». Primero usa «Probar lista»."
+                                "\n\nSi alguno se puede reparar, usa antes «Reparar piezas…» y vuelve a probarlo.",
+                                parent=self)
+            return
+        casos = []
+        for i in ids:
+            ruta = self.juegos[i]
+            try:
+                marca = marca_archivo(ruta)
+            except OSError:
+                continue
+            casos.append(JuegoNoArranca(ruta, self.nombres.get(ruta, ruta.stem),
+                                        self.resultados[i].get("motivo", ""), marca))
+        lista = "\n".join(f"• {c.nombre} ({c.ruta.name})" for c in casos[:10])
+        if len(casos) > 10:
+            lista += f"\n… y {len(casos) - 10} más."
+        if not messagebox.askyesno(
+                "Apartar los que no arrancan",
+                f"¿Mover {len(casos)} juego(s) que no arrancan a roms/{CARPETA_SIN_FUNCIONAR}/{self.sistema}?\n\n{lista}\n\n"
+                "Saldrán del menú de RetroBat. Se deja un informe en TXT con el nombre del juego y su archivo para "
+                "buscarlo. Los que otros juegos necesitan como pieza se quedan en su lugar.", parent=self):
+            return
+
+        def trabajar(informar):
+            try:
+                catalogo = self.cargar_catalogo(informar)
+            except ValueError:
+                catalogo = None
+            return apartar_no_arrancan(self.raiz, self.sistema, casos, catalogo,
+                                       nombre_sistema=NOMBRES_SISTEMA[self.sistema])
+
+        def terminar(resultado):
+            movidos, informe = resultado
+            if self.winfo_exists():
+                retirados = set(movidos)
+                anteriores = {ruta: self.resultados.get(i) for i, ruta in enumerate(self.juegos)}
+                self.juegos = [ruta for ruta in self.juegos if ruta not in retirados]
+                self.resultados = {i: anteriores[ruta] for i, ruta in enumerate(self.juegos) if anteriores.get(ruta)}
+                self.filtrar()
+                self.avance.set(f"{len(movidos)} juegos apartados · informe en {informe}")
+            self.gestor.cargar_sistemas()
+            padre = self if self.winfo_exists() else self.gestor
+            if messagebox.askyesno("Juegos que no arrancan",
+                                   f"{len(movidos)} de {len(casos)} juegos se apartaron.\n\nInforme: {informe}\n\n"
+                                   "¿Abrir el informe?", parent=padre):
+                try:
+                    os.startfile(informe)
+                except OSError:
+                    pass
+
+        self.gestor.ejecutar(trabajar, terminar, "Apartando juegos que no arrancan…", con_progreso=True,
+                             padre_dialogos=self)
 
     def revisar_apartado(self, rutas, catalogo, informar):
         informar(0, None, "Verificando qué juegos siguen incompletos…")

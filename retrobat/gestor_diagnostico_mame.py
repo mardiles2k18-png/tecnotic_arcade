@@ -111,7 +111,30 @@ def _ejecutar(comando, temporal, *, registro=None, entorno=None):
     return codigo, texto
 
 
-def _probar_libretro(raiz, rom, ejecutable, nucleo, temporal):
+def interpretar_nucleo(codigo, registro, juego):
+    """Lee el registro de RetroArch con núcleos como FinalBurn Neo o Flycast, que reciben la ruta del archivo."""
+    faltan = re.findall(r"name (\S+) and CRC \S+ is required", registro)
+    faltan += [m for m in re.findall(r"(?:ROM|file)\s+(\S+)\s+(?:is )?(?:missing|not found)", registro, re.I)]
+    errores = [l.strip() for l in registro.splitlines() if re.search(r"\[libretro ERROR\]|Failed to load|failed to load", l)]
+    tiempo = re.search(r"Content ran for a total of:\s*(\d+) hours?,\s*(\d+) minutes?,\s*(\d+) seconds?", registro, re.I)
+    corrio = bool(tiempo and any(int(v) for v in tiempo.groups()))
+    if faltan:
+        return ("falla", "Faltan archivos del juego: " + ", ".join(dict.fromkeys(faltan)),
+                "\n".join(errores[-12:])[:2400], [])
+    if re.search(r"Romset is unknown|unknown romset|not supported by this core", registro, re.I):
+        return "falla", "El emulador no reconoce este juego (nombre o versión distinta).", "\n".join(errores[-6:]), []
+    if codigo == 0 and corrio and not errores:
+        return "arranca", "El emulador abrió y ejecutó el juego durante la prueba breve.", tiempo[0], []
+    if codigo == 0 and corrio and re.search(r"Driver successfully started", registro):
+        return "arranca", "El emulador abrió y ejecutó el juego durante la prueba breve.", tiempo[0], []
+    if codigo is None:
+        return "sin_probar", "La prueba agotó su tiempo sin confirmar el arranque.", "", []
+    if errores or codigo not in (0, None):
+        return "falla", "El emulador no pudo abrir el juego.", "\n".join(errores[-6:])[:2400], []
+    return "sin_probar", "El emulador terminó sin confirmar el arranque.", "", []
+
+
+def _probar_libretro(raiz, rom, ejecutable, nucleo, temporal, *, ruta_completa=False):
     # RetroArch puede escribir junto al ejecutable y sus DLL aun con --config.
     # La copia temporal arranca con sus propios directorios; las dependencias
     # de Windows del frontend se resuelven desde la instalación por PATH.
@@ -130,18 +153,18 @@ def _probar_libretro(raiz, rom, ejecutable, nucleo, temporal):
         "video_driver": "gdi", "audio_driver": "null", "audio_enable": "false",
         "video_windowed_fullscreen": "false", "menu_driver": "rgui",
         "video_window_opacity": "0", "pause_nonactive": "false",
-        "system_directory": temporal, "savefile_directory": temporal,
+        "system_directory": raiz / "bios" if ruta_completa else temporal, "savefile_directory": temporal,
         "savestate_directory": temporal, "rgui_config_directory": temporal,
         "input_remapping_directory": temporal, "libretro_info_path": ejecutable.parent / "info",
         "playlist_directory": temporal, "core_options_path": temporal / "opciones.cfg",
     }
     cfg.write_text("\n".join(f'{k} = "{v}"' for k, v in opciones.items()), encoding="utf-8")
     # El MAME actual de RetroBat recibe este argumento como una cadena, no como un shell.
-    contenido = f'{rom.stem} -rp "{raiz / "bios"};{rom.parent}"'
+    contenido = str(rom) if ruta_completa else f'{rom.stem} -rp "{raiz / "bios"};{rom.parent}"'
     comando = [str(frontend), "-c", str(cfg), "--log-file", str(registro), "-v",
                "--max-frames", "180", "-L", str(nucleo), contenido]
     codigo, texto = _ejecutar(comando, temporal, registro=registro, entorno=env)
-    return interpretar_libretro(codigo, texto, rom.stem)
+    return (interpretar_nucleo if ruta_completa else interpretar_libretro)(codigo, texto, rom.stem)
 
 
 def _diagnosticar_standalone(raiz, rom, ejecutable, probar, temporal):
@@ -283,6 +306,44 @@ def diagnosticar(raiz: Path, rom: Path, *, probar: bool = False) -> dict:
         if auto_zip and estado == "falla":
             motivo = "Falló en el núcleo probado. RetroBat podría elegir otro para este ZIP. " + motivo
             estado = "sin_probar"
+        return _resultado(rom, estado, motivo, motor, evidencia, deps)
+    except BadZipFile:
+        return _resultado(rom, "falla", "El ZIP está truncado o su índice es ilegible.", motor)
+    except (OSError, ValueError, ET.ParseError) as error:
+        return _resultado(rom, "sin_probar", "No se pudo completar la prueba.", motor, str(error))
+
+
+def diagnosticar_sistema(raiz: Path, sistema: str, rom: Path, *, probar: bool = True) -> dict:
+    """Prueba el arranque de un juego arcade con el emulador que RetroBat usa para su sistema."""
+    if sistema == "mame":
+        return diagnosticar(raiz, rom, probar=probar)
+    raiz = Path(raiz).resolve()
+    rom = Path(rom).resolve()
+    if not rom.is_relative_to(raiz / "roms" / sistema) or rom.suffix.lower() not in (".zip", ".7z"):
+        return _resultado(rom, "sin_probar", "Selecciona un archivo .zip o .7z del sistema.")
+    motor = ""
+    try:
+        if not rom.is_file():
+            return _resultado(rom, "falla", "El archivo seleccionado ya no existe.")
+        error = _comprobar_archivo(rom)
+        if error:
+            return _resultado(rom, "falla", error)
+        sel = seleccion_sistema(raiz, sistema, ajustes_retrobat(raiz), rom.name)
+        if not sel:
+            return _resultado(rom, "sin_probar", "RetroBat no declara el emulador de este sistema.")
+        motor = sel.descripcion
+        if sel.emulador.casefold() != "libretro" or not sel.nucleo:
+            return _resultado(rom, "sin_probar", f"La prueba de arranque aún no cubre {sel.emulador}.", motor)
+        exe = _carpeta_motor(raiz, "retroarch", familia_emuladores(raiz)) / "retroarch.exe"
+        core = exe.parent / "cores" / f"{sel.nucleo}_libretro.dll"
+        if not exe.is_file() or not core.is_file():
+            return _resultado(rom, "falla", f"Falta RetroArch o el núcleo {sel.nucleo} configurado.", motor)
+        mame = sel.nucleo == "mame"
+        if mame and (not NOMBRE_SET.fullmatch(rom.stem) or ";" in str(rom.parent) or ";" in str(raiz)):
+            return _resultado(rom, "sin_probar", "La ruta o el nombre no permiten identificar un conjunto MAME único.", motor)
+        with TemporaryDirectory(prefix="tecnotics-arcade-") as ubicacion:
+            estado, motivo, evidencia, deps = _probar_libretro(raiz, rom, exe, core, Path(ubicacion),
+                                                               ruta_completa=not mame)
         return _resultado(rom, estado, motivo, motor, evidencia, deps)
     except BadZipFile:
         return _resultado(rom, "falla", "El ZIP está truncado o su índice es ilegible.", motor)

@@ -132,3 +132,146 @@ def apartar_sin_funcionar(raiz, sistema, casos, catalogo):
                 destino.rename(ruta)
         raise
     return [ruta for ruta, _ in movidos], informe
+
+
+# --- Juegos que no arrancan en la prueba real -------------------------------------------------
+
+ARCHIVO_TXT = "Juegos que no arrancan.txt"
+
+
+@dataclass(frozen=True)
+class JuegoNoArranca:
+    ruta: Path
+    nombre: str
+    motivo: str
+    marca: tuple
+
+
+def registro_gestor(raiz, nombre):
+    return Path(raiz) / "user" / "tecnotics-gestor" / nombre
+
+
+def _equipo():
+    import platform
+    return platform.node() or os.environ.get("COMPUTERNAME", "")
+
+
+def _escribir_json(destino, datos):
+    import json
+    import tempfile
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=destino.parent, prefix=destino.stem + "-",
+                                     suffix=".tmp", delete=False) as temporal:
+        json.dump(datos, temporal, ensure_ascii=False, indent=2)
+    Path(temporal.name).replace(destino)
+
+
+def _leer_json(origen, vacio):
+    import json
+    try:
+        datos = json.loads(Path(origen).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return vacio
+    return datos if isinstance(datos, type(vacio)) else vacio
+
+
+def leer_pruebas(raiz):
+    """Resultados de arranque guardados dentro de RetroBat: {ruta relativa: datos}."""
+    return _leer_json(registro_gestor(raiz, "diagnostico-arcade.json"), {})
+
+
+def guardar_pruebas(raiz, resultados):
+    """Agrega o actualiza resultados {Path: dict}. Guarda tamaño y fecha para saber si el archivo cambió."""
+    raiz = Path(raiz)
+    datos = leer_pruebas(raiz)
+    ahora = datetime.now().isoformat(timespec="seconds")
+    for ruta, resultado in resultados.items():
+        try:
+            info = Path(ruta).stat()
+            clave = Path(ruta).relative_to(raiz).as_posix()
+        except (OSError, ValueError):
+            continue
+        datos[clave] = {"estado": resultado.get("estado", ""), "motivo": resultado.get("motivo", ""),
+                        "motor": resultado.get("motor", ""), "evidencia": str(resultado.get("evidencia", ""))[:600],
+                        "tamano": info.st_size, "modificado": info.st_mtime_ns, "fecha": ahora, "equipo": _equipo()}
+    _escribir_json(registro_gestor(raiz, "diagnostico-arcade.json"), datos)
+
+
+def prueba_guardada(raiz, ruta, datos=None):
+    """Devuelve el resultado guardado si el archivo no cambió desde la prueba."""
+    datos = leer_pruebas(raiz) if datos is None else datos
+    try:
+        previo = datos.get(Path(ruta).relative_to(raiz).as_posix())
+        info = Path(ruta).stat()
+    except (OSError, ValueError):
+        return None
+    if isinstance(previo, dict) and previo.get("tamano") == info.st_size and previo.get("modificado") == info.st_mtime_ns:
+        return {k: previo.get(k, "") for k in ("estado", "motivo", "motor", "evidencia")}
+    return None
+
+
+def apartar_no_arrancan(raiz, sistema, casos, catalogo=None, *, nombre_sistema=None):
+    """Mueve a roms/Sin funcionar/<sistema> los juegos que no arrancaron y deja un informe TXT y un registro.
+
+    No mueve archivos que otros juegos usan como piezas (juego padre, BIOS) ni los que tienen discos asociados.
+    """
+    from gestor_categorias import retrobat_abierto
+
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de mover los juegos que no arrancan.")
+    raiz = Path(raiz).resolve(strict=True)
+    base = _carpeta_sistema(raiz, sistema)
+    dependientes = _dependientes(base, catalogo) if catalogo else {}
+    destino_sistema = _carpeta_local(raiz / "roms", (CARPETA_SIN_FUNCIONAR, sistema), crear=True)
+    fecha = datetime.now()
+    filas, movidos = [], []
+    for caso in casos:
+        ruta = Path(caso.ruta)
+        destino = None
+        try:
+            relativo = ruta.relative_to(base)
+            otros = sorted(set(dependientes.get(ruta.stem.casefold(), ())) - {ruta.stem.casefold()})
+            if otros:
+                estado = f"Se quedó en su lugar: otros juegos usan sus piezas ({', '.join(otros[:6])})."
+            elif discos_mame(ruta):
+                estado = "Se quedó en su lugar: tiene imágenes de disco asociadas."
+            elif not ruta.is_file() or marca_archivo(ruta) != caso.marca:
+                estado = "No se movió: el archivo cambió o ya no está desde la prueba."
+            else:
+                destino = destino_sistema / relativo
+                _carpeta_local(destino_sistema, relativo.parent.parts, crear=True)
+                if destino.exists() or destino.is_symlink():
+                    raise FileExistsError("ya existe una copia en «Sin funcionar».")
+                ruta.rename(destino)
+                movidos.append(ruta)
+                estado = "Apartado"
+        except (OSError, ValueError) as error:
+            estado, destino = f"No se movió: {error}", None
+        filas.append({"juego": caso.nombre, "archivo": ruta.name, "motivo": caso.motivo, "estado": estado,
+                      "origen": ruta.relative_to(raiz).as_posix() if ruta.is_relative_to(raiz) else str(ruta),
+                      "destino": destino.relative_to(raiz).as_posix() if estado == "Apartado" else ""})
+
+    titulo = nombre_sistema or sistema
+    texto = [f"=== {fecha:%d-%m-%Y %H:%M} · {titulo} · equipo {_equipo()} ===",
+             f"Apartados: {len(movidos)} de {len(filas)}. Busca cada juego por su nombre o por el archivo.", ""]
+    for fila in filas:
+        texto += [f"Juego:   {fila['juego']}", f"Archivo: {fila['archivo']}", f"Motivo:  {fila['motivo']}",
+                  f"Estado:  {fila['estado']}"]
+        if fila["destino"]:
+            texto.append(f"Ahora en: {fila['destino']}")
+        texto.append("")
+    informe = destino_sistema / ARCHIVO_TXT
+    nuevo = not informe.exists()
+    with informe.open("a", encoding="utf-8-sig" if nuevo else "utf-8") as archivo:
+        if nuevo:
+            archivo.write(f"Juegos de {titulo} que no arrancaron en la prueba del Gestor Arcade Tecnoticis.\n"
+                          "Para volver a usarlos, consigue una versión correcta y cópiala en roms/"
+                          f"{sistema}.\n\n")
+        archivo.write("\n".join(texto) + "\n")
+
+    registro = registro_gestor(raiz, "sin-funcionar.json")
+    historial = _leer_json(registro, [])
+    historial += [{"fecha": fecha.isoformat(timespec="seconds"), "equipo": _equipo(), "sistema": sistema, **fila}
+                  for fila in filas]
+    _escribir_json(registro, historial)
+    return movidos, informe
