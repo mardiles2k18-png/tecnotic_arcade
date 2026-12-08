@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-07 — Claude · Gestor 81: duplicados que siguen al disco
+- Pedido de Mauricio: las marcas de duplicados hechas en otro PC no se veían en este y los juegos repetidos seguían en RetroBat. Quiere doble clic para dejar una copia y una lista «Fuera del sistema» con opción de volver a ingresar.
+- Hecho: módulo `retrobat/gestor_duplicados_registro.py`. Las decisiones se guardan en `user/tecnotics-gestor/duplicados.json` dentro del RetroBat (rutas relativas, historial con equipo y fecha). Doble clic oculta las otras copias del grupo en sus `gamelist.xml` (los archivos no se mueven) y fija `ShowHiddenGames=false`. Vista nueva «Fuera del sistema por selección» con «Volver a ingresar». Las marcas locales de versiones anteriores se pasan al registro al abrir; lo ya oculto en los gamelist cuenta como fuera.
+- Verificado: GitHub compiló y publicó la 81 (huella comprobada), acceso «Gestor Arcade Tecnoticis 81» en el Escritorio. 13 pruebas de duplicados (una nueva simula doble clic, otro PC y reingreso). Las 10 de música fallan como siempre por el FFmpeg local. Commit `49d59a3` en `codex/gestor-arcade-33` y `claude/duplicados-retrobat`.
+- Pendiente: las marcas hechas en el otro PC con el Gestor 80 quedaron en las preferencias de ese PC; se recuperan solas si se abre la ventana de duplicados con la 81 en ese PC.
+
 ## 2026-12-07 — Codex · Cierre con el Gestor 80
 - Entregado: el botón de apartado está en Diagnóstico arcade y el cuadro de resultados reserva espacio para sus botones. Pasaron las pruebas del Gestor, se publicó la 80 y quedó verificada la actualización desde la 79 y su acceso del Escritorio.
 - Para retomar: usar el Gestor 80 para verificar el apartado desde la lista real de MAME. Ace Driver tiene una pieza de dispositivo faltante y Rival Schools tiene dos archivos faltantes de su propio ZIP. La revisión de las capturas no movió estos juegos.
