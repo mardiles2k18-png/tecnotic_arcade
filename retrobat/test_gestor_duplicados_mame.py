@@ -315,8 +315,96 @@ class PruebasRepetidosMame(unittest.TestCase):
         vista_decididos.invoke()
         padre, = tabla.get_children()
         bien, _, otra = tabla.get_children(padre)
-        self.assertEqual(tabla.set(bien, "conservar"), "☑")
-        self.assertEqual(tabla.set(otra, "conservar"), "☐")
+        # Lo guardado dentro de RetroBat manda sobre marcas antiguas que quedaron solo en un PC.
+        self.assertEqual(tabla.set(bien, "conservar"), "☐")
+        self.assertEqual(tabla.set(bien, "decision"), "Fuera del sistema")
+        self.assertEqual(tabla.set(otra, "conservar"), "☑")
+
+    def test_doble_clic_deja_una_copia_y_la_decision_viaja_con_retrobat(self):
+        import json
+        import runpy
+        import tkinter as tk
+        from tkinter import ttk
+        from unittest.mock import patch
+        import xml.etree.ElementTree as ET
+
+        gestor = runpy.run_path(str(Path(__file__).with_name("gestor-retrobat.pyw")))["Gestor"]
+        try:
+            app = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(str(error))
+        app.withdraw()
+        self.addCleanup(app.destroy)
+        app.ocupado = False
+        app.diagnosticos_mame = {}
+        app.preferencias = self.raiz / "pc-oficina.json"
+        app.ejecutar = lambda tarea, fin, *_, con_progreso=False, **__: fin(
+            tarea(lambda *_: None) if con_progreso else tarea())
+        mame = self.entrada("mame", "1941.zip")
+        cps = self.entrada("cps1", "1941.zip")
+        otro = Grupo("19xx", "Nombre", (self.entrada("mame", "19xx.zip"), self.entrada("cps2", "19xx.zip")))
+        grupos = [Grupo("1941", "Nombre", (mame, cps)), otro]
+
+        def controles(padre):
+            for hijo in padre.winfo_children():
+                yield hijo
+                yield from controles(hijo)
+
+        def abrir():
+            for hijo in app.winfo_children():
+                hijo.destroy()
+            gestor.gestionar_duplicados(app, self.raiz, grupos)
+            todos = list(controles(app))
+            tabla = next(x for x in todos if isinstance(x, ttk.Treeview))
+            vistas = {x["value"]: x for x in todos if isinstance(x, ttk.Radiobutton)}
+            return tabla, vistas, todos
+
+        tabla, vistas, _ = abrir()
+        app.deiconify()
+        app.geometry("1300x700")
+        app.update()
+        padre = next(f for f in tabla.get_children() if tabla.item(f, "text") == "1941")
+        fila_mame = next(f for f in tabla.get_children(padre) if tabla.set(f, "sistema") == "mame")
+        tabla.see(fila_mame)
+        app.update()
+        x, y, _, alto = tabla.bbox(fila_mame, "#3")
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            for momento in (1000, 1100):  # Tk arma el doble clic con dos pulsaciones seguidas
+                tabla.event_generate("<ButtonPress-1>", x=x + 5, y=y + alto // 2, time=momento)
+                tabla.event_generate("<ButtonRelease-1>", x=x + 5, y=y + alto // 2, time=momento + 10)
+            app.update()
+        self.assertEqual(ET.parse(cps.sistema.carpeta / "gamelist.xml").findtext("game/hidden"), "true")
+        self.assertTrue(mame.ruta.exists() and cps.ruta.exists())
+        ajustes = (self.raiz / "emulationstation/.emulationstation/es_settings.cfg").read_text(encoding="utf-8")
+        self.assertIn('name="ShowHiddenGames" value="false"', ajustes)
+        self.assertEqual([tabla.item(f, "text") for f in tabla.get_children()], ["19xx"])
+        registro = json.loads((self.raiz / "user/tecnotics-gestor/duplicados.json").read_text(encoding="utf-8"))
+        self.assertEqual(registro["conservar"], ["roms/mame/1941.zip"])
+        self.assertEqual(registro["fuera"], ["roms/cps1/1941.zip"])
+
+        # Otro PC: sin preferencias locales, la decisión se lee desde el propio RetroBat.
+        app.preferencias = self.raiz / "pc-trabajo.json"
+        tabla, vistas, todos = abrir()
+        self.assertEqual([tabla.item(f, "text") for f in tabla.get_children()], ["19xx"])
+        vistas["fuera"].invoke()
+        padre, = tabla.get_children()
+        fila, = tabla.get_children(padre)
+        self.assertEqual(tabla.set(fila, "sistema"), "cps1")
+        self.assertEqual(tabla.set(fila, "decision"), "Fuera del sistema")
+        reingresar = next(x for x in todos if isinstance(x, ttk.Button) and x["text"] == "Volver a ingresar")
+        tabla.focus(fila)
+        tabla.selection_set(fila)
+        app.update()
+        self.assertFalse(reingresar.instate(["disabled"]))
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            reingresar.invoke()
+        self.assertEqual(ET.parse(cps.sistema.carpeta / "gamelist.xml").findtext("game/hidden"), "false")
+        self.assertFalse(tabla.get_children())
+        registro = json.loads((self.raiz / "user/tecnotics-gestor/duplicados.json").read_text(encoding="utf-8"))
+        self.assertEqual(registro["fuera"], [])
+        self.assertEqual(sorted(registro["conservar"]), ["roms/cps1/1941.zip", "roms/mame/1941.zip"])
+        self.assertEqual([paso["accion"] for paso in registro["historial"]],
+                         ["fuera del sistema", "volver a ingresar"])
 
     def test_una_auditoria_somera_no_borra_un_arranque_del_mismo_motor(self):
         entrada = self.entrada("mame", "juego.zip")

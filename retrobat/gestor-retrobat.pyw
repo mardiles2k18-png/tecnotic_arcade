@@ -1473,8 +1473,8 @@ class Gestor(tk.Tk):
         self.operar(revisar)
 
     def gestionar_duplicados(self, raiz, grupos):
-        from gestor_biblioteca import aplicar_visibilidad_duplicados
         from gestor_diagnostico_mame import diagnosticar
+        import gestor_duplicados_registro as registro_dup
 
         raiz = raiz.resolve()
         ventana = tk.Toplevel(self)
@@ -1485,13 +1485,14 @@ class Gestor(tk.Tk):
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Al marcar una copia, el grupo pasa a «Decididos». Abre esa lista para cambiar las marcas o aplicar "
-                 "la selección del grupo. En grupos con MAME, las copias sin marcar se ocultan sin retirar sus archivos.",
+            text="Doble clic sobre la copia que quieres dejar: queda en RetroBat y las demás del grupo pasan a "
+                 "«Fuera del sistema» (se ocultan del menú, sus archivos siguen en el disco). Desde esa lista puedes "
+                 "volver a ingresarlas. Las decisiones se guardan dentro de este RetroBat, así siguen en cualquier PC.",
         ).pack(fill="x")
         opciones_vista = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         opciones_vista.pack(fill="x")
         vista = tk.StringVar(ventana, value="pendientes")
-        titulos_vista = {clave: tk.StringVar(ventana) for clave in ("pendientes", "decididos")}
+        titulos_vista = {clave: tk.StringVar(ventana) for clave in ("pendientes", "decididos", "fuera")}
         for clave, titulo in titulos_vista.items():
             ttk.Radiobutton(opciones_vista, textvariable=titulo, value=clave, variable=vista).pack(side="left", padx=(0, 14))
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
@@ -1530,6 +1531,7 @@ class Gestor(tk.Tk):
         por_fila, por_grupo = {}, {}
         recomendaciones = {}
         tabla.tag_configure("no retirar", foreground="#a31424")
+        tabla.tag_configure("fuera del sistema", foreground="#6B6B6B")
         rutas_protegidas = {
             entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
             for entrada in grupo.entradas
@@ -1550,26 +1552,48 @@ class Gestor(tk.Tk):
             claves = {ruta for ruta in guardadas if isinstance(ruta, str)} if isinstance(guardadas, list) else set()
             return actuales, claves
 
-        _, claves_guardadas = preferencias_duplicados()
-        marcadas = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in claves_guardadas}
+        _, claves_locales = preferencias_duplicados()
+        registro = registro_dup.leer_registro(raiz)
+        if claves_locales - registro["conservar"] - registro["fuera"]:
+            # Marcas de versiones anteriores, guardadas solo en este PC: pasan al registro del disco.
+            try:
+                registro_dup.guardar_registro(raiz, registro["conservar"] | (claves_locales - registro["fuera"]),
+                                              registro["fuera"], "marcas traídas de este PC",
+                                              claves_locales - registro["conservar"] - registro["fuera"])
+                registro = registro_dup.leer_registro(raiz)
+            except OSError:
+                registro["conservar"] |= claves_locales - registro["fuera"]
+        marcadas = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in registro["conservar"]}
+        fuera = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in registro["fuera"]}
+        # Lo que ya se ocultó con una versión anterior del Gestor también cuenta como fuera del sistema.
+        fuera |= registro_dup.ocultas_en_catalogos(grupos) - marcadas
 
         def seleccion_grupo(grupo):
             return frozenset(e.ruta for e in grupo.entradas if e.ruta in marcadas)
 
+        def decidido(grupo):
+            return bool(seleccion_grupo(grupo)) or any(e.ruta in fuera for e in grupo.entradas)
+
         def guardar_marcas(grupo, nuevas):
             seleccion_anterior = seleccion_grupo(grupo)
-            preferencias, claves = preferencias_duplicados()
+            decidido_antes = decidido(grupo)
+            actual = registro_dup.leer_registro(raiz)
+            claves = actual["conservar"]
             claves.difference_update(clave_entrada(ruta) for ruta in seleccion_anterior - nuevas)
             claves.update(clave_entrada(ruta) for ruta in nuevas - seleccion_anterior)
-            preferencias[instalacion] = sorted(claves)
             try:
-                gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {clave_preferencia: preferencias})
+                registro_dup.guardar_registro(raiz, claves, actual["fuera"])
+                preferencias, locales = preferencias_duplicados()
+                if instalacion in preferencias:
+                    # El registro del disco reemplaza a las marcas que antes quedaban solo en este PC.
+                    del preferencias[instalacion]
+                    gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {clave_preferencia: preferencias})
             except OSError as error:
                 messagebox.showerror("Guardar versiones", f"No se pudo guardar la elección.\n\n{error}", parent=ventana)
                 return
             marcadas.difference_update(seleccion_anterior)
             marcadas.update(nuevas)
-            if bool(seleccion_anterior) == bool(nuevas):
+            if decidido_antes == decidido(grupo):
                 actualizar_decisiones()
             else:
                 fase_duplicados.set("Elección guardada en Decididos." if nuevas else "Grupo devuelto a Pendientes.")
@@ -1603,6 +1627,9 @@ class Gestor(tk.Tk):
                 elif grupo == grupo_activo and motivo_proteccion:
                     decision = "No retirar"
                     motivo = motivo_proteccion
+                if entrada.ruta in fuera:
+                    decision = "Fuera del sistema"
+                    motivo = "Oculta por selección. Usa «Volver a ingresar» para recuperarla."
                 tabla.set(item, "motivo", motivo)
                 tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
@@ -1614,15 +1641,20 @@ class Gestor(tk.Tk):
             actual = grupo_seleccionado()
             padres_anteriores = list(por_grupo.values())
             indice_anterior = padres_anteriores.index(actual) if actual in padres_anteriores else 0
-            mostrar_decididos = vista.get() == "decididos"
-            decididos = {grupo for grupo in grupos if seleccion_grupo(grupo)}
+            modo = vista.get()
+            decididos = {grupo for grupo in grupos if decidido(grupo)}
+            con_fuera = [grupo for grupo in grupos if any(e.ruta in fuera for e in grupo.entradas)]
             titulos_vista["pendientes"].set(f"Pendientes ({len(grupos) - len(decididos)})")
             titulos_vista["decididos"].set(f"Decididos ({len(decididos)})")
+            titulos_vista["fuera"].set(f"Fuera del sistema por selección ({sum(1 for g in grupos for e in g.entradas if e.ruta in fuera)})")
             tabla.delete(*tabla.get_children())
             por_fila.clear()
             por_grupo.clear()
             for grupo in grupos:
-                if (grupo in decididos) != mostrar_decididos:
+                if modo == "fuera":
+                    if grupo not in con_fuera:
+                        continue
+                elif (grupo in decididos) != (modo == "decididos"):
                     continue
                 coincidencias = (grupo.nombre, *(entrada.ruta.stem for entrada in grupo.entradas),
                                  *(entrada.sistema.nombre for entrada in grupo.entradas))
@@ -1632,6 +1664,8 @@ class Gestor(tk.Tk):
                                      values=("", "", "", "", "", grupo.evidencia, f"{len(grupo.entradas)} copias", ""))
                 por_grupo[padre] = grupo
                 for entrada in grupo.entradas:
+                    if modo == "fuera" and entrada.ruta not in fuera:
+                        continue
                     item = tabla.insert(padre, "end", text=entrada.ruta.name, values=(
                         "", "", entrada.sistema.nombre, tamano_visible(entrada.bytes), "", "", str(entrada.ruta),
                         str(entrada.archivo) if entrada.archivo else "Destino no encontrado",
@@ -1666,6 +1700,59 @@ class Gestor(tk.Tk):
             alternar(tabla.focus())
             return "break"
 
+        def dejar_solo_esta(evento):
+            item = tabla.identify_row(evento.y)
+            if self.ocupado or item not in por_fila or tabla.identify_column(evento.x) == "#1":
+                return
+            entrada = por_fila[item]
+            if vista.get() == "fuera":
+                volver_a_ingresar([entrada])
+                return "break"
+            grupo = por_grupo[tabla.parent(item)]
+            if entrada.ruta not in fuera and seleccion_grupo(grupo) == {entrada.ruta} and all(
+                    e.ruta in fuera for e in grupo.entradas if e.ruta != entrada.ruta):
+                return "break"
+
+            def terminar(_):
+                rutas_grupo = {e.ruta for e in grupo.entradas}
+                marcadas.difference_update(rutas_grupo)
+                marcadas.add(entrada.ruta)
+                fuera.difference_update(rutas_grupo)
+                fuera.update(rutas_grupo - {entrada.ruta})
+                if ventana.winfo_exists():
+                    cargar_lista()
+                    fase_duplicados.set(
+                        f"«{grupo.nombre}»: queda {entrada.sistema.nombre} ({entrada.ruta.name}). "
+                        f"{len(rutas_grupo) - 1} copia(s) pasaron a «Fuera del sistema». Abre RetroBat de nuevo para verlo.")
+
+            ejecutar_en_ventana(lambda: registro_dup.sacar_del_sistema(raiz, grupo, {entrada.ruta}), terminar,
+                                f"Dejando {entrada.ruta.name} de {entrada.sistema.nombre} en RetroBat…")
+            return "break"
+
+        def volver_a_ingresar(entradas=None):
+            if self.ocupado:
+                return
+            if entradas is None:
+                item = tabla.focus()
+                if item in por_fila:
+                    entradas = [por_fila[item]] if por_fila[item].ruta in fuera else []
+                else:
+                    grupo = por_grupo.get(item)
+                    entradas = [e for e in grupo.entradas if e.ruta in fuera] if grupo else []
+            entradas = [e for e in entradas if e.ruta in fuera]
+            if not entradas:
+                return
+
+            def terminar(_):
+                fuera.difference_update(e.ruta for e in entradas)
+                marcadas.update(e.ruta for e in entradas)
+                if ventana.winfo_exists():
+                    cargar_lista()
+                    fase_duplicados.set(f"{len(entradas)} copia(s) volvieron a RetroBat. Abre RetroBat de nuevo para verlas.")
+
+            ejecutar_en_ventana(lambda: registro_dup.reingresar(raiz, entradas), terminar,
+                                "Volviendo a ingresar copias en RetroBat…")
+
         def marcar_sistema():
             item = tabla.focus()
             if not self.ocupado and item in por_fila:
@@ -1682,6 +1769,10 @@ class Gestor(tk.Tk):
             grupo = grupo_seleccionado()
             disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
             arcade_activo = disponible and not self.ocupado
+            item = tabla.focus()
+            hay_fuera = (por_fila[item].ruta in fuera if item in por_fila
+                         else bool(grupo) and any(e.ruta in fuera for e in grupo.entradas))
+            reingresar_boton.configure(state="normal" if hay_fuera and not self.ocupado else "disabled")
             probar.configure(state="normal" if arcade_activo else "disabled")
             revisar.configure(state="normal" if arcade_activo else "disabled")
             pendiente = seleccion_grupo(grupo) if disponible else plan_duplicados([grupo], marcadas)[1] if grupo else []
@@ -1764,9 +1855,16 @@ class Gestor(tk.Tk):
                                       f"Quedarán visibles en el menú:\n{nombres}\n\n"
                                       "Las demás copias del grupo se ocultarán. Sus archivos quedarán en el disco.",
                                       parent=ventana):
-                    ejecutar_en_ventana(lambda: aplicar_visibilidad_duplicados(raiz, grupo, visibles),
-                                        lambda _: fase_duplicados.set("Selección aplicada. Vuelve a abrir RetroBat para verla."),
-                                        "Guardando las versiones visibles…")
+                    def terminar_visibles(_):
+                        rutas_grupo = {e.ruta for e in grupo.entradas}
+                        fuera.difference_update(rutas_grupo)
+                        fuera.update(rutas_grupo - visibles)
+                        if ventana.winfo_exists():
+                            cargar_lista()
+                            fase_duplicados.set("Selección aplicada. Vuelve a abrir RetroBat para verla.")
+
+                    ejecutar_en_ventana(lambda: registro_dup.sacar_del_sistema(raiz, grupo, visibles),
+                                        terminar_visibles, "Guardando las versiones visibles…")
                 return
             conservar, retirar = plan_duplicados([grupo], marcadas)
             if not retirar:
@@ -1829,9 +1927,12 @@ class Gestor(tk.Tk):
         revisar.pack(side="left", padx=(0, 6))
         tabla.bind("<<TreeviewSelect>>", actualizar_decisiones)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
+        reingresar_boton = ttk.Button(acciones, text="Volver a ingresar", command=volver_a_ingresar, state="disabled")
+        reingresar_boton.pack(side="left", padx=(6, 0))
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")
         tabla.bind("<Button-1>", marcar_casilla)
         tabla.bind("<space>", marcar_con_teclado)
+        tabla.bind("<Double-1>", dejar_solo_esta)
         filtro.trace_add("write", cargar_lista)
         vista.trace_add("write", cargar_lista)
         cargar_lista()

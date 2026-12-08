@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 81.** En la ventana de duplicados, doble clic sobre una copia la deja en RetroBat y oculta del menú las demás del grupo, sin mover sus archivos. Esas copias aparecen en «Fuera del sistema por selección», con el botón «Volver a ingresar». Las decisiones se guardan en `user/tecnotics-gestor/duplicados.json` dentro de la propia instalación, con rutas relativas e historial, así siguen al cambiar de PC o de letra de disco. Al ocultar, el Gestor fija `ShowHiddenGames=false`. Las marcas guardadas solo en un PC con versiones anteriores pasan al registro al abrir la ventana, y lo ya oculto en los gamelist cuenta como fuera del sistema.
+
 **Gestor 80.** El botón «Apartar juegos sin funcionar» está disponible en la lista de Diagnóstico arcade. Revisa solo las filas seleccionadas y pide confirmación mostrando los juegos antes de moverlos. En el resultado de la reparación, la barra inferior conserva espacio para los botones al abrir o reducir la ventana.
 
 **Gestor 79.** Después de reparar piezas, «Apartar juegos sin funcionar» mueve los ZIP que siguen incompletos a `roms/Sin funcionar/<sistema>` y guarda un CSV con nombre, piezas faltantes y rutas. Conserva la estructura de subcarpetas. Deja en su lugar las ROM que pueden aportar piezas a otros juegos instalados o tienen discos asociados. El informe y las ROM ya apartadas se mantienen al repetir el proceso.
