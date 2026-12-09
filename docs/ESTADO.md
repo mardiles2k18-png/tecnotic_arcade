@@ -5,6 +5,7 @@
 
 ## En qué estamos
 
+- **Gestor 90 (09-12):** Configurar RetroBat → Pantalla de juegos → «Abrir los juegos de TeknoParrot a pantalla completa» (`teknoparrot.tp_fsmode = 1`). En E: ya aplicado; probados los 21 juegos. Siguen sin abrir Blade Arcus (copia no admitida, «Unsupported CRC»), Chaos Breaker y Street Fighter Zero 3. Falta que Mauricio pruebe los mandos juego por juego. [Portable 90](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-90-c4f8965)
 - **Gestor 89 (08-12):** Mandos → «Sega Model 2»: arregla que el mando no responda y elige palanca izquierda o cruceta en los juegos de pelea. Probado por Mauricio con Virtua Fighter 2. [Portable 89](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-89-662c88d)
 
 - **Gestor 88 (08-12):** Configurar RetroBat → «Pantalla de juegos» suma la casilla «Pausar el juego cuando otra ventana pasa delante» (`global.nopauseonlostfocus`). Quitada evita que un juego quede en negro y en pausa si hay una carpeta u otra ventana abierta. En este PC (E:) ya está quitada. [Portable 88](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-88-c416c2c)
