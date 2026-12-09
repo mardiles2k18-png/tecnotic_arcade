@@ -9,6 +9,77 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-09 — Claude · TeknoParrot: pantalla completa, mandos y juegos que no abren
+- Mauricio: los juegos de TeknoParrot no salían a pantalla completa, algunos no respondían al mando y otros no abrían.
+- Pantalla: `TeknoParrot.generator.cs` de RetroBat deja en ventana los juegos cuyo GameProfile viene «Windowed», salvo que exista `tp_fsmode`. Hecho en E: `teknoparrot.tp_fsmode = 1` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-tpfs.bak`). Probado lanzando los 21 con `emulatorLauncher` (la opción también se puede pasar como `-tp_fsmode 1` por línea de comandos): todos los que arrancan quedan a pantalla completa. Varios usan pantalla completa exclusiva a su resolución (BattleFantasia 1280x768, KOF MI y Daemon Bride 640x480): `GetSystemMetrics` cambia a esa medida.
+- King of Fighters 98 UM: el perfil tenía `GamePath` = `game.inf` (existe, así que RetroBat no lo corrige) y su GameProfile no trae `ExecutableName`. Puesto `launcher.exe`; ya arranca.
+- Crimzon Clover: era el único perfil en DirectInput con el mando genérico antiguo (`Gamepad`, GUID 6da371e0…). Pasado a XInput dispositivo 0 con palanca izquierda, A disparo, B fijar, X bomba, Back moneda y Start (respaldo `UserProfiles\CrimzonClover.xml.antes-xinput.bak`). Los demás ya estaban en XInput 0 con jugador 1 completo.
+- No arrancan: Blade Arcus («Unsupported CRC»: copia del juego no admitida por este TeknoParrot 1.0.0.2352), Chaos Breaker (queda `game.exe` vivo sin ventana) y Street Fighter Zero 3 (OpenParrotLoader sin `game.exe`); los dos últimos fallan también en ventana. Respaldo de todos los perfiles antes de los cambios: `user\tecnotics-gestor\teknoparrot-userprofiles-antes-pantalla`.
+- Gestor 90: casilla «Abrir los juegos de TeknoParrot a pantalla completa» en Configurar RetroBat → Pantalla de juegos (`gestor_pantalla_juegos.aplicar(..., teknoparrot_completa=)`; quita también los `tp_fsmode` por juego). 1 prueba nueva; suite 349 sin fallos nuevos (los 10 de FFmpeg). Commit `c4f8965`. GitHub compiló la 90 (verde), huella comprobada, el portable abre, lee `teknoparrot_completa: True` en E: y acceso «Gestor Arcade Tecnoticis 90» en el Escritorio (retirado el de la 89).
+- Pendiente: que Mauricio pruebe los mandos juego por juego; decidir si se actualiza TeknoParrot o se consiguen versiones admitidas de Blade Arcus, Chaos Breaker y Street Fighter Zero 3.
+- Cierre: turno libre. Se actualizó el mapa del código (`graphify update .`); la parte semántica de `/graphify --update` no se ejecutó (solo cambiaron bitácora y estado).
+
+## 2026-12-08 — Claude · ZiNc no aparecía en el menú
+- Mauricio copió 38 juegos ZiNc (Sony ZN: Tekken, Street Fighter EX, Soul Edge…) en `roms\zinc`, pero RetroBat no tiene un sistema `zinc`: esos juegos van en `psxarcade` («PSX Arcade»).
+- Hecho (solo en E:): se movió todo (zips, `gamelist.xml`, `images`, `videos`) a `roms\psxarcade`, que estaba vacía, y se borró `roms\zinc`. El emulador por defecto (`arcadeduck`) y `zinc` no están instalados, así que en `es_settings.cfg` quedó `psxarcade.emulator = libretro` y `psxarcade.core = mame` (respaldo `es_settings.cfg.antes-psxarcade.bak`). Probado con capturas: Tekken y Street Fighter EX arrancan.
+- Pendiente (Gestor, menor): `gestor_categorias.SISTEMAS_ARCADE` tiene `zinc` pero no `psxarcade`.
+
+## 2026-12-08 — Claude · Gestor 89: mandos de Sega Model 2
+- Mauricio: el mando no respondía en los juegos de Model 2; además prefiere moverse con la palanca izquierda.
+- Causa: con el 8BitDo Ultimate 2C (XInput, también listado en DirectInput) la configuración automática de RetroBat escribía el mando número 2 en `CFG/<juego>.input`; m2emulator, con XInput activo, lo tiene como 1.
+- Hecho: `retrobat/gestor_mandos_model2.py` + pestaña Mandos → «Sega Model 2». Activa `model2.m2_joystick_autoconfig = template` (plantillas de RetroBat, mando 1 y 2) y, con «palanca izquierda», cambia cruceta (`02 03 00 01`) por palanca (`06 07 04 05`) en vf2, fvipers, doa, lastbrnx y schamp; originales en `user/tecnotics-gestor/model2-plantillas-originales`. 3 pruebas nuevas. Aplicado en E: y Mauricio confirmó que juega Virtua Fighter 2 con la palanca. Commit `662c88d`. GitHub compiló la 89 (verde), huella comprobada, el portable abre y acceso «Gestor Arcade Tecnoticis 89» en el Escritorio (retirado el de la 88).
+- Nota: en `es_settings.cfg` de E: quedó también `model2.m2_forcep1index = 1` de la prueba; con plantillas no se usa.
+
+## 2026-12-08 — Claude · Sega Model 2: faltaba un archivo de DirectX
+- Mauricio agregó Sega Model 2 (30 juegos) y al lanzar salía «no se encontró d3dx9_42.dll» (`emulator_multicpu.exe`).
+- Causa: el emulador Model 2 necesita los componentes antiguos de DirectX 9 (junio 2010); Windows trae solo algunos (`D3DX9_43`).
+- Hecho: se instaló con el `DXSETUP.exe` oficial de Microsoft (firma válida) que ya estaba en `library\windows\Ultimate Marvel vs. Capcom 3\_CommonRedist\DirectX\Jun2010` (`/silent`, código 0). Ahora hay `D3DX9_40`–`43` en System32 y SysWOW64. Daytona USA abre y se ve (captura).
+- En otros PC ya lo cubre el Gestor: Configurar RetroBat → Complementos de Windows → «Instalar complementos…» baja el mismo `directx_Jun2010_redist.exe` de Microsoft y corre `DXSETUP /silent` (`gestor_juegos_windows.py`). No hace falta cambio.
+## 2026-12-08 — Claude · Juegos que quedaban en pausa al abrir
+- Mauricio: cada juego lanzado desde RetroBat quedaba en negro y en pausa.
+- Causa: RetroArch pausa el juego cuando su ventana pierde el foco (`pause_nonactive`), y una ventana del Explorador abierta («music») se lo quitaba. RetroBat reescribe ese valor en cada juego según la opción `nopauseonlostfocus` (código de `LibRetro.Generator.cs`), así que editar `retroarch.cfg` no basta.
+- Hecho (solo en este PC, E:\RetroBat): `<string name="global.nopauseonlostfocus" value="1" />` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-pausa.bak`). Probado lanzando `fhawk` y pasando el foco al Explorador: `pause_nonactive = "false"` y el juego siguió corriendo.
+- Gestor 88: casilla «Pausar el juego cuando otra ventana pasa delante» en Configurar RetroBat → Pantalla de juegos (`gestor_pantalla_juegos.aplicar(..., pausar=)`; quita también los `*.nopauseonlostfocus` por sistema). 1 prueba nueva; suite 345 sin fallos nuevos (los 10 de FFmpeg de siempre). Probado sobre copia de `es_settings.cfg` de E:. Commit `c416c2c`. GitHub compiló la 88 (verde), huella comprobada, el portable abre y acceso «Gestor Arcade Tecnoticis 88» en el Escritorio (retirado el de la 87).
+
+## 2026-12-08 — Claude · Gestor 87: ocultar del menú los que no arrancan
+- Mauricio: que RetroBat muestre solo los jugables, para que sus hijos no entren a juegos que no abren; en todos los sistemas.
+- Hecho: `retrobat/gestor_ocultar_no_arrancan.py` y dos botones en Diagnóstico arcade. Marca `hidden` en cada `gamelist.xml` según las pruebas guardadas, `ShowHiddenGames=false`, registro en `user/tecnotics-gestor/ocultos-no-arrancan.json`; si luego arranca, vuelve al menú; no toca lo ocultado por duplicados. 3 pruebas nuevas. En E: (solo lectura) afectaría a 18 de CPS-2; CPS-3 tiene 4 jugables y ningún fallo; los otros sistemas aún no tienen pruebas. Fallo local de categorías solo por RetroBat abierto. Commit `2430705`. GitHub compiló la 87 (verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 87» en el Escritorio.
+
+## 2026-12-08 — Claude · Gestor 86: principales que necesitan los jugables
+- Mauricio: en CPS-2 tiene 42 «Jugable» y 18 «No arranca», y «Apartar los que no arrancan» no movía los 18.
+- Causa: los 18 son las versiones principales (1944, armwar, sfa, vsav, xmvsf…) de versiones Phoenix que sí son jugables y toman archivos de ellas. El Gestor hacía bien en dejarlas, pero la ventana las seguía mostrando como «No arranca».
+- Hecho: estado «Necesario para un jugable» (`piezas_de_jugables` en `gestor_diagnostico_ui.py`), con el nombre de la versión que lo usa; «Apartar…» lo excluye. En `apartar_no_arrancan`, si el principal y todas sus versiones fallan, salen juntos. 2 pruebas nuevas; suite completa sin fallos nuevos (los 10 de FFmpeg de siempre; una de respaldos falló una vez por tiempo y pasó 3 de 3 sola). Commit `61704dd`. GitHub compiló la 86 (verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 86» en el Escritorio.
+
+## 2026-12-08 — Claude · Gestor 85: Colección arcade
+- Pedido de Mauricio: ver por sistema arcade cuántos juegos oficiales existen, cuáles tiene y cuáles faltan, con categorías; solo juegos oficiales jugables.
+- Hecho: `retrobat/gestor_coleccion_arcade.py` (cálculo e informe) y `gestor_coleccion_ui.py` (ventana), botón «Colección arcade…» en Biblioteca. Placa por `sourcefile` del -listxml de MAME (se guarda un índice propio en `complementos/coleccion`); FBNeo usa su DAT; categorías de catver.ini. Excluye bootleg, hack, prototipo, demo y lo que no es juego de salón; el «preliminary» de MAME solo aplica al sistema MAME. Archivos fuera de la lista se explican (por ejemplo `bbros.zip` en CPS-1 es de la placa Mitchell; `xtrmhnt2.zip` en NAOMI es de Atomiswave).
+- Números reales en E: (MAME 0.289): CPS-1 35 juegos (tienes 24), CPS-2 39 (tienes 32), CPS-3 6 (tienes 4), Neo Geo 144 (0), NAOMI 149 (38), NAOMI 2 23 (3), Atomiswave 28 (16), MAME 3289 (372), FBNeo 2564 (5).
+- Verificado: 3 pruebas nuevas; la ventana abre con E:. Una prueba de temas falló solo porque RetroBat estaba abierto en este PC (no corrige categorías con RetroBat abierto, como corresponde). Commit `145e7c8`. GitHub compiló y probó la 85 sin RetroBat abierto (todo en verde), huella comprobada y acceso «Gestor Arcade Tecnoticis 85» en el Escritorio.
+
+## 2026-12-08 — Claude · Gestor 84: marco decorativo e imagen estirada
+- Mauricio logró jugar JoJo's Venture (consiguió la versión arcade) y pidió quitar el marco decorativo para todos los sistemas y que los juegos llenen la pantalla.
+- Hecho: `retrobat/gestor_pantalla_juegos.py` y la sub-pestaña «Pantalla de juegos» en Configurar RetroBat. Casillas «Mostrar el marco decorativo» (`global.bezel=none`) y «Estirar la imagen» (`global.ratio=full`). Se quitan las elecciones por sistema o juego que mandarían sobre el global. RetroBat cerrado y respaldo de `es_settings.cfg`.
+- Verificado: pruebas nuevas (`test_gestor_pantalla_juegos.py`), la sub-pestaña lee bien E: (con marco, forma original). Commit `47ac94e`. GitHub publicó la 84 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 84» en el Escritorio. Falta que Mauricio guarde y lo vea en RetroBat.
+
+## 2026-12-07 — Claude · Gestor 83: FBNeo con nombre desconocido
+- Mauricio vio que «JoJo's Venture (US) [CP3000U0G - CAP-JJK0A0] [N.A.].zip» salía «Jugable», pero en RetroBat mostraba «Romset is unknown» en pantalla blanca.
+- Causa: FBNeo reconoce el juego por el nombre del archivo; si no lo conoce, muestra el aviso y RetroArch sigue corriendo con código 0. Ahora `interpretar_nucleo` exige «Romset name» y «Driver successfully started».
+- Ese ZIP no es una ROM arcade: es el CD de instalación de CPS-3 (.img/.ccd/.sub) con escaneos. No se puede reparar; hay que conseguir `jojou.zip` (y su versión principal `jojo.zip`).
+- Hecho: `identificar_set` y `pista_nombre` en `gestor_piezas.py` (reconoce el juego por los CRC del ZIP o explica el CD y sugiere la versión), botón «Corregir nombre del archivo…» (`renombrar_set`, conserva ficha y colecciones). Las pruebas guardadas por la 82 se repiten (`VERSION_PRUEBAS = 2`).
+- Verificado: CPS-3 real en E:: JoJo = No arranca; redearth, sfiii2 y sfiii3 = Jugable. 334 pruebas (fallan solo las 10 de música por el FFmpeg local). Commit `75b98aa`. GitHub publicó la 83 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 83» en el Escritorio.
+
+## 2026-12-07 — Claude · Gestor 82: Diagnóstico arcade con prueba real
+- Pedido de Mauricio: «Revisar lista» en CPS-1 solo decía «Archivos verificados». Quiere saber si cada juego abre, ver aparte los que no, repararlos si se puede y, si no, moverlos a `roms/Sin funcionar/<sistema>` con un informe TXT, y que quede registro en el RetroBat.
+- Hecho: `diagnosticar_sistema` en `gestor_diagnostico_mame.py` abre cada juego con el núcleo que RetroBat usa para su sistema (FBNeo en CPS/Neo Geo, Flycast en NAOMI/Atomiswave, MAME) y lee el registro de RetroArch (`interpretar_nucleo`). Estados «Jugable», «No arranca» y «Sin comprobar», con vistas y conteos. «Apartar los que no arrancan…» (`apartar_no_arrancan` en `gestor_sin_funcionar.py`) mueve los archivos, protege los que otros juegos usan como piezas y escribe `Juegos que no arrancan.txt`. Registros: `user/tecnotics-gestor/diagnostico-arcade.json` (las pruebas se recuperan al abrir, también en otro PC) y `sin-funcionar.json`.
+- Verificado: prueba real en E: con 1941, sf2 y willow de CPS-1 = Jugable; un ZIP de 1941 recortado = No arranca con los chips que faltan. Pruebas automáticas nuevas para la ventana, el apartado y el informe. Commit `8ee4a98`. GitHub publicó la 82 (huella comprobada) y quedó el acceso «Gestor Arcade Tecnoticis 82» en el Escritorio.
+- Pendiente: probar NAOMI y Atomiswave (Flycast) con juegos reales; la lectura de su registro es genérica.
+
+## 2026-12-07 — Claude · Gestor 81: duplicados que siguen al disco
+- Pedido de Mauricio: las marcas de duplicados hechas en otro PC no se veían en este y los juegos repetidos seguían en RetroBat. Quiere doble clic para dejar una copia y una lista «Fuera del sistema» con opción de volver a ingresar.
+- Hecho: módulo `retrobat/gestor_duplicados_registro.py`. Las decisiones se guardan en `user/tecnotics-gestor/duplicados.json` dentro del RetroBat (rutas relativas, historial con equipo y fecha). Doble clic oculta las otras copias del grupo en sus `gamelist.xml` (los archivos no se mueven) y fija `ShowHiddenGames=false`. Vista nueva «Fuera del sistema por selección» con «Volver a ingresar». Las marcas locales de versiones anteriores se pasan al registro al abrir; lo ya oculto en los gamelist cuenta como fuera.
+- Verificado: GitHub compiló y publicó la 81 (huella comprobada), acceso «Gestor Arcade Tecnoticis 81» en el Escritorio. 13 pruebas de duplicados (una nueva simula doble clic, otro PC y reingreso). Las 10 de música fallan como siempre por el FFmpeg local. Commit `49d59a3` en `codex/gestor-arcade-33` y `claude/duplicados-retrobat`.
+- Pendiente: las marcas hechas en el otro PC con el Gestor 80 quedaron en las preferencias de ese PC; se recuperan solas si se abre la ventana de duplicados con la 81 en ese PC.
+
 ## 2026-12-07 — Codex · Cierre con el Gestor 80
 - Entregado: el botón de apartado está en Diagnóstico arcade y el cuadro de resultados reserva espacio para sus botones. Pasaron las pruebas del Gestor, se publicó la 80 y quedó verificada la actualización desde la 79 y su acceso del Escritorio.
 - Para retomar: usar el Gestor 80 para verificar el apartado desde la lista real de MAME. Ace Driver tiene una pieza de dispositivo faltante y Rival Schools tiene dos archivos faltantes de su propio ZIP. La revisión de las capturas no movió estos juegos.

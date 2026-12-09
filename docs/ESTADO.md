@@ -1,9 +1,28 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-07
+**Última actualización:** 2026-12-09
 
 ## En qué estamos
+
+- **Gestor 90 (09-12):** Configurar RetroBat → Pantalla de juegos → «Abrir los juegos de TeknoParrot a pantalla completa» (`teknoparrot.tp_fsmode = 1`). En E: ya aplicado; probados los 21 juegos. Siguen sin abrir Blade Arcus (copia no admitida, «Unsupported CRC»), Chaos Breaker y Street Fighter Zero 3. Falta que Mauricio pruebe los mandos juego por juego. [Portable 90](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-90-c4f8965)
+- **Gestor 89 (08-12):** Mandos → «Sega Model 2»: arregla que el mando no responda y elige palanca izquierda o cruceta en los juegos de pelea. Probado por Mauricio con Virtua Fighter 2. [Portable 89](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-89-662c88d)
+
+- **Gestor 88 (08-12):** Configurar RetroBat → «Pantalla de juegos» suma la casilla «Pausar el juego cuando otra ventana pasa delante» (`global.nopauseonlostfocus`). Quitada evita que un juego quede en negro y en pausa si hay una carpeta u otra ventana abierta. En este PC (E:) ya está quitada. [Portable 88](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-88-c416c2c)
+
+- **Gestor 87 (08-12):** Diagnóstico arcade → «Menú de RetroBat, todos los sistemas: Ocultar los que no arrancan». Esconde del menú (sin mover archivos) todos los «No arranca» probados, en todos los sistemas; «Volver a mostrarlos» lo deshace. En E: hoy afecta a los 18 de CPS-2; los demás sistemas necesitan antes «Probar lista». **Falta:** que Mauricio lo use con RetroBat cerrado. [Portable 87](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-87-2430705)
+
+- **Gestor 86 (08-12):** en Diagnóstico arcade, los ZIP principales que no abren solos pero que usa una versión jugable (por ejemplo `1944.zip` para `1944d.zip`) salen como «Necesario para un jugable» y ya no como «No arranca»; «Apartar…» no los ofrece. Caso real: los 18 «No arranca» de CPS-2 en E: son principales de versiones Phoenix jugables. **Falta:** que Mauricio lo vea con E:. [Portable 86](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-86-61704dd)
+
+- **Gestor 85 (08-12):** Biblioteca → «Colección arcade…»: juegos oficiales jugables por sistema, los que tienes y los que faltan, con categoría y archivo a buscar; informe TXT/CSV en `user/tecnotics-gestor/informes`. [Portable 85](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-85-145e7c8)
+
+- **Gestor 84 (08-12):** Configurar RetroBat → «Pantalla de juegos»: quitar el marco decorativo y estirar la imagen a toda la pantalla, para todos los sistemas. **Falta:** que Mauricio lo pruebe en RetroBat. [Portable 84](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-84-47ac94e)
+
+- **Gestor 83 (07-12):** corrige que un ZIP que FinalBurn Neo no reconoce («Romset is unknown») saliera «Jugable». Explica cuando el ZIP es un CD y no la ROM arcade (caso JoJo's Venture de CPS-3: falta conseguir `jojou.zip` + `jojo.zip`). Nuevo «Corregir nombre del archivo…» cuando el contenido es un juego conocido con otro nombre. [Portable 83](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-83-75b98aa)
+
+- **Gestor 82 (07-12):** Diagnóstico arcade abre de verdad cada juego con el emulador de RetroBat y lo marca «Jugable» o «No arranca». «Apartar los que no arrancan…» los mueve a `roms/Sin funcionar/<sistema>` con `Juegos que no arrancan.txt`. Los resultados quedan guardados en el propio RetroBat. **Falta:** que Mauricio lo use con CPS-1/CPS-2 reales y probar NAOMI/Atomiswave. [Portable 82](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-82-8ee4a98)
+
+- **Gestor 81 (07-12):** publicado y en el Escritorio. En «Verificar y gestionar duplicados», doble clic sobre una copia la deja en RetroBat y oculta las demás del grupo (los archivos no se mueven). Las ocultas quedan en «Fuera del sistema por selección», con «Volver a ingresar». Las decisiones se guardan en el propio RetroBat (`user/tecnotics-gestor/duplicados.json`), así siguen en cualquier PC. RetroBat debe estar cerrado al hacer doble clic. **Falta:** que Mauricio lo pruebe con el disco real. [Portable 81](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-81-49d59a3)
 
 - **Gestor 80 (07-12):** publicado y disponible en el Escritorio. Se puede apartar una selección desde la ventana principal de Diagnóstico arcade y los botones de la ventana de resultados quedan visibles. Se comprobó el salto de 79 a 80 con el actualizador. En MAME, Ace Driver sigue pendiente de `c74.bin` y Rival Schools de `jste_04.2h` y `cp06` en su propio ZIP. [Portable 80](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-80-1b082cd)
 
