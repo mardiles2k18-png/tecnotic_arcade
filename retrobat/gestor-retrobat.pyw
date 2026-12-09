@@ -2623,17 +2623,22 @@ class Gestor(tk.Tk):
                  "controles). Estirar la imagen hace que el juego ocupe toda la pantalla; los juegos antiguos, "
                  "pensados para pantallas cuadradas, se verán más anchos. Los juegos ya abren siempre a pantalla "
                  "completa. Si quitas la pausa, el juego sigue corriendo aunque otra ventana (por ejemplo una "
-                 "carpeta abierta) pase delante; así no queda en negro y en pausa. Cierra RetroBat antes de guardar.",
+                 "carpeta abierta) pase delante; así no queda en negro y en pausa. Los juegos de TeknoParrot "
+                 "vienen casi todos en ventana; marca la última casilla para abrirlos a pantalla completa. "
+                 "Cierra RetroBat antes de guardar.",
         ).pack(anchor="w", pady=(8, 12))
         marco = tk.BooleanVar(value=True)
         estirar = tk.BooleanVar(value=False)
         pausar = tk.BooleanVar(value=True)
+        teknoparrot = tk.BooleanVar(value=False)
         ttk.Checkbutton(panel, text="Mostrar el marco decorativo alrededor de los juegos",
                         variable=marco).pack(anchor="w")
         ttk.Checkbutton(panel, text="Estirar la imagen para llenar toda la pantalla",
                         variable=estirar).pack(anchor="w", pady=(4, 0))
         ttk.Checkbutton(panel, text="Pausar el juego cuando otra ventana pasa delante",
-                        variable=pausar).pack(anchor="w", pady=(4, 12))
+                        variable=pausar).pack(anchor="w", pady=(4, 0))
+        ttk.Checkbutton(panel, text="Abrir los juegos de TeknoParrot a pantalla completa",
+                        variable=teknoparrot).pack(anchor="w", pady=(4, 12))
         botones = ttk.Frame(panel)
         botones.pack(anchor="w")
         estado = tk.StringVar()
@@ -2648,17 +2653,21 @@ class Gestor(tk.Tk):
             marco.set(actual["marco"])
             estirar.set(actual["estirar"])
             pausar.set(actual["pausar"])
+            teknoparrot.set(actual["teknoparrot_completa"])
             estado.set("Ahora: " + ("con marco" if actual["marco"] else "sin marco") + " · " +
                        ("imagen estirada a toda la pantalla" if actual["estirar"]
                         else "imagen con su forma original") + " · " +
                        ("se pausa si otra ventana pasa delante." if actual["pausar"]
-                        else "no se pausa aunque otra ventana pase delante."))
+                        else "no se pausa aunque otra ventana pase delante.") + " · " +
+                       ("TeknoParrot a pantalla completa." if actual["teknoparrot_completa"]
+                        else "TeknoParrot como venga cada juego."))
 
         def guardar():
             def aplicar(raiz):
                 self.ejecutar(lambda: gestor_pantalla_juegos.aplicar(raiz.resolve(), marco=marco.get(),
                                                                      estirar=estirar.get(),
-                                                                     pausar=pausar.get()),
+                                                                     pausar=pausar.get(),
+                                                                     teknoparrot_completa=teknoparrot.get()),
                               lambda _: (leer(), estado.set(estado.get() + " Guardado para todos los sistemas.")),
                               "Guardando la pantalla de los juegos…")
             self.operar(aplicar)

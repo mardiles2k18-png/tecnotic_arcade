@@ -28,7 +28,7 @@ class PantallaJuegos(unittest.TestCase):
         return {n.get("name"): n.get("value") for n in ET.parse(self.ajustes).getroot()}
 
     def test_quita_el_marco_y_estira_en_todos_los_sistemas(self):
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True, "teknoparrot_completa": False})
         with patch("gestor_categorias.retrobat_abierto", return_value=False):
             respaldo = pantalla.aplicar(self.raiz, marco=False, estirar=True)
         valores = self.nombres()
@@ -39,14 +39,14 @@ class PantallaJuegos(unittest.TestCase):
         self.assertNotIn("global.integerscale", valores)
         self.assertEqual(valores["ThemeSet"], "carbon")
         self.assertTrue(respaldo and respaldo.is_file())
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": False, "estirar": True, "pausar": True})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": False, "estirar": True, "pausar": True, "teknoparrot_completa": False})
 
         with patch("gestor_categorias.retrobat_abierto", return_value=False):
             pantalla.aplicar(self.raiz, marco=True, estirar=False)
         valores = self.nombres()
         self.assertNotIn("global.bezel", valores)
         self.assertNotIn("global.ratio", valores)
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True, "teknoparrot_completa": False})
 
     def test_no_pausar_al_perder_el_foco_en_todos_los_sistemas(self):
         texto = self.ajustes.read_text(encoding="utf-8").replace(
@@ -68,6 +68,28 @@ class PantallaJuegos(unittest.TestCase):
             pantalla.aplicar(self.raiz, marco=True, estirar=False, pausar=True)
         self.assertNotIn("global.nopauseonlostfocus", self.nombres())
         self.assertTrue(pantalla.leer_estado(self.raiz)["pausar"])
+
+    def test_teknoparrot_a_pantalla_completa(self):
+        texto = self.ajustes.read_text(encoding="utf-8").replace(
+            "</config>", '<string name="teknoparrot[&quot;VT4.teknoparrot&quot;].tp_fsmode" value="0" /></config>')
+        self.ajustes.write_text(texto, encoding="utf-8")
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=True, estirar=False, teknoparrot_completa=True)
+        valores = self.nombres()
+        self.assertEqual(valores["teknoparrot.tp_fsmode"], "1")
+        self.assertEqual([n for n in valores if n.endswith(".tp_fsmode")], ["teknoparrot.tp_fsmode"])
+        self.assertTrue(pantalla.leer_estado(self.raiz)["teknoparrot_completa"])
+
+        # Sin indicarlo, se conserva.
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=False, estirar=False)
+        self.assertTrue(pantalla.leer_estado(self.raiz)["teknoparrot_completa"])
+
+        # Desmarcado vuelve a lo que trae cada juego.
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=True, estirar=False, teknoparrot_completa=False)
+        self.assertNotIn("teknoparrot.tp_fsmode", self.nombres())
+        self.assertFalse(pantalla.leer_estado(self.raiz)["teknoparrot_completa"])
 
     def test_no_cambia_nada_con_retrobat_abierto(self):
         antes = self.ajustes.read_bytes()

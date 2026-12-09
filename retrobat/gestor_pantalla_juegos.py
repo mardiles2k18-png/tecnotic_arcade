@@ -7,6 +7,8 @@ RetroBat guarda estas opciones en es_settings.cfg:
 - global.nopauseonlostfocus ("1" = no pausar el juego cuando su ventana pierde el foco). RetroBat lo
   traduce en cada juego a pause_nonactive de RetroArch; sin él, una ventana abierta delante (por ejemplo
   el Explorador) deja el juego en pausa y en negro.
+- teknoparrot.tp_fsmode ("1" = pantalla completa). Sin él, el lanzador de RetroBat deja en ventana los
+  juegos de TeknoParrot cuyo perfil de fábrica viene en ventana, que son casi todos.
 """
 
 from pathlib import Path
@@ -35,15 +37,17 @@ def _fijar(config, nombre, valor):
 
 
 def leer_estado(raiz):
-    """{"marco": muestra decoraciones, "estirar": estira la imagen, "pausar": pausa al perder el foco}."""
+    """{"marco": muestra decoraciones, "estirar": estira la imagen, "pausar": pausa al perder el foco,
+    "teknoparrot_completa": TeknoParrot forzado a pantalla completa}."""
     _, _, config = leer_ajustes(Path(raiz))
     return {"marco": _valor(config, "global.bezel").casefold() != "none",
             "estirar": _valor(config, "global.ratio").casefold() == "full",
-            "pausar": _valor(config, "global.nopauseonlostfocus").casefold() not in ("1", "true")}
+            "pausar": _valor(config, "global.nopauseonlostfocus").casefold() not in ("1", "true"),
+            "teknoparrot_completa": _valor(config, "teknoparrot.tp_fsmode") in ("1", "2")}
 
 
-def aplicar(raiz, *, marco, estirar, pausar=None):
-    """Aplica las opciones a todos los sistemas (pausar=None deja la pausa como está).
+def aplicar(raiz, *, marco, estirar, pausar=None, teknoparrot_completa=None):
+    """Aplica las opciones a todos los sistemas (None deja esa opción como está).
 
     Deja respaldo de es_settings.cfg. Devuelve el respaldo."""
     from gestor_categorias import retrobat_abierto
@@ -65,4 +69,9 @@ def aplicar(raiz, *, marco, estirar, pausar=None):
         _quitar(config, ".nopauseonlostfocus")
         if not pausar:
             _fijar(config, "global.nopauseonlostfocus", "1")
+    if teknoparrot_completa is not None:
+        # Los ajustes por juego mandan sobre el del sistema.
+        _quitar(config, ".tp_fsmode")
+        if teknoparrot_completa:
+            _fijar(config, "teknoparrot.tp_fsmode", "1")
     return guardar_ajustes(raiz, archivo, original, config)
