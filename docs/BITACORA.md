@@ -9,6 +9,14 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-09 — Claude · TeknoParrot: pantalla completa, mandos y juegos que no abren
+- Mauricio: los juegos de TeknoParrot no salían a pantalla completa, algunos no respondían al mando y otros no abrían.
+- Pantalla: `TeknoParrot.generator.cs` de RetroBat deja en ventana los juegos cuyo GameProfile viene «Windowed», salvo que exista `tp_fsmode`. Hecho en E: `teknoparrot.tp_fsmode = 1` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-tpfs.bak`). Probado lanzando los 21 con `emulatorLauncher` (la opción también se puede pasar como `-tp_fsmode 1` por línea de comandos): todos los que arrancan quedan a pantalla completa. Varios usan pantalla completa exclusiva a su resolución (BattleFantasia 1280x768, KOF MI y Daemon Bride 640x480): `GetSystemMetrics` cambia a esa medida.
+- King of Fighters 98 UM: el perfil tenía `GamePath` = `game.inf` (existe, así que RetroBat no lo corrige) y su GameProfile no trae `ExecutableName`. Puesto `launcher.exe`; ya arranca.
+- Crimzon Clover: era el único perfil en DirectInput con el mando genérico antiguo (`Gamepad`, GUID 6da371e0…). Pasado a XInput dispositivo 0 con palanca izquierda, A disparo, B fijar, X bomba, Back moneda y Start (respaldo `UserProfiles\CrimzonClover.xml.antes-xinput.bak`). Los demás ya estaban en XInput 0 con jugador 1 completo.
+- No arrancan: Blade Arcus («Unsupported CRC»: copia del juego no admitida por este TeknoParrot 1.0.0.2352), Chaos Breaker (queda `game.exe` vivo sin ventana) y Street Fighter Zero 3 (OpenParrotLoader sin `game.exe`); los dos últimos fallan también en ventana. Respaldo de todos los perfiles antes de los cambios: `user\tecnotics-gestor\teknoparrot-userprofiles-antes-pantalla`.
+- Pendiente: que Mauricio pruebe los mandos juego por juego; decidir si se actualiza TeknoParrot o se consiguen versiones admitidas de esos tres juegos; llevar la opción de pantalla completa al Gestor.
+
 ## 2026-12-08 — Claude · ZiNc no aparecía en el menú
 - Mauricio copió 38 juegos ZiNc (Sony ZN: Tekken, Street Fighter EX, Soul Edge…) en `roms\zinc`, pero RetroBat no tiene un sistema `zinc`: esos juegos van en `psxarcade` («PSX Arcade»).
 - Hecho (solo en E:): se movió todo (zips, `gamelist.xml`, `images`, `videos`) a `roms\psxarcade`, que estaba vacía, y se borró `roms\zinc`. El emulador por defecto (`arcadeduck`) y `zinc` no están instalados, así que en `es_settings.cfg` quedó `psxarcade.emulator = libretro` y `psxarcade.core = mame` (respaldo `es_settings.cfg.antes-psxarcade.bak`). Probado con capturas: Tekken y Street Fighter EX arrancan.
