@@ -78,6 +78,9 @@ class VentanaJuegosTP(tk.Toplevel):
                                ("Ocultar en el menú los que no arrancan", self.ocultar)):
             ttk.Button(derecha, text=texto, command=comando).pack(side="left", padx=(0, 6))
         self.fase = tk.StringVar()
+        self.borrar = ttk.Button(derecha, text="Eliminar del sistema…", command=self.eliminar)
+        self.borrar.pack(side="right", padx=(10, 0))
+        self.borrar.state(["disabled"])
         ttk.Label(derecha, textvariable=self.fase, foreground="#52606d").pack(side="right")
         self.cargar()
 
@@ -129,6 +132,7 @@ class VentanaJuegosTP(tk.Toplevel):
 
     def mostrar_detalle(self, _=None):
         juegos = self.seleccion()
+        self.borrar.state(["!disabled" if len(juegos) == 1 and not self.app.ocupado else "disabled"])
         lineas = []
         if len(juegos) == 1:
             juego = juegos[0]
@@ -167,6 +171,8 @@ class VentanaJuegosTP(tk.Toplevel):
 
     # --- acciones --------------------------------------------------------------------------------
     def probar(self, todos):
+        if self.app.ocupado:
+            return
         juegos = list(self.juegos) if todos else self.seleccion()
         juegos = [j for j in juegos if j.perfil]
         if not juegos:
@@ -204,8 +210,63 @@ class VentanaJuegosTP(tk.Toplevel):
             self.refrescar()
             self.lift()
 
+        self.borrar.state(["disabled"])
         self.app.ejecutar(tarea, terminar, "Probando juegos de TeknoParrot…", con_progreso=True,
+                          al_fallar=self.actualizar_borrado,
                           padre_dialogos=self, mostrar_fase=self.fase.set)
+
+    def actualizar_borrado(self):
+        if self.winfo_exists():
+            self.mostrar_detalle()
+
+    def eliminar(self):
+        juegos = self.seleccion()
+        if self.app.ocupado or len(juegos) != 1:
+            return
+        juego = juegos[0]
+
+        def preparar():
+            for otro in bib.juegos_instalados(self.raiz):
+                if otro.entrada == juego.entrada:
+                    continue
+                if otro.ejecutable and otro.ejecutable.resolve().is_relative_to(juego.entrada):
+                    raise ValueError(f"«{otro.nombre}» también utiliza los archivos de esta carpeta.")
+            return bib.preparar_eliminacion(self.raiz, juego.entrada)
+
+        def confirmar(datos):
+            if not self.winfo_exists():
+                return
+            self.actualizar_borrado()
+            marca, tamano = datos
+            if not messagebox.askokcancel(
+                    f"¿Eliminar «{juego.nombre}» del sistema?",
+                    "El borrado es definitivo y se retirará la entrada del menú.\n\n"
+                    f"{juego.entrada}\nTamaño estimado: {tamano / 1_000_000:.1f} MB",
+                    default=messagebox.CANCEL, icon=messagebox.WARNING, parent=self):
+                self.fase.set("Eliminación cancelada. El juego sigue intacto.")
+                self.borrar.focus_set()
+                return
+
+            def tarea():
+                if preparar()[0] != marca:
+                    raise ValueError("Los archivos cambiaron. Vuelve a seleccionar el juego.")
+                bib.eliminar_instalado(self.raiz, juego.entrada, marca)
+
+            def terminar(_):
+                if self.winfo_exists():
+                    self.tabla.selection_remove(*self.tabla.selection())
+                    messagebox.showinfo("Juego eliminado",
+                                        f"Se eliminó «{juego.nombre}» del sistema y se retiró del menú.", parent=self)
+                    self.cargar()
+                    self.tabla.focus_set()
+
+            self.borrar.state(["disabled"])
+            self.app.ejecutar(tarea, terminar, f"Eliminando «{juego.nombre}»…",
+                              al_fallar=self.actualizar_borrado, padre_dialogos=self, mostrar_fase=self.fase.set)
+
+        self.borrar.state(["disabled"])
+        self.app.ejecutar(preparar, confirmar, "Verificando los archivos del juego…",
+                          al_fallar=self.actualizar_borrado, padre_dialogos=self, mostrar_fase=self.fase.set)
 
     def pantalla(self, completa):
         juegos = self.seleccion()

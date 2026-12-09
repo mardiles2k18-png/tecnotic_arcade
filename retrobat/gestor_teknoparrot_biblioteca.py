@@ -8,6 +8,8 @@ from dataclasses import dataclass, field
 import os
 from pathlib import Path
 import re
+import shutil
+import stat
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -59,6 +61,61 @@ class JuegoTP:
 
 def _texto_xml(ruta):
     return ET.parse(ruta).getroot()
+
+
+def preparar_eliminacion(raiz, entrada):
+    sistema = tp.sistema_teknoparrot(raiz)
+    carpeta = sistema.carpeta
+    biblioteca = raiz.resolve() / "roms"
+    if (not carpeta.is_relative_to(biblioteca) or carpeta == biblioteca
+            or not entrada.is_relative_to(carpeta) or entrada.resolve(strict=True) != entrada
+            or entrada not in tp.entradas_instaladas(sistema)):
+        raise ValueError(f"La ruta no corresponde a un juego instalado de TeknoParrot: {entrada}")
+
+    pendientes = [entrada]
+    marca = []
+    tamano = 0
+    while pendientes:
+        ruta = pendientes.pop()
+        datos = ruta.lstat()
+        if stat.S_ISLNK(datos.st_mode) or getattr(datos, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError(f"La ruta contiene un enlace: {ruta}")
+        marca.append((ruta, datos.st_dev, datos.st_ino, datos.st_mtime_ns, datos.st_size))
+        if stat.S_ISDIR(datos.st_mode):
+            pendientes.extend(sorted(ruta.iterdir(), reverse=True))
+        elif stat.S_ISREG(datos.st_mode):
+            tamano += datos.st_size
+        else:
+            raise ValueError(f"Tipo de archivo no admitido: {ruta}")
+    return marca, tamano
+
+
+def eliminar_instalado(raiz, entrada, marca):
+    from gestor_biblioteca import catalogo_juegos, guardar_catalogo
+    from gestor_categorias import retrobat_abierto
+
+    if retrobat_abierto():
+        raise ValueError("Cierra RetroBat antes de eliminar el juego.")
+    archivo, original, lista, juegos = catalogo_juegos(tp.sistema_teknoparrot(raiz))
+    nodos = [nodo for ruta, coincidencias in juegos.items()
+             if ruta.is_relative_to(entrada) for nodo in coincidencias]
+    if preparar_eliminacion(raiz, entrada)[0] != marca:
+        raise ValueError("Los archivos cambiaron. Vuelve a seleccionar el juego.")
+    try:
+        if entrada.is_dir():
+            shutil.rmtree(entrada)
+        else:
+            entrada.unlink()
+    except OSError as error:
+        raise ValueError(f"El borrado puede haber quedado incompleto. La entrada del menú sigue disponible.\n"
+                         f"{entrada}\n{error}") from error
+    if nodos:
+        try:
+            for nodo in nodos:
+                lista.remove(nodo)
+            guardar_catalogo(archivo, original, lista)
+        except (OSError, ValueError) as error:
+            raise ValueError(f"Se borraron los archivos, pero no se pudo actualizar el menú.\n{error}") from error
 
 
 def nombres_gamelist(carpeta):
