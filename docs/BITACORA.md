@@ -9,6 +9,11 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · ZiNc no aparecía en el menú
+- Mauricio copió 38 juegos ZiNc (Sony ZN: Tekken, Street Fighter EX, Soul Edge…) en `roms\zinc`, pero RetroBat no tiene un sistema `zinc`: esos juegos van en `psxarcade` («PSX Arcade»).
+- Hecho (solo en E:): se movió todo (zips, `gamelist.xml`, `images`, `videos`) a `roms\psxarcade`, que estaba vacía, y se borró `roms\zinc`. El emulador por defecto (`arcadeduck`) y `zinc` no están instalados, así que en `es_settings.cfg` quedó `psxarcade.emulator = libretro` y `psxarcade.core = mame` (respaldo `es_settings.cfg.antes-psxarcade.bak`). Probado con capturas: Tekken y Street Fighter EX arrancan.
+- Pendiente (Gestor, menor): `gestor_categorias.SISTEMAS_ARCADE` tiene `zinc` pero no `psxarcade`.
+
 ## 2026-12-08 — Claude · Gestor 89: mandos de Sega Model 2
 - Mauricio: el mando no respondía en los juegos de Model 2; además prefiere moverse con la palanca izquierda.
 - Causa: con el 8BitDo Ultimate 2C (XInput, también listado en DirectInput) la configuración automática de RetroBat escribía el mando número 2 en `CFG/<juego>.input`; m2emulator, con XInput activo, lo tiene como 1.
