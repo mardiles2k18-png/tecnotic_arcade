@@ -242,6 +242,8 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 88.** «Pantalla de juegos» suma la casilla «Pausar el juego cuando otra ventana pasa delante» (`global.nopauseonlostfocus` = `1` la quita; se borran los `*.nopauseonlostfocus` por sistema o juego). RetroBat la traduce en cada juego a `pause_nonactive` de RetroArch, que reescribe siempre; por eso editar `retroarch.cfg` no basta. Caso real: una carpeta del Explorador abierta dejaba cada juego en negro y en pausa.
+
 **Gestor 87.** Diagnóstico arcade tiene «Menú de RetroBat, todos los sistemas: Ocultar los que no arrancan / Volver a mostrarlos». Con las pruebas guardadas en `user/tecnotics-gestor/diagnostico-arcade.json`, marca `<hidden>true</hidden>` en el `gamelist.xml` de cada sistema para los «No arranca» (incluidos los «Necesario para un jugable») y deja `ShowHiddenGames=false`. Los archivos no se mueven. Lo que ocultó queda en `user/tecnotics-gestor/ocultos-no-arrancan.json`; si un juego pasa a jugable, vuelve al menú al usar el botón otra vez, y «Volver a mostrarlos» no toca lo ocultado por duplicados. Exige RetroBat cerrado.
 
 **Gestor 86.** Diagnóstico arcade separa los que no arrancan solos pero cuyas piezas usa una versión jugable de la lista (por ejemplo `1944.zip`, que necesita `1944d.zip`): aparecen como «Necesario para un jugable», con el nombre de esa versión, y «Apartar los que no arrancan…» ya no los ofrece. Al apartar, si el principal y todas sus versiones fallan, salen juntos (antes el principal se quedaba porque una versión que también se apartaba lo usaba).

@@ -28,7 +28,7 @@ class PantallaJuegos(unittest.TestCase):
         return {n.get("name"): n.get("value") for n in ET.parse(self.ajustes).getroot()}
 
     def test_quita_el_marco_y_estira_en_todos_los_sistemas(self):
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True})
         with patch("gestor_categorias.retrobat_abierto", return_value=False):
             respaldo = pantalla.aplicar(self.raiz, marco=False, estirar=True)
         valores = self.nombres()
@@ -39,14 +39,35 @@ class PantallaJuegos(unittest.TestCase):
         self.assertNotIn("global.integerscale", valores)
         self.assertEqual(valores["ThemeSet"], "carbon")
         self.assertTrue(respaldo and respaldo.is_file())
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": False, "estirar": True})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": False, "estirar": True, "pausar": True})
 
         with patch("gestor_categorias.retrobat_abierto", return_value=False):
             pantalla.aplicar(self.raiz, marco=True, estirar=False)
         valores = self.nombres()
         self.assertNotIn("global.bezel", valores)
         self.assertNotIn("global.ratio", valores)
-        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False})
+        self.assertEqual(pantalla.leer_estado(self.raiz), {"marco": True, "estirar": False, "pausar": True})
+
+    def test_no_pausar_al_perder_el_foco_en_todos_los_sistemas(self):
+        texto = self.ajustes.read_text(encoding="utf-8").replace(
+            "</config>", '<string name="snes.nopauseonlostfocus" value="0" /></config>')
+        self.ajustes.write_text(texto, encoding="utf-8")
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=True, estirar=False, pausar=False)
+        valores = self.nombres()
+        self.assertEqual(valores["global.nopauseonlostfocus"], "1")
+        self.assertNotIn("snes.nopauseonlostfocus", valores)
+        self.assertFalse(pantalla.leer_estado(self.raiz)["pausar"])
+
+        # Sin indicar «pausar», se conserva lo que había.
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=False, estirar=False)
+        self.assertFalse(pantalla.leer_estado(self.raiz)["pausar"])
+
+        with patch("gestor_categorias.retrobat_abierto", return_value=False):
+            pantalla.aplicar(self.raiz, marco=True, estirar=False, pausar=True)
+        self.assertNotIn("global.nopauseonlostfocus", self.nombres())
+        self.assertTrue(pantalla.leer_estado(self.raiz)["pausar"])
 
     def test_no_cambia_nada_con_retrobat_abierto(self):
         antes = self.ajustes.read_bytes()

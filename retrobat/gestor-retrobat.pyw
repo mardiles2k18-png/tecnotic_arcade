@@ -2622,14 +2622,18 @@ class Gestor(tk.Tk):
             text="El marco decorativo es el dibujo que RetroBat pone alrededor del juego (la máquina, el panel de "
                  "controles). Estirar la imagen hace que el juego ocupe toda la pantalla; los juegos antiguos, "
                  "pensados para pantallas cuadradas, se verán más anchos. Los juegos ya abren siempre a pantalla "
-                 "completa. Cierra RetroBat antes de guardar.",
+                 "completa. Si quitas la pausa, el juego sigue corriendo aunque otra ventana (por ejemplo una "
+                 "carpeta abierta) pase delante; así no queda en negro y en pausa. Cierra RetroBat antes de guardar.",
         ).pack(anchor="w", pady=(8, 12))
         marco = tk.BooleanVar(value=True)
         estirar = tk.BooleanVar(value=False)
+        pausar = tk.BooleanVar(value=True)
         ttk.Checkbutton(panel, text="Mostrar el marco decorativo alrededor de los juegos",
                         variable=marco).pack(anchor="w")
         ttk.Checkbutton(panel, text="Estirar la imagen para llenar toda la pantalla",
-                        variable=estirar).pack(anchor="w", pady=(4, 12))
+                        variable=estirar).pack(anchor="w", pady=(4, 0))
+        ttk.Checkbutton(panel, text="Pausar el juego cuando otra ventana pasa delante",
+                        variable=pausar).pack(anchor="w", pady=(4, 12))
         botones = ttk.Frame(panel)
         botones.pack(anchor="w")
         estado = tk.StringVar()
@@ -2643,14 +2647,18 @@ class Gestor(tk.Tk):
                 return
             marco.set(actual["marco"])
             estirar.set(actual["estirar"])
+            pausar.set(actual["pausar"])
             estado.set("Ahora: " + ("con marco" if actual["marco"] else "sin marco") + " · " +
-                       ("imagen estirada a toda la pantalla." if actual["estirar"]
-                        else "imagen con su forma original."))
+                       ("imagen estirada a toda la pantalla" if actual["estirar"]
+                        else "imagen con su forma original") + " · " +
+                       ("se pausa si otra ventana pasa delante." if actual["pausar"]
+                        else "no se pausa aunque otra ventana pase delante."))
 
         def guardar():
             def aplicar(raiz):
                 self.ejecutar(lambda: gestor_pantalla_juegos.aplicar(raiz.resolve(), marco=marco.get(),
-                                                                     estirar=estirar.get()),
+                                                                     estirar=estirar.get(),
+                                                                     pausar=pausar.get()),
                               lambda _: (leer(), estado.set(estado.get() + " Guardado para todos los sistemas.")),
                               "Guardando la pantalla de los juegos…")
             self.operar(aplicar)
