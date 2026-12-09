@@ -109,7 +109,7 @@ def ocultar_no_arrancan(raiz):
         if len(partes) < 3 or partes[0] != "roms":
             continue
         ruta = raiz / clave
-        resultado = prueba_guardada(raiz, ruta, pruebas) if ruta.is_file() else None
+        resultado = prueba_guardada(raiz, ruta, pruebas) if ruta.exists() else None
         sistema = partes[1]
         if resultado and resultado.get("estado") == "falla":
             ocultos.add(clave)
@@ -119,7 +119,7 @@ def ocultar_no_arrancan(raiz):
               and clave_relativa(raiz, ruta) not in fuera_por_duplicado):
             por_sistema.setdefault(sistema, {})[ruta] = False
             mostrados += 1
-        elif clave in anteriores and ruta.is_file():
+        elif clave in anteriores and ruta.exists():
             ocultos.add(clave)  # sin prueba nueva: sigue oculto hasta que se pruebe de nuevo
     _cambiar_visibilidad(raiz, por_sistema)
     if ocultos:
@@ -139,7 +139,7 @@ def mostrar_no_arrancan(raiz):
     for clave in leer_ocultos(raiz):
         partes = Path(clave).parts
         ruta = raiz / clave
-        if len(partes) < 3 or not ruta.is_file() or clave_relativa(raiz, ruta) in fuera_por_duplicado:
+        if len(partes) < 3 or not ruta.exists() or clave_relativa(raiz, ruta) in fuera_por_duplicado:
             continue
         por_sistema.setdefault(partes[1], {})[ruta] = False
         total += 1

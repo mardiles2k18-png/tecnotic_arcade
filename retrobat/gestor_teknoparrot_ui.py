@@ -779,10 +779,15 @@ class SeccionTeknoParrot(ttk.LabelFrame):
         ttk.Label(self, textvariable=self.estado, wraplength=900, justify="left").pack(anchor="w", pady=(0, 6))
         acciones = ttk.Frame(self)
         acciones.pack(fill="x")
+        ttk.Button(acciones, text="Juegos y ajustes…", command=self.juegos).pack(side="left", padx=(0, 8))
         ttk.Button(acciones, text="Instalar y configurar TeknoParrot",
                    command=lambda: app.panel_teknoparrot.instalar()).pack(side="left")
         ttk.Button(acciones, text="Pantalla de carga…",
                    command=lambda: app.panel_teknoparrot.configurar_pantalla()).pack(side="left", padx=8)
+
+    def juegos(self):
+        from gestor_teknoparrot_juegos_ui import abrir
+        abrir(self.app)
 
     def actualizar(self):
         try:
