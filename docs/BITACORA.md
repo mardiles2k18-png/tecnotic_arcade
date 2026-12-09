@@ -13,7 +13,7 @@ Lo más reciente va arriba. Formato:
 - Mauricio: cada juego lanzado desde RetroBat quedaba en negro y en pausa.
 - Causa: RetroArch pausa el juego cuando su ventana pierde el foco (`pause_nonactive`), y una ventana del Explorador abierta («music») se lo quitaba. RetroBat reescribe ese valor en cada juego según la opción `nopauseonlostfocus` (código de `LibRetro.Generator.cs`), así que editar `retroarch.cfg` no basta.
 - Hecho (solo en este PC, E:\RetroBat): `<string name="global.nopauseonlostfocus" value="1" />` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-pausa.bak`). Probado lanzando `fhawk` y pasando el foco al Explorador: `pause_nonactive = "false"` y el juego siguió corriendo.
-- Pendiente: que el Gestor ofrezca este ajuste en «Configurar RetroBat» para otros PC.
+- Gestor 88: casilla «Pausar el juego cuando otra ventana pasa delante» en Configurar RetroBat → Pantalla de juegos (`gestor_pantalla_juegos.aplicar(..., pausar=)`; quita también los `*.nopauseonlostfocus` por sistema). 1 prueba nueva; suite 345 sin fallos nuevos (los 10 de FFmpeg de siempre). Probado sobre copia de `es_settings.cfg` de E:. Commit `c416c2c`. GitHub compiló la 88 (verde), huella comprobada, el portable abre y acceso «Gestor Arcade Tecnoticis 88» en el Escritorio (retirado el de la 87).
 
 ## 2026-12-08 — Claude · Gestor 87: ocultar del menú los que no arrancan
 - Mauricio: que RetroBat muestre solo los jugables, para que sus hijos no entren a juegos que no abren; en todos los sistemas.

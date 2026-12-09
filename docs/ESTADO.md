@@ -5,6 +5,8 @@
 
 ## En qué estamos
 
+- **Gestor 88 (08-12):** Configurar RetroBat → «Pantalla de juegos» suma la casilla «Pausar el juego cuando otra ventana pasa delante» (`global.nopauseonlostfocus`). Quitada evita que un juego quede en negro y en pausa si hay una carpeta u otra ventana abierta. En este PC (E:) ya está quitada. [Portable 88](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-88-c416c2c)
+
 - **Gestor 87 (08-12):** Diagnóstico arcade → «Menú de RetroBat, todos los sistemas: Ocultar los que no arrancan». Esconde del menú (sin mover archivos) todos los «No arranca» probados, en todos los sistemas; «Volver a mostrarlos» lo deshace. En E: hoy afecta a los 18 de CPS-2; los demás sistemas necesitan antes «Probar lista». **Falta:** que Mauricio lo use con RetroBat cerrado. [Portable 87](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-87-2430705)
 
 - **Gestor 86 (08-12):** en Diagnóstico arcade, los ZIP principales que no abren solos pero que usa una versión jugable (por ejemplo `1944.zip` para `1944d.zip`) salen como «Necesario para un jugable» y ya no como «No arranca»; «Apartar…» no los ofrece. Caso real: los 18 «No arranca» de CPS-2 en E: son principales de versiones Phoenix jugables. **Falta:** que Mauricio lo vea con E:. [Portable 86](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-86-61704dd)
