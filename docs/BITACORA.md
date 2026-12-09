@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-09 — Codex · Gestor 92: eliminar juegos de TeknoParrot
+- Hecho: se integró la entrega de Creative Studio. «Eliminar del sistema…» confirma la ruta y el tamaño, borra los archivos del juego seleccionado y retira su entrada del menú. Street Fighter Zero 3 sigue instalado.
+- Verificado: confirmación y cancelación en la ventana, borrado en una biblioteca temporal, 366 pruebas ejecutadas (4 omitidas, sin fallos) y arranque del portable. El acceso «Gestor Arcade Tecnoticis 92» del Escritorio apunta al ejecutable en `dist/`.
+- Pendiente: publicar el portable oficial en GitHub y comprobar la actualización desde la versión 91 en otro entorno. El aviso de publicación sigue programado.
+- Notas para el otro agente: código en `codex/eliminar-juego-teknoparrot` (68adb11). El portable compilado es local. Turno libre. El mapa de código se actualizó en la rama del Gestor. La actualización semántica de documentos quedó pendiente porque Graphify no encontró una clave de proveedor configurada.
+
 ## 2026-12-09 — Claude · Gestor 91: juegos de TeknoParrot, ajustes y probador
 - Pedido de Mauricio: ver sus juegos de TeknoParrot, su configuración (pantalla completa, qué ejecutable usa) y un probador como el de los otros arcades. No existía: solo había el panel para agregar juegos.
 - Hecho: `retrobat/gestor_teknoparrot_biblioteca.py` + `gestor_teknoparrot_juegos_ui.py`, botón «Juegos y ajustes…» en Emuladores → TeknoParrot. Perfil y ejecutable con las reglas de `TeknoParrot.generator.cs`; pantalla por juego (`teknoparrot["<carpeta>"].tp_fsmode`); cambiar `GamePath` o cualquier ajuste del perfil; «Corregir rutas»; probador que lanza `emulatorLauncher`, espera una ventana estable 8 s y lee `emulatorLauncher.log`; resultados en `diagnostico-arcade.json`, así «Ocultar los que no arrancan» sirve también para TeknoParrot (ahora acepta carpetas). 8 pruebas nuevas; suite 365 sin fallos.
