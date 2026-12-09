@@ -17,6 +17,8 @@ Lo más reciente va arriba. Formato:
 - Prueba en D:: 13 jugables; no arrancan Blade Arcus y SF Zero 3 (ya conocidos); 6 «sin confirmar» (Battle Fantasia, BlazBlue CS2, Chaos Breaker, Gryzor, KOF 98 UM, SF III 3rd Strike): abren su ventana y se cierran al segundo. En Battle Fantasia no cambia permitiendo el primer plano y el perfil solo difiere en la letra de la ruta; la sesión anterior sí abría. Causa sin confirmar.
 - Publicado: commit `c9b4fa9` en `codex/gestor-arcade-33`; GitHub compiló la 91 (verde), huella comprobada, acceso «Gestor Arcade Tecnoticis 91» en el Escritorio (retirado el de la 90). No se abrió el portable aquí (pide permiso de administrador).
 - Pendiente: que Mauricio abra los 6 «sin confirmar» desde el menú; si abren, ajustar el probador (falso negativo); si no, investigar el cierre.
+- Próximo propuesto: revisar en todo D:\RetroBat otras rutas guardadas con E: (accesos de Windows, categorías) tras el cambio de letra; agregar `psxarcade` a `SISTEMAS_ARCADE`; «Probar lista» en NAOMI, Atomiswave y MAME.
+- Cierre: turno libre. Código del Gestor en `codex/gestor-arcade-33` (y `claude/gestor-91`, carpeta `.worktrees/gestor-teknoparrot`). Mapa del código actualizado con `graphify update .`; la parte semántica no se ejecutó.
 
 ## 2026-12-09 — Claude · TeknoParrot: pantalla completa, mandos y juegos que no abren
 - Mauricio: los juegos de TeknoParrot no salían a pantalla completa, algunos no respondían al mando y otros no abrían.
