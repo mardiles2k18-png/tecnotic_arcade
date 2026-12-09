@@ -13,7 +13,7 @@ Lo más reciente va arriba. Formato:
 - Mauricio agregó Sega Model 2 (30 juegos) y al lanzar salía «no se encontró d3dx9_42.dll» (`emulator_multicpu.exe`).
 - Causa: el emulador Model 2 necesita los componentes antiguos de DirectX 9 (junio 2010); Windows trae solo algunos (`D3DX9_43`).
 - Hecho: se instaló con el `DXSETUP.exe` oficial de Microsoft (firma válida) que ya estaba en `library\windows\Ultimate Marvel vs. Capcom 3\_CommonRedist\DirectX\Jun2010` (`/silent`, código 0). Ahora hay `D3DX9_40`–`43` en System32 y SysWOW64. Daytona USA abre y se ve (captura).
-- Pendiente / idea: que el Gestor revise e instale este DirectX al preparar Model 2 en otros PC.
+- En otros PC ya lo cubre el Gestor: Configurar RetroBat → Complementos de Windows → «Instalar complementos…» baja el mismo `directx_Jun2010_redist.exe` de Microsoft y corre `DXSETUP /silent` (`gestor_juegos_windows.py`). No hace falta cambio.
 ## 2026-12-08 — Claude · Juegos que quedaban en pausa al abrir
 - Mauricio: cada juego lanzado desde RetroBat quedaba en negro y en pausa.
 - Causa: RetroArch pausa el juego cuando su ventana pierde el foco (`pause_nonactive`), y una ventana del Explorador abierta («music») se lo quitaba. RetroBat reescribe ese valor en cada juego según la opción `nopauseonlostfocus` (código de `LibRetro.Generator.cs`), así que editar `retroarch.cfg` no basta.
