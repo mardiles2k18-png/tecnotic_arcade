@@ -2,7 +2,7 @@
   "cloudflare": {
     "url": "https://github.com/cloudflare/skills",
     "ruta": "skills/cloudflare",
-    "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0"
+    "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939"
   },
   "authoring-github-workflows": {
     "url": "https://github.com/managedcode/dotnet-skills",
@@ -23,5 +23,15 @@
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/social",
     "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+  },
+  "ad-creative": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/ad-creative",
+    "commit": "911ac974ec2f6891e99622f6fa4b5233fde86878"
+  },
+  "copywriting": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/copywriting",
+    "commit": "911ac974ec2f6891e99622f6fa4b5233fde86878"
   }
 }

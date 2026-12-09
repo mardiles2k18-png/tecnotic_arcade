@@ -31,10 +31,10 @@ Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentaci√
 | `finishing-a-development-branch` | programador-analista | Trabajo en paralelo | https://github.com/obra/superpowers/tree/22f0b463e7a5/skills/finishing-a-development-branch | MIT |
 | `dispatching-parallel-agents` | jefe-de-proyecto | Trabajo en paralelo | https://github.com/obra/superpowers/tree/22f0b463e7a5/skills/dispatching-parallel-agents | MIT |
 | `subagent-driven-development` | jefe-de-proyecto | Trabajo en paralelo | https://github.com/obra/superpowers/tree/22f0b463e7a5/skills/subagent-driven-development | MIT |
-| `copywriting` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/copywriting | MIT |
+| `copywriting` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/911ac974ec2f/skills/copywriting | MIT |
 | `copy-editing` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/copy-editing | MIT |
 | `social` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/b985a4d73074/skills/social | MIT |
-| `ad-creative` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/ad-creative | MIT |
+| `ad-creative` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/911ac974ec2f/skills/ad-creative | MIT |
 | `marketing-psychology` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/marketing-psychology | MIT |
 | `content-strategy` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/content-strategy | MIT |
 | `competitor-profiling` | investigador | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/competitor-profiling | MIT |
@@ -49,7 +49,7 @@ Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentaci√
 | `accessibility` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/accessibility | MIT |
 | `seo` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/seo | MIT |
 | `best-practices` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/best-practices | MIT |
-| `cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/47dfc2ce969b/skills/cloudflare | Apache-2.0 |
+| `cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/a1a43d22585a/skills/cloudflare | Apache-2.0 |
 | `wrangler` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/ff191de7d903/skills/wrangler | Apache-2.0 |
 | `nextjs-on-cloudflare` | programador-analista | Estudio | https://github.com/cloudflare/skills/tree/ff191de7d903/skills/nextjs-on-cloudflare | Apache-2.0 |
 | `web-design-guidelines` | disenador-grafico | Estudio | https://github.com/vercel-labs/agent-skills/tree/5a37a6329fba/skills/web-design-guidelines | MIT (declarada en cada skill) |
