@@ -9,6 +9,15 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-09 — Claude · Gestor 91: juegos de TeknoParrot, ajustes y probador
+- Pedido de Mauricio: ver sus juegos de TeknoParrot, su configuración (pantalla completa, qué ejecutable usa) y un probador como el de los otros arcades. No existía: solo había el panel para agregar juegos.
+- Hecho: `retrobat/gestor_teknoparrot_biblioteca.py` + `gestor_teknoparrot_juegos_ui.py`, botón «Juegos y ajustes…» en Emuladores → TeknoParrot. Perfil y ejecutable con las reglas de `TeknoParrot.generator.cs`; pantalla por juego (`teknoparrot["<carpeta>"].tp_fsmode`); cambiar `GamePath` o cualquier ajuste del perfil; «Corregir rutas»; probador que lanza `emulatorLauncher`, espera una ventana estable 8 s y lee `emulatorLauncher.log`; resultados en `diagnostico-arcade.json`, así «Ocultar los que no arrancan» sirve también para TeknoParrot (ahora acepta carpetas). 8 pruebas nuevas; suite 365 sin fallos.
+- Error mío al empezar: trabajé en E: (otro disco). Mauricio avisó que el de todos los días es D:\RetroBat. En E: se restauraron los 2 perfiles cambiados y se quitaron los resultados guardados.
+- Hallazgo: D: se llamaba E: hasta el 09-12 en la madrugada y los 21 `UserProfiles` tenían `GamePath` con E:. En el otro disco RetroBat 8.4 fallaba con «Unable to find game executable» por eso. Corregidas las 21 rutas en D: con respaldo.
+- Prueba en D:: 13 jugables; no arrancan Blade Arcus y SF Zero 3 (ya conocidos); 6 «sin confirmar» (Battle Fantasia, BlazBlue CS2, Chaos Breaker, Gryzor, KOF 98 UM, SF III 3rd Strike): abren su ventana y se cierran al segundo. En Battle Fantasia no cambia permitiendo el primer plano y el perfil solo difiere en la letra de la ruta; la sesión anterior sí abría. Causa sin confirmar.
+- Publicado: commit `c9b4fa9` en `codex/gestor-arcade-33`; GitHub compiló la 91 (verde), huella comprobada, acceso «Gestor Arcade Tecnoticis 91» en el Escritorio (retirado el de la 90). No se abrió el portable aquí (pide permiso de administrador).
+- Pendiente: que Mauricio abra los 6 «sin confirmar» desde el menú; si abren, ajustar el probador (falso negativo); si no, investigar el cierre.
+
 ## 2026-12-09 — Claude · TeknoParrot: pantalla completa, mandos y juegos que no abren
 - Mauricio: los juegos de TeknoParrot no salían a pantalla completa, algunos no respondían al mando y otros no abrían.
 - Pantalla: `TeknoParrot.generator.cs` de RetroBat deja en ventana los juegos cuyo GameProfile viene «Windowed», salvo que exista `tp_fsmode`. Hecho en E: `teknoparrot.tp_fsmode = 1` en `es_settings.cfg` (respaldo `es_settings.cfg.antes-tpfs.bak`). Probado lanzando los 21 con `emulatorLauncher` (la opción también se puede pasar como `-tp_fsmode 1` por línea de comandos): todos los que arrancan quedan a pantalla completa. Varios usan pantalla completa exclusiva a su resolución (BattleFantasia 1280x768, KOF MI y Daemon Bride 640x480): `GetSystemMetrics` cambia a esa medida.
