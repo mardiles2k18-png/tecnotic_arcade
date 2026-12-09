@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-08 — Claude · Gestor 89: mandos de Sega Model 2
+- Mauricio: el mando no respondía en los juegos de Model 2; además prefiere moverse con la palanca izquierda.
+- Causa: con el 8BitDo Ultimate 2C (XInput, también listado en DirectInput) la configuración automática de RetroBat escribía el mando número 2 en `CFG/<juego>.input`; m2emulator, con XInput activo, lo tiene como 1.
+- Hecho: `retrobat/gestor_mandos_model2.py` + pestaña Mandos → «Sega Model 2». Activa `model2.m2_joystick_autoconfig = template` (plantillas de RetroBat, mando 1 y 2) y, con «palanca izquierda», cambia cruceta (`02 03 00 01`) por palanca (`06 07 04 05`) en vf2, fvipers, doa, lastbrnx y schamp; originales en `user/tecnotics-gestor/model2-plantillas-originales`. 3 pruebas nuevas. Aplicado en E: y Mauricio confirmó que juega Virtua Fighter 2 con la palanca. Commit `662c88d`. GitHub compiló la 89 (verde), huella comprobada, el portable abre y acceso «Gestor Arcade Tecnoticis 89» en el Escritorio (retirado el de la 88).
+- Nota: en `es_settings.cfg` de E: quedó también `model2.m2_forcep1index = 1` de la prueba; con plantillas no se usa.
+
 ## 2026-12-08 — Claude · Sega Model 2: faltaba un archivo de DirectX
 - Mauricio agregó Sega Model 2 (30 juegos) y al lanzar salía «no se encontró d3dx9_42.dll» (`emulator_multicpu.exe`).
 - Causa: el emulador Model 2 necesita los componentes antiguos de DirectX 9 (junio 2010); Windows trae solo algunos (`D3DX9_43`).
