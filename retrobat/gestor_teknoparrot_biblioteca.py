@@ -406,7 +406,8 @@ def _ventanas():
 
 def _familia(inicio, procesos, carpeta, conocidos):
     """Descendientes del lanzador y procesos cuyo ejecutable está dentro de la carpeta del juego."""
-    familia = set(conocidos) | {inicio}
+    # Un número de proceso puede reutilizarse: solo se sigue a los conocidos si su programa es el mismo.
+    familia = {pid for pid, nombre in conocidos.items() if procesos.get(pid, (0, ""))[1] == nombre} | {inicio}
     cambio = True
     while cambio:
         cambio = False
@@ -468,7 +469,9 @@ def interpretar(eventos):
         return dict(estado="falla", motivo="TeknoParrot no admite esta copia del juego (CRC no compatible).",
                     evidencia=texto)
     if eventos.get("ventana_breve"):
-        return dict(estado="falla", motivo="El juego abrió una ventana pero se cerró enseguida.", evidencia=texto)
+        # El juego llegó a abrir: puede cerrarse por la prueba misma (pantalla completa exclusiva, foco).
+        return dict(estado="sin_probar", motivo="Abrió su ventana y se cerró enseguida: pruébalo desde el menú "
+                    "de RetroBat para confirmarlo.", evidencia=texto)
     if eventos.get("juego_sin_ventana"):
         return dict(estado="falla", motivo="El juego quedó abierto sin mostrar ninguna ventana.", evidencia=texto)
     if eventos.get("termino"):
@@ -495,7 +498,7 @@ def probar(raiz, juego, cancelar=lambda: False, limite=LIMITE_PRUEBA):
     proceso = abrir_emulador([str(lanzador), "-system", "teknoparrot", "-emulator", "teknoparrot",
                               "-rom", str(juego.entrada)], cwd=lanzador.parent)
     eventos = {"avisos": []}
-    vistos = {proceso.pid}
+    vistos = {proceso.pid: "emulatorlauncher.exe"}
     candidata, desde = None, None
     fin = time.monotonic() + limite
     try:
@@ -503,7 +506,7 @@ def probar(raiz, juego, cancelar=lambda: False, limite=LIMITE_PRUEBA):
             time.sleep(0.7)
             procesos = _procesos()
             familia = _familia(proceso.pid, procesos, carpeta, vistos)
-            vistos |= familia
+            vistos.update({pid: procesos[pid][1] for pid in familia})
             juego_vivo = any(procesos[p][1] not in AUXILIARES for p in familia)
             principal = None
             for pid, titulo, ancho, alto, clase in _ventanas():
@@ -531,11 +534,11 @@ def probar(raiz, juego, cancelar=lambda: False, limite=LIMITE_PRUEBA):
                 break
         else:
             procesos = _procesos()
-            eventos["juego_sin_ventana"] = any(p in procesos and procesos[p][1] not in AUXILIARES
-                                               for p in vistos if p != proceso.pid)
+            eventos["juego_sin_ventana"] = any(procesos.get(p, (0, ""))[1] == n and n not in AUXILIARES
+                                               for p, n in vistos.items() if p != proceso.pid)
     finally:
         actuales = _procesos()
-        _terminar([p for p in vistos if p in actuales])
+        _terminar([p for p, n in vistos.items() if actuales.get(p, (0, ""))[1] == n])
         if proceso.poll() is None:
             proceso.kill()
     if cancelar() and "estable" not in eventos:

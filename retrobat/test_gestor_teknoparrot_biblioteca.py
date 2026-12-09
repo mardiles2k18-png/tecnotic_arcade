@@ -110,6 +110,9 @@ class InterpretarPruebaTest(TestCase):
         self.assertEqual(res["estado"], "falla")
         self.assertIn("CRC", res["motivo"])
 
+    def test_ventana_breve_queda_sin_confirmar(self):
+        self.assertEqual(bib.interpretar({"ventana_breve": True, "termino": True})["estado"], "sin_probar")
+
     def test_sin_ventana_y_cierre(self):
         self.assertIn("sin mostrar", bib.interpretar({"juego_sin_ventana": True})["motivo"])
         self.assertIn("se cerró", bib.interpretar({"termino": True})["motivo"])
