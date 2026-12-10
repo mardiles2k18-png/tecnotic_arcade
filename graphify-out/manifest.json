@@ -120,9 +120,9 @@
     "semantic_hash": "2afd0ab86c300c0161bc72e5e29457e7"
   },
   "docs/BITACORA.md": {
-    "mtime": 1796840461.0397296,
-    "seen": 1796840464.3332846,
-    "ast_hash": "320529e8a5405ab8a843dd2ead5fa057",
+    "mtime": 1796906436.052753,
+    "seen": 1796906441.770276,
+    "ast_hash": "92aa58227075508ead8947c7a4814f9b",
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": "ea3089ef79469d7800d6c07af8709cd9"
   },
   "docs/ESTADO.md": {
-    "mtime": 1796840359.9071765,
-    "seen": 1796840373.5530436,
-    "ast_hash": "09451e0d16c6ce3d1fa1eb4ff7fdb13c",
+    "mtime": 1796905731.5802388,
+    "seen": 1796905733.3953538,
+    "ast_hash": "99ee07cd310eb8c2d8107327dc240e92",
     "semantic_hash": ""
   },
   "docs/PROYECTO.md": {
@@ -609,6 +609,18 @@
     "mtime": 1796840444.7910402,
     "seen": 1796840464.3333364,
     "ast_hash": "c709482e934531b8c3cf48828986ab18",
+    "semantic_hash": ""
+  },
+  "docs/informes/2026-12-10-revision-retrobat-recuperado.md": {
+    "mtime": 1796904635.3554914,
+    "seen": 1796904637.4394827,
+    "ast_hash": "cce74384882ea01a1aa9afe19f8ea478",
+    "semantic_hash": ""
+  },
+  "docs/informes/2026-12-10-zip-danados-retrobat-recuperado.txt": {
+    "mtime": 1796904324.682432,
+    "seen": 1796904328.1922023,
+    "ast_hash": "6856a2d93c7211e461b116cc7b100b53",
     "semantic_hash": ""
   }
 }

@@ -1,17 +1,17 @@
-# Graph Report - tecnotic_arcade  (2026-12-09)
+# Graph Report - tecnotic_arcade  (2026-12-10)
 
 ## Corpus Check
-- 43 files · ~44,295 words
+- 44 files · ~45,983 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .ttf 5, (none) 3, .xml 3)
 
 ## Summary
-- 540 nodes · 774 edges · 54 communities (32 shown, 22 thin omitted)
+- 547 nodes · 780 edges · 55 communities (33 shown, 22 thin omitted)
 - Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 48 edges (avg confidence: 0.86)
 - Token cost: 341,061 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2a01431d`
+- Built from commit: `3513b4f4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -62,8 +62,9 @@
 - Comunidad 47
 - Comunidad 48
 - Comunidad 49
-- Bitácora de sesiones
+- Revisión del RetroBat recuperado (10-12-2026)
 - Nota de memoria · Tecnotics
+- Bitácora de sesiones
 
 ## God Nodes (most connected - your core abstractions)
 1. `Bienvenida` - 52 edges
@@ -100,15 +101,15 @@
 - **Flujo de reparación de juegos CPS (Gestor 74)** — docs_bitacora_gestor_74, docs_bitacora_revisar_propio, docs_bitacora_gestor_piezas, docs_informes_2026_12_07_arcade_cps_sin_reparar_informe, docs_ideas_2026_12_07_juegos_que_fallaron_ocultar_versiones [INFERRED 0.85]
 - **Protocolo de memoria compartida entre sesiones** — agents_inicio_de_sesion, agents_cierre_de_sesion, agents_memoria_del_proyecto [INFERRED 0.85]
 
-## Communities (54 total, 22 thin omitted)
+## Communities (55 total, 22 thin omitted)
 
 ### Community 0 - "Bienvenida del Modo Arcade"
 Cohesion: 0.07
 Nodes (4): Bienvenida, Configuracion, Programa, Registro
 
 ### Community 1 - "Interfaz del Configurador"
-Cohesion: 0.09
-Nodes (6): DialogoPin, Actual, Nuevo, Repetido, Ventana, AlTerminar
+Cohesion: 0.08
+Nodes (7): DialogoPin, Actual, Nuevo, Repetido, Programa, Ventana, AlTerminar
 
 ### Community 2 - "Bitácora de sesiones"
 Cohesion: 0.08
@@ -127,8 +128,8 @@ Cohesion: 0.08
 Nodes (24): Fase 6: copia maestra del disco, Fase 1: Windows mínimo (con internet, por última vez), Fase 2: probar los juegos de Windows, Fase 3: RetroBat, Fase 4: controles, Fase 5: modo quiosco (eliminar rastros de Windows), Fase 6: copia maestra, Fase 4: controles XInput (+16 more)
 
 ### Community 6 - "Programa del Configurador"
-Cohesion: 0.12
-Nodes (5): Programa, TecnoticsConfigurador, TecnoticsArcade, Mando, JOYINFOEX
+Cohesion: 0.14
+Nodes (4): TecnoticsConfigurador, TecnoticsArcade, Mando, JOYINFOEX
 
 ### Community 7 - "Configurador y bienvenida (7)"
 Cohesion: 0.10
@@ -222,33 +223,37 @@ Nodes (4): SIL Open Font License 1.1, Licencia OFL IBM Plex Sans, Licencia OFL A
 Cohesion: 0.67
 Nodes (3): Configurador 1.1.0 (menú de salida y PIN obligatorio), Configurador 1.2.0 (Cambiar PIN), PIN del Modo Arcade
 
-### Community 52 - "Bitácora de sesiones"
-Cohesion: 0.12
-Nodes (17): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+9 more)
+### Community 52 - "Revisión del RetroBat recuperado (10-12-2026)"
+Cohesion: 0.29
+Nodes (6): Lo que llegó bien, Lo que se perdió o llegó dañado, Pendiente, Recomendación, Reposición hecha (10-12, Claude), Revisión del RetroBat recuperado (10-12-2026)
 
 ### Community 53 - "Nota de memoria · Tecnotics"
 Cohesion: 0.25
 Nodes (7): Datos importantes, Decisiones tomadas, Falta, Hecho, Nota de memoria · Tecnotics, Objetivo, Para el chat nuevo
 
+### Community 54 - "Bitácora de sesiones"
+Cohesion: 0.12
+Nodes (17): 2026-11-25 — Codex, 2026-11-25 — Generador de Proyectos IA Tecnotics, 2026-11-26 — Codex, 2026-11-26 — Codex · Adaptación de temas, 2026-11-26 — Codex · Migrar RetroBat, 2026-11-26 — Codex · TeknoParrot en un disco de otro PC, 2026-11-27 — Claude · Juegos NAOMI y otros de la descarga TeknoParrot, 2026-11-28 — Claude · Gestor 46: migración que se puede retomar (+9 more)
+
 ## Knowledge Gaps
 - **70 isolated node(s):** `Actual`, `Nuevo`, `Repetido`, `Arcade`, `Botones` (+65 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 257 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 263 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Bienvenida` connect `Bienvenida del Modo Arcade` to `Interfaz del Configurador`, `Estado`, `Funciones nativas de Windows`, `Programa del Configurador`?**
-  _High betweenness centrality (0.091) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **What connects `Actual`, `Nuevo`, `Repetido` to the rest of the system?**
   _70 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Bienvenida del Modo Arcade` be split into smaller, more focused modules?**
   _Cohesion score 0.0742447516641065 - nodes in this community are weakly interconnected._
 - **Why does `Ventana` connect `Interfaz del Configurador` to `Bienvenida del Modo Arcade`, `Programa del Configurador`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _High betweenness centrality (0.060) - this node is a cross-community bridge._
 - **Should `Interfaz del Configurador` be split into smaller, more focused modules?**
-  _Cohesion score 0.08701298701298701 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08065458796025717 - nodes in this community are weakly interconnected._
 - **Why does `RetroBat` connect `Intros y música en el Gestor (propuesta para el Gestor 48)` to `Programa del Configurador`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Should `Bitácora de sesiones` be split into smaller, more focused modules?**
   _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._

@@ -16,6 +16,7 @@ Lo más reciente va arriba. Formato:
 - Verificado: 5 pruebas nuevas, suite 371 sin fallos (4 omitidas); pestaña revisada con capturas sobre un RetroBat nuevo de prueba. GitHub compiló la 93 (la primera compilación falló porque la autoprueba del portable no conocía la pestaña; corregido en `3061963`). Huella comprobada, portable en `dist/` y acceso «Gestor Arcade Tecnoticis 93» en el Escritorio (retirado el de la 92). No se abrió el portable aquí (pide permiso de administrador).
 - La 93 incluye la 92 (eliminar juegos de TeknoParrot), que estaba sin publicar.
 - Pendiente: que Mauricio, en el RetroBat nuevo, pulse «Tomar referencia de otro RetroBat…» y elija `D:\Videos Intro y musica\RetroBat 2026`.
+- Consulta de Mauricio (SSD o disco mecánico): para arcade y cartuchos la jugabilidad es igual; cambian la carga del menú, los videos de vista previa y la apertura de juegos. En los juegos de Windows, TeknoParrot y los de CD/DVD sí puede haber cargas largas y tirones. El disco actual (ST2000LM007, 5 400 rpm) es lento y frágil en un arcade. Recomendado: SSD de 1 TB, o al menos el programa, los emuladores, Windows y TeknoParrot en SSD.
 - Cierre: turno libre.
 
 ## 2026-12-10 — Claude · Revisión y reposición del RetroBat recuperado
