@@ -153,7 +153,7 @@ Gemini participa mediante Google Antigravity con las mismas reglas de turno y me
 <!-- agentes:inicio -->
 ## Agentes del equipo
 
-<!-- agentes:version 2 -->
+<!-- agentes:version 3 -->
 
 Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos a los que se les **derivan** tareas. Este proyecto no las hace por su cuenta: da la instrucción y el agente entrega el resultado.
 
@@ -164,6 +164,9 @@ Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos 
 - **Tecnotics Platform** (`tecnotics-platform`), administra todas las páginas web. Se le deriva crear, cambiar, programar o publicar cualquier página web (tecnotics.cl, La Tiendita de Nachi y las de clientes). Las ideas para una página se le pasan a Tecnotics Platform y él decide a qué página le sirven.
 <!-- agente:simon -->
 - **Simon** (`Simon_plus`), asistente personal de Mauricio. Se le deriva coordinar entre proyectos y avisar a Mauricio. Simon también deja encargos en este proyecto.
+<!-- agente:tecnotics-security -->
+- **Tecnotics Security** (`tecnotics-security`), agente de seguridad del equipo. Se le deriva revisar vulnerabilidades del código, las dependencias, las claves expuestas y las páginas web, antes de publicar y cada semana. Este proyecto no hace pruebas de ataque por su cuenta: pide la revisión y Tecnotics Security entrega un informe confidencial con lo encontrado y cómo corregirlo.
+  En el pedido indica: qué revisar (repositorio o dirección de la copia de prueba), la autorización escrita del dueño si el sitio no es de Tecnotics, para cuándo y qué cambió desde la última revisión.
 
 **Cómo derivar una tarea:** deja un archivo en `docs/encargos/` del proyecto del agente (`<fecha>-<tema>.md`) con: Qué se pide · Para qué · Qué se entrega · Material · Límites · Respuesta del proyecto · Estado (nuevo). Luego avisa a Mauricio en una línea para que lo apruebe. No publiques en el repositorio de otro proyecto sin su OK.
 
@@ -178,3 +181,52 @@ Simon (el asistente de Mauricio, proyecto Simon_plus) y los otros agentes dejan 
 Cada proyecto tiene una sola ficha, una carpeta principal y un único repositorio de GitHub. Guarda allí su código, documentación y avances autorizados. Conserva las exclusiones de secretos y datos privados. Usa ramas del mismo repositorio para trabajos paralelos. Si necesitas otra carpeta de trabajo, créala dentro de .worktrees/ del proyecto y vincúlala al mismo repositorio. Verifica previamente las ramas, los cambios locales y los archivos ignorados. Conserva todo avance pendiente.
 
 <!-- politica-repositorio-unico:fin -->
+
+<!-- politica-revision-security:inicio -->
+## Revisión por Tecnotics Security
+
+Antes de publicar y para las revisiones semanales, deriva la revisión de
+seguridad a Tecnotics Security (`tecnotics-security`), dejando un encargo
+en `docs/encargos/` de ese proyecto. Indica el repositorio o la copia de
+prueba, qué cambió y el plazo. Para sitios de clientes, incluye autorización
+escrita del dueño. No ejecutes pruebas de ataque por cuenta propia. Los
+informes son confidenciales; el proyecto afectado corrige y el agente vuelve
+a verificar. La periodicidad requiere configurar y autorizar su ejecución.
+<!-- politica-revision-security:fin -->
+
+<!-- politica-supervision-reasignacion:inicio -->
+## Supervisión de Mauricio y reasignación
+
+Mauricio es el supervisor de todo el equipo (acordado el 2026-12-10). Así se ahorra cuota:
+
+1. **Simon asigna** cada pedido según la tabla, sin revisar a fondo antes. Los encargos largos y
+   claros se pasan con `simon/herramientas/delegar.ps1` (Codex o Claude) o con un encargo en
+   `docs/encargos/` del proyecto. Las tareas chicas (menos de ~10 minutos) las hace quien esté abierto.
+2. **La IA que hace el trabajo lo prueba** antes de entregarlo (sus pruebas, abrir la pantalla,
+   revisar el resultado) y entrega en 5 líneas qué hizo, cómo lo probó y qué falta.
+3. **Mauricio evalúa** si funciona y si cumple lo que pidió. Claude **no** revisa por su cuenta
+   los trabajos entregados.
+4. **Si algo no cumple**, Mauricio se lo dice a Simon. Simon revisa solo lo que Mauricio señaló,
+   decide quién lo corrige (la misma IA, otra o él mismo si es difícil) y le pasa el arreglo con
+   lo que Mauricio observó.
+5. **Excepciones:** antes de publicar algo en producción, tocar datos privados o cambiar algo de
+   seguridad, la IA que lo hizo avisa y Mauricio decide si quiere una revisión de Claude.
+6. Para coordinar y conversar basta Claude Sonnet. Opus queda para planes grandes, errores
+   difíciles y seguridad.
+
+### Delegar por consola con el nivel elegido (Simon_plus)
+
+`simon/herramientas/delegar.ps1` aplica la recomendación sola. El nivel sale de la tabla:
+Esfuerzo bajo → `-Nivel ligero`, medio → `intermedio`, alto → `capaz`.
+
+| Nivel | Codex | Claude |
+|---|---|---|
+| ligero | GPT-5.6-Luna, esfuerzo bajo | Haiku, esfuerzo bajo |
+| intermedio | GPT-6-Astra, esfuerzo medio | Sonnet, esfuerzo medio |
+| capaz | GPT-6-Astra, esfuerzo alto | Opus, esfuerzo alto |
+
+Ejemplo: `delegar.ps1 -Ia codex -Nivel ligero -Proyecto "dock" -Pedido "..."`. `-Modelo` y
+`-Esfuerzo` fijan otro valor a mano. En Codex solo se usan modelos que la cuenta tiene; si no,
+queda el de su configuración. Límite: por consola la IA no puede pedir permisos. Sirve para
+trabajos dentro de un proyecto; crear proyectos o publicar se hace en la app de escritorio.
+<!-- politica-supervision-reasignacion:fin -->

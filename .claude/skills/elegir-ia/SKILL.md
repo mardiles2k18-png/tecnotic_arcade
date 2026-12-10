@@ -72,6 +72,41 @@ El Generador guarda la última lectura de «Uso de IA» en
 - Si no hay datos o son viejos, decide solo con la tabla y sugiere abrir
   «Uso de IA» en el Generador para actualizar.
 
+## Supervisión de Mauricio y reasignación
+
+Mauricio es el supervisor de todo el equipo (acordado el 2026-12-10). Así se ahorra cuota:
+
+1. **Simon asigna** cada pedido según la tabla, sin revisar a fondo antes. Los encargos largos y
+   claros se pasan con `simon/herramientas/delegar.ps1` (Codex o Claude) o con un encargo en
+   `docs/encargos/` del proyecto. Las tareas chicas (menos de ~10 minutos) las hace quien esté abierto.
+2. **La IA que hace el trabajo lo prueba** antes de entregarlo (sus pruebas, abrir la pantalla,
+   revisar el resultado) y entrega en 5 líneas qué hizo, cómo lo probó y qué falta.
+3. **Mauricio evalúa** si funciona y si cumple lo que pidió. Claude **no** revisa por su cuenta
+   los trabajos entregados.
+4. **Si algo no cumple**, Mauricio se lo dice a Simon. Simon revisa solo lo que Mauricio señaló,
+   decide quién lo corrige (la misma IA, otra o él mismo si es difícil) y le pasa el arreglo con
+   lo que Mauricio observó.
+5. **Excepciones:** antes de publicar algo en producción, tocar datos privados o cambiar algo de
+   seguridad, la IA que lo hizo avisa y Mauricio decide si quiere una revisión de Claude.
+6. Para coordinar y conversar basta Claude Sonnet. Opus queda para planes grandes, errores
+   difíciles y seguridad.
+
+### Delegar por consola con el nivel elegido (Simon_plus)
+
+`simon/herramientas/delegar.ps1` aplica la recomendación sola. El nivel sale de la tabla:
+Esfuerzo bajo → `-Nivel ligero`, medio → `intermedio`, alto → `capaz`.
+
+| Nivel | Codex | Claude |
+|---|---|---|
+| ligero | GPT-5.6-Luna, esfuerzo bajo | Haiku, esfuerzo bajo |
+| intermedio | GPT-6-Astra, esfuerzo medio | Sonnet, esfuerzo medio |
+| capaz | GPT-6-Astra, esfuerzo alto | Opus, esfuerzo alto |
+
+Ejemplo: `delegar.ps1 -Ia codex -Nivel ligero -Proyecto "dock" -Pedido "..."`. `-Modelo` y
+`-Esfuerzo` fijan otro valor a mano. En Codex solo se usan modelos que la cuenta tiene; si no,
+queda el de su configuración. Límite: por consola la IA no puede pedir permisos. Sirve para
+trabajos dentro de un proyecto; crear proyectos o publicar se hace en la app de escritorio.
+
 ## Reglas
 
 - Una línea, sin tecnicismos. No conviertas la recomendación en una consulta
