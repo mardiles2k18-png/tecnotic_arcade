@@ -2843,7 +2843,7 @@ if __name__ == "__main__":
             app = Gestor()
             app.update()
             titulos = tuple(app.pestañas.tab(pagina, "text") for pagina in app.pestañas.tabs())
-            if titulos != ("Inicio", "Biblioteca", "Cargar sistemas", "Migrar RetroBat", "BIOS", "Emuladores", "Firmware",
+            if titulos != ("Inicio", "Biblioteca", "Juegos probados", "Cargar sistemas", "Migrar RetroBat", "BIOS", "Emuladores", "Firmware",
                            "Mandos",
                            "Configurar RetroBat", "Modo arcade"):
                 raise RuntimeError(f"Pestañas inesperadas: {titulos}")
