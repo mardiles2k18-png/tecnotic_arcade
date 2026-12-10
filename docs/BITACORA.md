@@ -9,6 +9,14 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-10 — Claude · Revisión y reposición del RetroBat recuperado
+- Mauricio perdió el disco de trabajo. La copia recuperada está en `D:\Videos Intro y musica\RetroBat 2026` (271 542 archivos, 354,7 GB). `D:\RetroBat` es una instalación vieja de 2025.
+- Revisión: llegaron bien el programa, los emuladores, las BIOS, los juegos de Windows, los temas, 6 de 9 categorías y los datos del Gestor. Se perdieron `es_settings.cfg` (RetroBat lo rehízo con 201 bytes al abrirse hoy), 19 de 21 perfiles de TeknoParrot, 6 `gamelist.xml`, `roms\model2` y `roms\psxarcade`. Además hay 111 ZIP dañados de 1 371. Informe: `docs/informes/2026-12-10-revision-retrobat-recuperado.md`.
+- Repuesto (con respaldo previo en `user	ecnotics-gestorespaldos61210-antes-reposicion`): ajustes desde el respaldo del Gestor del 08-12 más los 5 cambios posteriores, 6 fichas de juegos rescatadas y completadas, y 19 perfiles de TeknoParrot. Los 28 archivos se leen como XML válido. No se abrió RetroBat.
+- Hallazgo: `es_log.1.txt` del 09-12 muestra que esa instalación ya corría desde `C:\RetroBat` y que cps1, cps2, fbneo y sega32x ya tenían la ficha dañada antes de perder el disco.
+- Pendiente: reponer los ZIP dañados, Model 2 y ZiNc desde `D:\Videos Intro y musica\colecciones 2026` (con 7-Zip, sin ejecutar los .exe); Mauricio debe probar RetroBat; scrapear de nuevo cps1 y snes.
+- Cierre: turno libre.
+
 ## 2026-12-09 — Codex · Gestor 92: eliminar juegos de TeknoParrot
 - Hecho: se integró la entrega de Creative Studio. «Eliminar del sistema…» confirma la ruta y el tamaño, borra los archivos del juego seleccionado y retira su entrada del menú. Street Fighter Zero 3 sigue instalado.
 - Verificado: confirmación y cancelación en la ventana, borrado en una biblioteca temporal, 366 pruebas ejecutadas (4 omitidas, sin fallos) y arranque del portable. El acceso «Gestor Arcade Tecnoticis 92» del Escritorio apunta al ejecutable en `dist/`.

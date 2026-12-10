@@ -1,9 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-09
+**Última actualización:** 2026-12-10
 
 ## En qué estamos
+
+- **Disco perdido (10-12):** RetroBat recuperado en `D:\Videos Intro y musica\RetroBat 2026`. Repuestos los ajustes, 6 fichas de juegos y 19 perfiles de TeknoParrot. **Falta:** reponer 111 ZIP dañados, Model 2 (30) y ZiNc (38) desde `colecciones 2026`; que Mauricio pruebe RetroBat. Detalle: `docs/informes/2026-12-10-revision-retrobat-recuperado.md`.
 
 - **Gestor 92 (09-12):** la ventana «Juegos de TeknoParrot» incorpora «Eliminar del sistema…» para borrar los archivos de un juego seleccionado y retirar su entrada del menú tras confirmar. Probado con una biblioteca temporal y con la confirmación de la ventana. El portable local en `dist/` pasó la prueba de arranque y su acceso del Escritorio apunta al ejecutable 92. Street Fighter Zero 3 sigue instalado. Código respaldado en `codex/eliminar-juego-teknoparrot` (68adb11). Pendiente publicar la versión en GitHub.
 

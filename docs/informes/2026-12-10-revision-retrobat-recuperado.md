@@ -37,3 +37,18 @@ Revisado por Claude. Solo lectura: no se cambió nada en el disco.
 - **No abrir RetroBat** desde la copia recuperada hasta reponer los ajustes: cada vez que abre puede reescribir archivos dañados.
 - Orden propuesto: (1) reponer `es_settings.cfg` desde el respaldo del 08-12 y aplicar los 4 cambios posteriores; (2) reponer la ficha de Windows; (3) rehacer los perfiles de TeknoParrot con el Gestor (Emuladores → TeknoParrot → «Juegos y ajustes…» → «Corregir rutas») y reaplicar pantalla completa y mandos; (4) volver a copiar desde el origen los 111 ZIP dañados, Model 2, ZiNc y SF Zero 3; (5) scrapear de nuevo cps1, cps2, fbneo, sega32x y snes.
 - Si el disco original todavía existe, conviene que un servicio de recuperación intente de nuevo solo las carpetas `roms\mame`, `roms\cps*`, `roms\model2`, `roms\psxarcade` y `emulators\teknoparrot\UserProfiles`.
+
+## Reposición hecha (10-12, Claude)
+
+Antes de tocar nada se copió todo lo cambiado a `user\tecnotics-gestor\respaldos\20261210-antes-reposicion`.
+
+- **Ajustes (`es_settings.cfg`)**: repuesto desde `es_settings-o7hoymrx.cfg.bak` (08-12 14:23) más `global.nopauseonlostfocus = 1`, `teknoparrot.tp_fsmode = 1`, `model2.m2_joystick_autoconfig = template`, `psxarcade.emulator = libretro` y `psxarcade.core = mame`. Tema activo: Tecnotics Reload (el de las gráficas de categorías; RetroBat había dejado Hypertocera al rehacer el archivo). Se quitaron los 21 `teknoparrot[...].disableautocontrollers = 1`: los mandos se guardaban en los perfiles perdidos, así que ahora RetroBat configura el mando solo.
+- **Fichas de juegos**: se rescataron las fichas sanas y se crearon fichas nuevas para los juegos sin ficha, con las imágenes y videos que llegaron. cps1 25 nuevas; cps2 124 rescatadas + 25 nuevas; fbneo 446 + 4; sega32x 11 + 13; snes 56 nuevas; windows 8 (respaldo 06-12) + 21 nuevas. Las de cps1 y snes no tenían nada legible (eran ceros o basura). Conviene scrapear de nuevo esos sistemas para recuperar textos.
+- **TeknoParrot**: perfiles rehechos con `gestor_teknoparrot_biblioteca.elegir_ejecutable` (rama del Gestor 92) para 19 juegos, con la ruta en la carpeta recuperada. Ejecutables elegidos a mano: Blade Arcus `Game\crus.exe`, BlazBlue CS2 `game.exe`, Fighting Climax Ignition `Game\RingGame.exe`, KOF 98 UM `launcher.exe`, KOF MI `game.exe`, VT4 `VT4_RING_r.exe`. Samurai Spirits Sen quedó sin perfil: su carpeta solo trae `Backup\game.exe`.
+- Verificado: los 28 archivos repuestos se leen como XML válido. **No se abrió RetroBat ni se probó ningún juego.**
+
+## Pendiente
+
+- Reponer los 111 ZIP dañados, Model 2 y ZiNc. Los paquetes originales están en `D:\Videos Intro y musica\colecciones 2026`: `cp-system-1-2-3-full-pack.exe`, `FBNeo-Mega-Pack.exe`, `sega-model-2-mega-pack.exe`, `mame\`, `Neo Geo Completo\`, `Street Fighter Zero 3 (2014) [Taito NESiCAxLive] [TP].zip`, entre otros. Son autoextraíbles: abrirlos con 7-Zip (instalado), sin ejecutarlos.
+- Mauricio: abrir RetroBat y revisar tema, categorías, juegos de Windows y TeknoParrot con mando.
+- Si se mueve la carpeta RetroBat a otra ruta, usar en el Gestor «Corregir rutas» de TeknoParrot.
