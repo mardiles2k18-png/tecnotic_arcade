@@ -38,6 +38,7 @@ from gestor_teknoparrot_ui import PanelTeknoParrot, SeccionTeknoParrot
 from gestor_firmware_ui import PanelFirmware
 from gestor_emuladores_ui import PanelEmuladores
 from gestor_biblioteca_ui import PanelBiblioteca
+from gestor_probados_ui import PanelProbados
 from gestor_mandos_ui import PanelMandos
 from gestor_migracion_ui import PanelMigracion
 from gestor_temas_ui import PanelTemas
@@ -147,6 +148,7 @@ class Gestor(tk.Tk):
         pestañas.pack(fill="both", expand=True, padx=16, pady=(8, 0))
         inicio, panel, bios, ajustes = (ttk.Frame(pestañas, padding=16) for _ in range(4))
         self.panel_biblioteca = PanelBiblioteca(pestañas, self)
+        self.panel_probados = PanelProbados(pestañas, self)
         self.panel_firmware = PanelFirmware(pestañas, self)
         self.panel_emuladores = PanelEmuladores(pestañas, self)
         self.seccion_teknoparrot = SeccionTeknoParrot(self.panel_emuladores, self)
@@ -158,6 +160,7 @@ class Gestor(tk.Tk):
         self.iniciar_modo_arcade(modo_arcade)
         # Orden decidido por Mauricio el 24-11-2026 (docs/gestor-retrobat-reorganizacion.md).
         for pagina, titulo in ((inicio, "Inicio"), (self.panel_biblioteca, "Biblioteca"),
+                               (self.panel_probados, "Juegos probados"),
                                (panel, "Cargar sistemas"), (self.panel_migracion, "Migrar RetroBat"), (bios, "BIOS"),
                                (self.panel_emuladores, "Emuladores"), (self.panel_firmware, "Firmware"),
                                (self.panel_mandos, "Mandos"), (ajustes, "Configurar RetroBat"),
@@ -2150,6 +2153,13 @@ class Gestor(tk.Tk):
     def preparar_juego(self):
         self.pestañas.select(self.panel_biblioteca)
 
+    def app_raiz_cambio(self, raiz_panel):
+        """True si el panel todavía no leyó la instalación elegida en Inicio."""
+        try:
+            return bool(self.raiz.get()) and raiz_panel != Path(self.raiz.get()).resolve()
+        except OSError:
+            return False
+
     def cambio_pestana(self, evento):
         pestañas = evento.widget
         seleccion = pestañas.select()
@@ -2158,6 +2168,9 @@ class Gestor(tk.Tk):
         if seleccion == str(self.panel_biblioteca):
             if self.panel_biblioteca.raiz is None and self.sistemas:
                 self.panel_biblioteca.actualizar()
+        elif seleccion == str(self.panel_probados):
+            if self.app_raiz_cambio(self.panel_probados.raiz):
+                self.panel_probados.actualizar()
         elif seleccion == str(self.panel_cargar):
             # Vuelve a comprobar: el emulador o el firmware pudieron instalarse en otra pestaña.
             if self.sistema.get():
