@@ -9,10 +9,20 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-10 — Claude · Gestor 93: pestaña «Juegos probados»
+- Pedido de Mauricio: va a armar un RetroBat nuevo con el Gestor y quiere ver los juegos que antes funcionaban, para saber al agregar una categoría si ya tiene los mismos jugables o más.
+- Hecho: `retrobat/gestor_probados.py` + `gestor_probados_ui.py`, pestaña «Juegos probados» después de Biblioteca. «Tomar referencia de otro RetroBat…» lee la carpeta antigua (juegos visibles, también en subcarpetas; resultados de `diagnostico-arcade.json`, aunque el archivo haya cambiado; copias ocultas del mismo juego; categorías de las colecciones y recalculadas con el clasificador del Gestor) y la guarda en `user/tecnotics-gestor/referencia-juegos.json` del RetroBat actual. Compara por categoría o sistema: sigue jugable, por probar, falta, ya no arranca o jugable nuevo, con resumen e informe CSV. Arcade se reconoce por el nombre del ZIP en cualquier sistema; consolas por título sin región dentro del sistema.
+- Referencia del RetroBat recuperado: 1 667 juegos, 403 jugables (Fighting 152, Shoot'em Up 91, Vertical Arcade 85, Beat'em Up 42, Run and Gun 30, Street Fighter 26, KOF 18, Metal Slug 7, Mortal Kombat 4). `custom-Beat'em Up.cfg` llegó con el contenido de una imagen; el clasificador suple esa categoría.
+- Verificado: 5 pruebas nuevas, suite 371 sin fallos (4 omitidas); pestaña revisada con capturas sobre un RetroBat nuevo de prueba. GitHub compiló la 93 (la primera compilación falló porque la autoprueba del portable no conocía la pestaña; corregido en `3061963`). Huella comprobada, portable en `dist/` y acceso «Gestor Arcade Tecnoticis 93» en el Escritorio (retirado el de la 92). No se abrió el portable aquí (pide permiso de administrador).
+- La 93 incluye la 92 (eliminar juegos de TeknoParrot), que estaba sin publicar.
+- Pendiente: que Mauricio, en el RetroBat nuevo, pulse «Tomar referencia de otro RetroBat…» y elija `D:\Videos Intro y musica\RetroBat 2026`.
+- Cierre: turno libre.
+
 ## 2026-12-10 — Claude · Revisión y reposición del RetroBat recuperado
 - Mauricio perdió el disco de trabajo. La copia recuperada está en `D:\Videos Intro y musica\RetroBat 2026` (271 542 archivos, 354,7 GB). `D:\RetroBat` es una instalación vieja de 2025.
 - Revisión: llegaron bien el programa, los emuladores, las BIOS, los juegos de Windows, los temas, 6 de 9 categorías y los datos del Gestor. Se perdieron `es_settings.cfg` (RetroBat lo rehízo con 201 bytes al abrirse hoy), 19 de 21 perfiles de TeknoParrot, 6 `gamelist.xml`, `roms\model2` y `roms\psxarcade`. Además hay 111 ZIP dañados de 1 371. Informe: `docs/informes/2026-12-10-revision-retrobat-recuperado.md`.
-- Repuesto (con respaldo previo en `user	ecnotics-gestorespaldos61210-antes-reposicion`): ajustes desde el respaldo del Gestor del 08-12 más los 5 cambios posteriores, 6 fichas de juegos rescatadas y completadas, y 19 perfiles de TeknoParrot. Los 28 archivos se leen como XML válido. No se abrió RetroBat.
+- Repuesto (con respaldo previo en `user	ecnotics-gestor
+espaldos61210-antes-reposicion`): ajustes desde el respaldo del Gestor del 08-12 más los 5 cambios posteriores, 6 fichas de juegos rescatadas y completadas, y 19 perfiles de TeknoParrot. Los 28 archivos se leen como XML válido. No se abrió RetroBat.
 - Hallazgo: `es_log.1.txt` del 09-12 muestra que esa instalación ya corría desde `C:\RetroBat` y que cps1, cps2, fbneo y sega32x ya tenían la ficha dañada antes de perder el disco.
 - Pendiente: reponer los ZIP dañados, Model 2 y ZiNc desde `D:\Videos Intro y musica\colecciones 2026` (con 7-Zip, sin ejecutar los .exe); Mauricio debe probar RetroBat; scrapear de nuevo cps1 y snes.
 - Cierre: turno libre.
