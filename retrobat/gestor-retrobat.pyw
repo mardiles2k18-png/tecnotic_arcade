@@ -1,14 +1,18 @@
 """Gestor de escritorio Tecnotics para RetroBat."""
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-import filecmp
 import json
+import queue
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 from time import monotonic
+import gestor_permisos
+
+# Antes que nada: los archivos que el Gestor deja en RetroBat heredan sus permisos.
+gestor_permisos.heredar_permisos_en_temporales()
 import webbrowser
 from xml.etree.ElementTree import ParseError
 
@@ -23,6 +27,8 @@ if PORTABLE:
 from PIL import Image, ImageOps, ImageTk
 
 import tkinter as tk
+from gestor_version import TITULO, VERSION
+import gestor_actualizacion
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from gestor_mandos_windows import mandos_directinput, mandos_xinput
@@ -32,15 +38,26 @@ from gestor_teknoparrot_ui import PanelTeknoParrot, SeccionTeknoParrot
 from gestor_firmware_ui import PanelFirmware
 from gestor_emuladores_ui import PanelEmuladores
 from gestor_biblioteca_ui import PanelBiblioteca
+from gestor_probados_ui import PanelProbados
 from gestor_mandos_ui import PanelMandos
+from gestor_migracion_ui import PanelMigracion
+from gestor_temas_ui import PanelTemas
+from gestor_medios_ui import PanelMedios
+from gestor_categorias_ui import PanelCategorias
+import gestor_complementos
+import gestor_instalar_retrobat
+import gestor_juegos_windows
+import gestor_cargar_estilos
+import threading
 from gestor_preparar_ui import PanelEstado
 from gestor_biblioteca import editar_nombre, eliminar_juego, plan_eliminar
 from gestor_bios import (NO_REQUIERE_BIOS, RELEASES_RETROBAT, biblioteca_instalada, buscar_bios_publicas,
                          comprobar_actualizacion, enlace_busqueda, importar_bios_locales, revisar_bios_mame)
+from gestor_duplicados import diagnostico_entrada, recomendar_duplicados_arcade, registrar_diagnostico
 from gestor_duplicados import (Entrada, Grupo, buscar_duplicados, candidato_windows, carpeta_respaldos, clave_titulo,
                                comparar_juego, eliminar_respaldos, guardar_respaldo, leer_entradas, listar_respaldos,
-                               marca_archivo, mismo_archivo, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
-                               retirar_entradas, se_puede_reemplazar)
+                               marca_archivo, mismo_archivo, motivo_retiro_duplicados, plan_duplicados, reemplazar_entrada, restaurar_respaldo,
+                               restaurar_respaldos, retirar_entradas, se_puede_reemplazar)
 from gestor_core import (CARPETAS_MULTIMEDIA, IMPORTACION_MANUAL, NUEVO_LISTO, NUEVO_PENDIENTE,
                          REPETIDO_ORIGEN, SIN_EJECUTABLE, YA_INSTALADO, sin_ejecutable_windows,
                          accesos_windows, buscar_juegos, clave_juego, copiar, copiar_juego_windows, copiar_rom,
@@ -48,7 +65,8 @@ from gestor_core import (CARPETAS_MULTIMEDIA, IMPORTACION_MANUAL, NUEVO_LISTO, N
                          editar_ini, indexar_accesos, inspeccionar_tema,
                          estado_windows, nombre_seguro, nombres_instalados, revisar_bios,
                          requiere_importacion_manual, shortcut, sistemas_instalados, tamanio_copia,
-                         ubicacion_juego_windows)
+                         ubicacion_juego_windows, COPIAR_A_RETROBAT, copiar_y_reemplazar_acceso,
+                         fuera_de_retrobat, juego_por_copiar)
 
 def duracion(segundos):
     segundos = max(0, round(segundos))
@@ -81,10 +99,12 @@ def tamano_visible(tamano):
 class Gestor(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Tecnotics Arcade · Gestor de RetroBat · Vista previa 32")
+        self.title(TITULO)
         self.geometry("1120x760")
         self.minsize(850, 580)
         self.raiz = tk.StringVar()
+        self.raiz.trace_add("write", lambda *_: self.after(1500, self.revisar_permisos))
+        self._instalacion_retrobat_ofrecida = False
         self.origen = tk.StringVar()
         self.categoria = tk.StringVar()
         self.sistema = tk.StringVar()
@@ -99,6 +119,8 @@ class Gestor(tk.Tk):
         self.executor_version = ThreadPoolExecutor(max_workers=1)
         self.consulta_version = None
         self.revision_version = None
+        self.diagnosticos_mame = {}
+        self.raiz_diagnosticos = None
         self.estados_bios = {}
         self.ocupado = False
         self.revision_pendiente = None
@@ -119,24 +141,30 @@ class Gestor(tk.Tk):
         cabecera = ttk.Frame(self, padding=(16, 8, 16, 0))
         cabecera.pack(fill="x")
         ttk.Label(cabecera, image=self.logo).pack(side="left")
-        ttk.Label(cabecera, text="Gestor de RetroBat", font=("Segoe UI", 18, "bold")).pack(
+        ttk.Label(cabecera, text=TITULO, font=("Segoe UI", 18, "bold")).pack(
             side="left", padx=(16, 0)
         )
         self.pestañas = pestañas = ttk.Notebook(self)
         pestañas.pack(fill="both", expand=True, padx=16, pady=(8, 0))
         inicio, panel, bios, ajustes = (ttk.Frame(pestañas, padding=16) for _ in range(4))
         self.panel_biblioteca = PanelBiblioteca(pestañas, self)
+        self.panel_probados = PanelProbados(pestañas, self)
         self.panel_firmware = PanelFirmware(pestañas, self)
         self.panel_emuladores = PanelEmuladores(pestañas, self)
         self.seccion_teknoparrot = SeccionTeknoParrot(self.panel_emuladores, self)
         self.seccion_teknoparrot.pack(fill="x", pady=(0, 10), before=self.panel_emuladores.winfo_children()[0])
         self.panel_mandos = PanelMandos(pestañas, self)
         self.panel_cargar = panel
+        self.panel_migracion = PanelMigracion(pestañas, self)
+        modo_arcade = ttk.Frame(pestañas, padding=16)
+        self.iniciar_modo_arcade(modo_arcade)
         # Orden decidido por Mauricio el 24-11-2026 (docs/gestor-retrobat-reorganizacion.md).
         for pagina, titulo in ((inicio, "Inicio"), (self.panel_biblioteca, "Biblioteca"),
-                               (panel, "Cargar sistemas"), (bios, "BIOS"),
+                               (self.panel_probados, "Juegos probados"),
+                               (panel, "Cargar sistemas"), (self.panel_migracion, "Migrar RetroBat"), (bios, "BIOS"),
                                (self.panel_emuladores, "Emuladores"), (self.panel_firmware, "Firmware"),
-                               (self.panel_mandos, "Mandos"), (ajustes, "Configurar RetroBat")):
+                               (self.panel_mandos, "Mandos"), (ajustes, "Configurar RetroBat"),
+                               (modo_arcade, "Modo arcade")):
             pestañas.add(pagina, text=titulo)
 
         inicio.columnconfigure(1, weight=1)
@@ -153,6 +181,8 @@ class Gestor(tk.Tk):
             row=4, column=0, sticky="w", pady=8)
         ttk.Button(inicio, text="Versiones de RetroBat", command=lambda: webbrowser.open(RELEASES_RETROBAT)).grid(
             row=4, column=1, sticky="w", padx=8)
+        self.boton_instalar_retrobat = ttk.Button(inicio, text="Instalar RetroBat…", command=self.instalar_retrobat)
+        self.boton_instalar_retrobat.grid(row=4, column=2, sticky="w", padx=8)
         ttk.Button(inicio, text="Preparar un juego…", command=self.preparar_juego).grid(
             row=5, column=0, sticky="w", pady=8)
         ttk.Label(inicio, text="Abre la Biblioteca: elige un sistema y un juego para ver sus pasos (emulador, "
@@ -163,15 +193,30 @@ class Gestor(tk.Tk):
         self.iniciar_panel_biblioteca(bios, solo_bios=True)
         pestañas.bind("<<NotebookTabChanged>>", self.cambio_pestana)
 
-        for titulo, acciones in (
-                ("Temas", (("Importar tema…", self.importar_tema), ("Crear tema…", self.tema),
-                           ("Editar tema…", self.editar_tema), ("Eliminar tema…", self.eliminar_tema))),
-                ("Sonido y arranque", (("Instalar intro…", self.intro), ("Importar música…", self.importar_musica))),
-                ("Ajustes", (("Editar retrobat.ini…", self.configurar),))):
-            grupo = ttk.LabelFrame(ajustes, text=titulo, padding=10)
-            grupo.pack(fill="x", pady=(0, 12))
-            for etiqueta, accion in acciones:
-                ttk.Button(grupo, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
+        self.panel_ajustes = ajustes
+        grupo = ttk.LabelFrame(ajustes, text="Ajustes", padding=10)
+        grupo.pack(fill="x", side="bottom", pady=(8, 0))
+        ttk.Button(grupo, text="Editar retrobat.ini…", command=self.configurar).pack(side="left", padx=(0, 8))
+        ttk.Button(grupo, text="Reparar permisos de archivos",
+                   command=lambda: self.revisar_permisos(forzar=True)).pack(side="left", padx=(0, 8))
+        # Temas, intros y música en sub-pestañas para que cada lista tenga espacio.
+        secciones = ttk.Notebook(ajustes)
+        secciones.pack(fill="both", expand=True)
+        grupo_temas = ttk.Frame(secciones, padding=10)
+        secciones.add(grupo_temas, text="Temas")
+        self.panel_temas = PanelTemas(grupo_temas, self)
+        self.panel_temas.pack(fill="both", expand=True)
+        acciones_tema = ttk.Frame(grupo_temas)
+        acciones_tema.pack(fill="x", pady=(8, 0))
+        for etiqueta, accion in (("Importar carpeta…", self.importar_tema), ("Crear tema…", self.tema),
+                                 ("Editar tema…", self.editar_tema)):
+            ttk.Button(acciones_tema, text=etiqueta, command=accion).pack(side="left", padx=(0, 8))
+        self.panel_medios = PanelMedios(secciones, self,
+                                        intro_marca=RECURSOS / "arranque" / "splash" / "tecnotics-arcade.mp4")
+        self.panel_categorias = PanelCategorias(secciones, self,
+                                                paquete=RECURSOS / "logo" / "graficas-categorias")
+        self.iniciar_pantalla_juegos(secciones)
+        self.iniciar_complementos_windows(secciones)
 
         # Cargar sistemas: 1) sistema, 2) preparación (emulador, firmware, BIOS), 3) origen de los juegos.
         self.estado_carga = None
@@ -200,21 +245,23 @@ class Gestor(tk.Tk):
         normal.columnconfigure(1, weight=1)
         normal.rowconfigure(2, weight=1)
         self.carpeta(normal, 0, "Origen de los juegos a importar", self.origen, self.detectar_origen)
-        ttk.Label(normal, text="Categoría en RetroBat (opcional)").grid(row=1, column=0, sticky="w")
+        ttk.Label(normal, text="Carpeta dentro del sistema (opcional)").grid(row=1, column=0, sticky="w")
         categorias = ttk.Frame(normal)
         categorias.grid(row=1, column=1, sticky="ew", padx=8, pady=4)
         self.selector_categoria = ttk.Combobox(categorias, textvariable=self.categoria)
         self.selector_categoria.pack(side="left", fill="x", expand=True)
-        ttk.Button(categorias, text="Nueva categoría…", command=self.crear_categoria).pack(side="right", padx=(6, 0))
+        ttk.Button(categorias, text="Nueva carpeta…", command=self.crear_categoria).pack(side="right", padx=(6, 0))
         self.boton_verificar = ttk.Button(normal, text="Verificar juegos", command=self.previsualizar)
         self.boton_verificar.grid(row=1, column=2)
 
         tabla = ttk.Frame(normal)
         tabla.grid(row=2, column=0, columnspan=3, sticky="nsew", pady=8)
         # «Traspasar»: el usuario marca qué juegos listos se copian (clic en la casilla o barra espaciadora).
-        self.lista = ttk.Treeview(tabla, columns=("traspasar", "juego", "archivo", "estado"), show="headings")
+        self.lista = ttk.Treeview(tabla, columns=("traspasar", "juego", "estilo", "archivo", "estado"),
+                                  show="headings")
         for columna, titulo, ancho in (("traspasar", "Traspasar", 80), ("juego", "Juego", 240),
-                                       ("archivo", "Archivo de origen", 430), ("estado", "Estado", 250)):
+                                       ("estilo", "Estilo", 150), ("archivo", "Archivo de origen", 380),
+                                       ("estado", "Estado", 250)):
             self.lista.heading(columna, text=titulo)
             self.lista.column(columna, width=ancho, anchor="center" if columna == "traspasar" else "w",
                               stretch=columna != "traspasar")
@@ -227,6 +274,10 @@ class Gestor(tk.Tk):
         self.lista.bind("<space>", self.alternar_seleccion)
         self.marcados = set()
         self.notas = {}
+        # Estilo de cada fila (Fighting, Casino…) y estilos que el usuario no quiere traer.
+        self.estilos_fila = {}
+        self.estilos_es = {}
+        self.estilos_excluidos = gestor_cargar_estilos.leer_excluidos(self.preferencias)
         self.lista.tag_configure(YA_INSTALADO, foreground="#14704b")
         self.lista.tag_configure(NUEVO_LISTO, foreground="#0d5795")
         self.lista.tag_configure(NUEVO_PENDIENTE, foreground="#805400")
@@ -243,6 +294,8 @@ class Gestor(tk.Tk):
                                         command=self.comparar_seleccion)
         self.boton_comparar.pack(side="left", padx=(0, 5))
         ttk.Button(acciones_juegos, text="Marcar listos", command=self.marcar_listos).pack(side="left", padx=(0, 5))
+        self.boton_estilos = ttk.Button(acciones_juegos, text="Estilos…", command=self.elegir_estilos)
+        self.boton_estilos.pack(side="left", padx=(0, 5))
         ttk.Button(acciones_juegos, text="Desmarcar", command=self.desmarcar).pack(side="left", padx=(0, 5))
         self.boton_importar = ttk.Button(acciones_juegos, text="Importar marcados", state="disabled",
                                          command=self.importar)
@@ -283,25 +336,64 @@ class Gestor(tk.Tk):
             return
         predeterminada = Path("C:/RetroBat")
         en_c = (predeterminada / "retrobat.exe").is_file()
-        if en_c and not (self.raiz.get() and (Path(self.raiz.get()) / "retrobat.exe").is_file()):
-            self.raiz.set(predeterminada.as_posix())
+        detectada = gestor_instalar_retrobat.detectar(self.raiz.get())
+        if detectada:
+            self.raiz.set(detectada.as_posix())
+        disponible = not detectada and gestor_juegos_windows.windows_compatible()
+        self.boton_instalar_retrobat.state(["!disabled" if disponible else "disabled"])
         self.estado_ruta.set(rf"C:\RetroBat · {'Instalación detectada' if en_c else 'Sin instalación detectada'}")
-        if self.raiz.get() and (Path(self.raiz.get()) / "retrobat.exe").is_file():
+        if detectada:
             self.cargar_sistemas()
         else:
-            self.estado_instalacion.set("RetroBat no se detectó. Si está en otra unidad, elige su carpeta.")
+            self.estado_instalacion.set("RetroBat no se detectó. Puedes instalarlo o elegir la carpeta donde ya lo tienes.")
             self.version_disponible.set("Pendiente de detectar la instalación.")
             self.sistemas = {}
             self.selector["values"] = ()
             self.sistema.set("")
             self.limpiar_paneles_biblioteca()
 
+    def ofrecer_instalacion_retrobat(self):
+        if (not self._instalacion_retrobat_ofrecida and not self.ocupado
+                and self.boton_instalar_retrobat.instate(["!disabled"])):
+            self.instalar_retrobat()
+
+    def instalar_retrobat(self):
+        if self.ocupado or not gestor_juegos_windows.windows_compatible():
+            return
+        if gestor_instalar_retrobat.detectar(self.raiz.get()):
+            self.comprobar_sistema()
+            return
+
+        self._instalacion_retrobat_ofrecida = True
+
+        def confirmar(paquete):
+            tamano = tamano_visible(paquete[2])
+            if not messagebox.askyesno(
+                "Instalar RetroBat",
+                f"No se detectó RetroBat en este PC. ¿Descargar el instalador oficial ({tamano}) y abrirlo?\n\n"
+                "Si ya tienes RetroBat en otra carpeta, pulsa No y elige esa carpeta en Inicio.",
+                parent=self,
+            ):
+                self.estado.set("Puedes instalar RetroBat desde Inicio.")
+                return
+
+            def terminar(raiz):
+                if raiz is None:
+                    self.estado.set("Instalación de RetroBat cancelada.")
+                    return
+                self.raiz.set(raiz.as_posix())
+                self.cargar_sistemas(guardar=True)
+
+            self.ejecutar(
+                lambda informar: gestor_instalar_retrobat.descargar_e_instalar(paquete, informar=informar),
+                terminar, "Descargando RetroBat…", con_progreso=True,
+            )
+
+        self.ejecutar(gestor_instalar_retrobat.consultar, confirmar, "Buscando el instalador oficial de RetroBat…")
+
     def guardar_instalacion(self, raiz):
-        self.preferencias.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=self.preferencias.parent) as temporal:
-            archivo = Path(temporal) / self.preferencias.name
-            archivo.write_text(json.dumps({"retrobat": raiz.resolve().as_posix()}, ensure_ascii=False), encoding="utf-8")
-            archivo.replace(self.preferencias)
+        # Conserva las demás preferencias (por ejemplo, los estilos excluidos).
+        gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {"retrobat": raiz.resolve().as_posix()})
 
     def verificar_version(self, raiz):
         if self.consulta_version is not None:
@@ -399,9 +491,9 @@ class Gestor(tk.Tk):
         if self.ocupado:
             return
         if not sistema:
-            messagebox.showinfo("Nueva categoría", "Selecciona primero el sistema de RetroBat.", parent=self)
+            messagebox.showinfo("Nueva carpeta", "Selecciona primero el sistema de RetroBat.", parent=self)
             return
-        nombre = simpledialog.askstring("Nueva categoría", f"Nombre de la categoría de {sistema.nombre}",
+        nombre = simpledialog.askstring("Nueva carpeta", f"Nombre de la carpeta de juegos de {sistema.nombre}",
                                         initialvalue=self.categoria.get(), parent=self)
         if not nombre:
             return
@@ -411,19 +503,19 @@ class Gestor(tk.Tk):
                     or Path(nombre).suffix.lower() in sistema.extensiones):
                 raise ValueError("Elige un nombre que RetroBat pueda mostrar como carpeta de juegos.")
         except ValueError as error:
-            messagebox.showerror("Nueva categoría", str(error), parent=self)
+            messagebox.showerror("Nueva carpeta", str(error), parent=self)
             return
 
         def terminar(_):
             if self.sistemas.get(self.sistema.get()) == sistema:
                 self.cargar_categorias()
                 self.categoria.set(nombre)
-            messagebox.showinfo("Categoría lista",
-                                "Importa juegos a esta categoría y actualiza la lista de juegos en RetroBat.",
+            messagebox.showinfo("Carpeta lista",
+                                "Importa juegos a esta carpeta y actualiza la lista de juegos en RetroBat.",
                                 parent=self)
 
         destino = sistema.carpeta / nombre
-        self.ejecutar(lambda: destino.mkdir(parents=True, exist_ok=True), terminar, "Creando categoría…")
+        self.ejecutar(lambda: destino.mkdir(parents=True, exist_ok=True), terminar, "Creando carpeta…")
 
     def carpeta(self, panel, fila, titulo, variable, despues=None):
         def elegir():
@@ -443,6 +535,8 @@ class Gestor(tk.Tk):
         self.coincidencias.clear()
         self.marcados.clear()
         self.notas.clear()
+        self.estilos_fila.clear()
+        self.estilos_es.clear()
         self.mostrar_candidatos()
         self.boton_importar.state(["disabled"])
 
@@ -499,6 +593,9 @@ class Gestor(tk.Tk):
                    f" · {pendientes} por revisar")
         if sin_exe:
             resumen += f" · {sin_exe} sin ejecutable"
+        if fuera := gestor_cargar_estilos.fuera_por_estilo(self.filas, self.estilos_fila, self.estilos_excluidos,
+                                                           self.marcados):
+            resumen += f" · {fuera} fuera por su estilo"
         if REPETIDO_ORIGEN in estados:
             resumen += " · Para repetidos, marca una sola copia por juego."
         return resumen
@@ -507,9 +604,102 @@ class Gestor(tk.Tk):
         raiz = Path(self.raiz.get())
         if not self.raiz.get() or not (raiz / "retrobat.exe").is_file():
             raise ValueError("Selecciona la carpeta que contiene retrobat.exe.")
+        if self.raiz_diagnosticos != raiz.resolve():
+            self.diagnosticos_mame = {}
+            self.raiz_diagnosticos = raiz.resolve()
         return raiz
 
-    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False):
+    def revisar_permisos(self, forzar=False):
+        """Repara una vez los archivos que versiones anteriores dejaron solo para administradores."""
+        texto = self.raiz.get()
+        if not texto or not (Path(texto) / "retrobat.exe").is_file():
+            return
+        raiz = Path(texto)
+        if not forzar and not gestor_permisos.necesita_reparacion(raiz):
+            return
+        if self.ocupado:
+            if not forzar:
+                self.after(5000, self.revisar_permisos)
+            return
+
+        def tarea(informar):
+            fallidos = gestor_permisos.reparar(raiz, informar)
+            gestor_permisos.marcar_reparado(raiz)
+            return fallidos
+
+        def terminado(fallidos):
+            if fallidos:
+                self.estado.set(f"Permisos reparados, salvo {len(fallidos)} archivos: {fallidos[0]}")
+            else:
+                self.estado.set("Permisos de RetroBat reparados: RetroBat ya puede leer todos sus archivos.")
+
+        self.ejecutar(tarea, terminado, "Reparando permisos de RetroBat…", con_progreso=True)
+
+    def iniciar_modo_arcade(self, panel):
+        ttk.Label(panel, text="Arranque de Windows", font=("Segoe UI", 14, "bold")).pack(anchor="w")
+        ttk.Label(panel, wraplength=650, text=(
+            "Configura el inicio automático, el PIN de mantenimiento y la pantalla de bienvenida. "
+            "Desde aquí también puedes probar la bienvenida o restaurar el arranque de Windows."
+        )).pack(anchor="w", pady=(8, 12))
+        ttk.Button(panel, text="Abrir controles de Modo arcade…",
+                   command=self.abrir_modo_arcade).pack(anchor="w")
+
+    def abrir_modo_arcade(self):
+        auxiliar = Path(__file__).resolve().parent / "modo_arcade/ModoArcade.exe"
+        if not auxiliar.is_file():
+            messagebox.showerror(TITULO, "Usa el portable compilado para configurar el Modo arcade.", parent=self)
+            return
+        raiz = self.raiz_retrobat()
+        argumentos = [str(auxiliar)]
+        if raiz:
+            argumentos.append(str(raiz / "retrobat.exe"))
+        try:
+            subprocess.Popen(argumentos, cwd=auxiliar.parent)
+        except OSError as error:
+            messagebox.showerror(TITULO, str(error), parent=self)
+
+    def buscar_actualizacion_gestor(self):
+        """Si hay una versión publicada más nueva, se descarga y se instala sola, sin preguntar."""
+        actual = Path(sys.executable).resolve()
+        try:
+            renombrado = gestor_actualizacion.reparar_nombre(actual)
+        except OSError:
+            renombrado = None
+        if renombrado is not None:
+            actual = renombrado
+        anterior = gestor_actualizacion.leer_aviso()
+        if anterior is not None:
+            self.estado.set(f"El Gestor se actualizó solo: de la versión {anterior} a la {VERSION}.")
+            messagebox.showinfo(TITULO, f"El Gestor se actualizó solo de la versión {anterior} a la {VERSION}.",
+                                parent=self)
+        futuro = self.executor.submit(gestor_actualizacion.consultar)
+
+        def revisar():
+            if not futuro.done() or self.ocupado:
+                self.after(300, revisar)
+                return
+            try:
+                disponible = futuro.result()
+            except (OSError, ValueError):
+                disponible = None
+            if not disponible:
+                self.ofrecer_instalacion_retrobat()
+                return
+            version = disponible[0]
+
+            def instalar(nuevo):
+                gestor_actualizacion.escribir_aviso(VERSION, version)
+                gestor_actualizacion.aplicar(actual, nuevo, version)
+                self.estado.set(f"Versión {version} lista. El Gestor se cerrará y se abrirá la versión nueva…")
+                self.after(2500, self.destroy)
+
+            self.ejecutar(lambda: gestor_actualizacion.descargar(disponible, actual.parent), instalar,
+                          f"Hay una versión nueva ({version}). Actualizando automáticamente…")
+
+        revisar()
+
+    def ejecutar(self, tarea, al_terminar, mensaje="Procesando…", *, con_progreso=False, al_fallar=None,
+                 padre_dialogos=None, mostrar_fase=None):
         if self.ocupado:
             return
         self.ocupado = True
@@ -527,6 +717,8 @@ class Gestor(tk.Tk):
             hecho, total, fase = avance
             ahora = monotonic()
             if (fase, total) != fase_actual:
+                if mostrar_fase is not None:
+                    mostrar_fase(fase)
                 fase_actual = (fase, total)
                 inicio_fase = ahora
                 self.barra.stop()
@@ -567,8 +759,13 @@ class Gestor(tk.Tk):
             except Exception as error:
                 self.barra.configure(mode="determinate", value=0)
                 self.detalle_progreso.set("")
-                self.estado.set("La operación falló. Revisa el mensaje e inténtalo de nuevo.")
-                messagebox.showerror("RetroBat", str(error), parent=self)
+                detalle = (f"Acceso denegado: {error.filename or error}"
+                           if isinstance(error, PermissionError) else str(error) or type(error).__name__)
+                self.estado.set(f"La operación falló: {detalle}")
+                if al_fallar is not None:
+                    al_fallar()
+                padre = padre_dialogos if padre_dialogos is not None and padre_dialogos.winfo_exists() else self
+                messagebox.showerror("RetroBat", detalle, parent=padre)
         self.consulta_pendiente = self.after(75, consultar)
 
     def cargar_sistemas(self, *, guardar=False):
@@ -580,9 +777,14 @@ class Gestor(tk.Tk):
         self.panel_emuladores.limpiar()
         self.panel_biblioteca.limpiar()
         self.panel_mandos.limpiar()
+        self.panel_temas.limpiar()
+        self.panel_medios.limpiar()
+        self.panel_categorias.limpiar()
+        self.panel_migracion.limpiar()
         self.panel_teknoparrot.limpiar()
         try:
             raiz = self.raiz_retrobat()
+            self.boton_instalar_retrobat.state(["disabled"])
             self.estado_instalacion.set(f"Instalado · {raiz}")
             en_c = (Path("C:/RetroBat") / "retrobat.exe").is_file()
             self.estado_ruta.set(rf"C:\RetroBat · {'Instalación detectada' if en_c else 'Sin instalación detectada'}")
@@ -593,6 +795,8 @@ class Gestor(tk.Tk):
             self.estado_instalacion.set(f"Instalado · {self.raiz.get()}\n{error}" if instalado else str(error))
             if not instalado:
                 self.version_disponible.set("Pendiente de detectar la instalación.")
+                if gestor_juegos_windows.windows_compatible() and not gestor_instalar_retrobat.detectar():
+                    self.boton_instalar_retrobat.state(["!disabled"])
             return
         self.selector["values"] = sorted(self.sistemas)
         self.estado.set(f"{len(self.sistemas)} sistemas de RetroBat. Elige la carpeta de juegos para verificar.")
@@ -624,6 +828,8 @@ class Gestor(tk.Tk):
             origen = Path(carpeta_origen)
             sistema = self.sistemas[clave_sistema]
             es_windows = sistema.identificador == "windows"
+            # Un juego de Windows que está fuera de RetroBat se copia completo a library\windows.
+            copiar_windows = es_windows and fuera_de_retrobat(origen, raiz)
             carpeta_sistema = sistema.carpeta
             biblioteca_windows = raiz / "library" / "windows"
             destino = carpeta_sistema / nombre_seguro(categoria) if categoria else carpeta_sistema
@@ -633,6 +839,7 @@ class Gestor(tk.Tk):
                 messagebox.showerror("Verificar juegos", str(error), parent=self)
             return
 
+        excluidos = set(self.estilos_excluidos)  # se lee aquí: el trabajo corre en segundo plano
         def buscar(informar):
             juegos = buscar_juegos(origen, sistema)
             if es_windows:
@@ -703,6 +910,10 @@ class Gestor(tk.Tk):
                             estado = "Destino en uso"
                         elif requiere_importacion_manual(elegido):
                             estado = IMPORTACION_MANUAL
+                    if copiar_windows and estado not in (NUEVO_LISTO, NUEVO_PENDIENTE):
+                        por_copiar = juego_por_copiar(candidatos, salida, accesos, raiz)
+                        if por_copiar:
+                            elegido, estado = por_copiar[0], COPIAR_A_RETROBAT
                 filas.append((nombre, candidatos, elegido, salida, estado, coincidencias))
             if not es_windows:
                 copias = Counter(clave_juego(sistema, salida) for _, _, _, salida, estado, _ in filas
@@ -716,29 +927,52 @@ class Gestor(tk.Tk):
                 for nombre, ruta, corto, largo in sin_ejecutable_windows(origen, juegos):
                     filas.append((nombre, [ruta], None, destino / (nombre + ".lnk"),
                                   f"{SIN_EJECUTABLE} · {corto}", largo))
-            return filas
+            # Estilo de cada juego (Fighting, Casino…). Windows no tiene listas de estilos: se muestra «—».
+            aviso = ""
+            if es_windows or not filas:
+                estilos, espanol = [gestor_cargar_estilos.SIN_DATO] * len(filas), {}
+            else:
+                informar(0, None, "Preparando las listas de estilos…")
+                clasificador = gestor_cargar_estilos.crear_clasificador(raiz)
+                archivos = [elegido or (candidatos[0] if candidatos else None)
+                            for _, candidatos, elegido, _, _, _ in filas]
+                estilos, espanol = gestor_cargar_estilos.estilos_de_filas(clasificador, sistema, origen, archivos,
+                                                                          informar)
+                aviso = gestor_cargar_estilos.aviso_estilos(clasificador, excluidos)
+            return filas, estilos, espanol, aviso
 
-        def mostrar(filas):
+        def mostrar(resultado):
             if self.parametros_revision() != parametros:
                 return
+            filas, estilos, espanol, aviso = resultado
             self.limpiar()
-            for nombre, candidatos, elegido, salida, estado, coincidencias in filas:
+            self.estilos_es.update(espanol)
+            for (nombre, candidatos, elegido, salida, estado, coincidencias), estilo in zip(filas, estilos):
                 if estado.startswith(SIN_EJECUTABLE):
-                    item = self.lista.insert("", "end", values=("", nombre, str(candidatos[0]), estado),
+                    item = self.lista.insert("", "end", values=("", nombre, estilo, str(candidatos[0]), estado),
                                              tags=(SIN_EJECUTABLE,))
                     self.filas[item] = (candidatos, None, salida, estado)
                     self.notas[item] = coincidencias
+                    self.estilos_fila[item] = estilo
                     continue
-                item = self.lista.insert("", "end", values=("", nombre, elegido or "", estado), tags=(estado,))
+                item = self.lista.insert("", "end", values=("", nombre, estilo, elegido or "", estado),
+                                         tags=(estado,))
                 self.filas[item] = (candidatos, elegido, salida, estado)
+                self.estilos_fila[item] = estilo
                 if coincidencias:
                     self.coincidencias[item] = coincidencias
                 self.pintar_marca(item)
             resumen = self.actualizar_resumen()
-            self.estado.set(resumen if filas else "No se encontraron juegos compatibles en la carpeta elegida.")
+            self.estado.set((f"{resumen} {aviso}" if aviso else resumen) if filas
+                            else "No se encontraron juegos compatibles en la carpeta elegida.")
             if self.oferta_importar and self.origen_detectado == parametros[:3]:
                 self.oferta_importar = False
-                listos = [item for item, fila in self.filas.items() if fila[3] == NUEVO_LISTO]
+                if aviso and self.estilos_excluidos:
+                    # No se importa solo: sin estilos, lo que el usuario excluyó (Casino…) se colaría.
+                    messagebox.showinfo("Cargar sistemas", f"{aviso}" + chr(10) * 2 + "Marca los juegos a mano y pulsa "
+                                        "«Importar marcados».", parent=self)
+                    return
+                listos = gestor_cargar_estilos.a_marcar(self.filas, self.estilos_fila, self.estilos_excluidos)
                 if listos:
                     self.marcar_listos()
                     self.importar()
@@ -766,7 +1000,7 @@ class Gestor(tk.Tk):
     # ------------------------------------------------------------------ casillas «Traspasar»
     def se_puede_marcar(self, item):
         fila = self.filas.get(item)
-        return fila is not None and fila[3] in (NUEVO_LISTO, REPETIDO_ORIGEN)
+        return fila is not None and fila[3] in (NUEVO_LISTO, REPETIDO_ORIGEN, COPIAR_A_RETROBAT)
 
     def pintar_marca(self, item):
         if item in self.filas:
@@ -799,9 +1033,81 @@ class Gestor(tk.Tk):
         return "break"
 
     def marcar_listos(self):
-        for item, fila in self.filas.items():
-            if fila[3] == NUEVO_LISTO:
-                self.marcados.add(item)
+        # Salta los estilos que el usuario dejó fuera (botón «Estilos…»); a mano sí se pueden marcar.
+        for item in gestor_cargar_estilos.a_marcar(self.filas, self.estilos_fila, self.estilos_excluidos):
+            self.marcados.add(item)
+            self.pintar_marca(item)
+        self.estado.set(self.actualizar_resumen())
+
+    def elegir_estilos(self):
+        """Ventana para elegir qué estilos de juego se traen a RetroBat."""
+        if self.ocupado:
+            return
+        conteo = gestor_cargar_estilos.contar_estilos(self.estilos_fila.values())
+        if not conteo:
+            messagebox.showinfo("Estilos", "Primero verifica una carpeta de juegos para ver sus estilos.", parent=self)
+            return
+        ventana = tk.Toplevel(self)
+        ventana.title("Estilos de juego")
+        ventana.transient(self)
+        ventana.geometry("460x480")
+        contenido = ttk.Frame(ventana, padding=12)
+        contenido.pack(fill="both", expand=True)
+        ttk.Label(contenido, wraplength=420, justify="left", text=(
+            "Desmarca los estilos que no quieres traer a RetroBat. «Marcar listos» los saltará; "
+            "igual puedes marcar a mano un juego suelto.")).pack(anchor="w", pady=(0, 8))
+        marco = ttk.Frame(contenido)
+        marco.pack(fill="both", expand=True)
+        lienzo = tk.Canvas(marco, highlightthickness=0)
+        barra = ttk.Scrollbar(marco, command=lienzo.yview)
+        lienzo.configure(yscrollcommand=barra.set)
+        barra.pack(side="right", fill="y")
+        lienzo.pack(side="left", fill="both", expand=True)
+        lista = ttk.Frame(lienzo)
+        lienzo.create_window((0, 0), window=lista, anchor="nw")
+        lista.bind("<Configure>", lambda _: lienzo.configure(scrollregion=lienzo.bbox("all")))
+        variables = {}
+        for nombre, cantidad, marcado in gestor_cargar_estilos.opciones(conteo, self.estilos_excluidos):
+            variable = tk.BooleanVar(ventana, value=marcado)
+            variables[nombre] = variable
+            texto = gestor_cargar_estilos.texto_opcion(nombre, cantidad, self.estilos_es.get(nombre, ""))
+            ttk.Checkbutton(lista, text=texto, variable=variable).pack(anchor="w", pady=1)
+            if nombre == gestor_cargar_estilos.NO_ES_JUEGO:
+                ttk.Label(lista, text=gestor_cargar_estilos.NOTA_NO_ES_JUEGO, wraplength=380, justify="left",
+                          foreground="#805400").pack(anchor="w", padx=(22, 0), pady=(0, 4))
+        botones = ttk.Frame(contenido)
+        botones.pack(fill="x", pady=(10, 0))
+
+        def todos(valor):
+            for variable in variables.values():
+                variable.set(valor)
+
+        def aceptar():
+            desmarcados = {nombre for nombre, variable in variables.items() if not variable.get()}
+            ventana.destroy()
+            self.aplicar_estilos_excluidos(desmarcados)
+
+        ttk.Button(botones, text="Marcar todos", command=lambda: todos(True)).pack(side="left")
+        ttk.Button(botones, text="Desmarcar todos", command=lambda: todos(False)).pack(side="left", padx=6)
+        ttk.Button(botones, text="Cancelar", command=ventana.destroy).pack(side="right")
+        ttk.Button(botones, text="Aceptar", command=aceptar).pack(side="right", padx=6)
+        ventana.variables = variables
+        ventana.aceptar = aceptar
+        self.ventana_estilos = ventana
+
+    def aplicar_estilos_excluidos(self, desmarcados):
+        """Guarda los estilos que no se traen y quita su marca en la lista."""
+        presentes = {estilo for estilo in self.estilos_fila.values() if estilo != gestor_cargar_estilos.SIN_DATO}
+        self.estilos_excluidos = gestor_cargar_estilos.combinar_excluidos(self.estilos_excluidos, presentes,
+                                                                          desmarcados)
+        try:
+            gestor_cargar_estilos.guardar_excluidos(self.preferencias, self.estilos_excluidos)
+        except OSError as error:
+            messagebox.showwarning("Estilos", f"No se pudo guardar la elección para la próxima vez: {error}",
+                                   parent=self)
+        for item in list(self.marcados):
+            if self.estilos_fila.get(item) in self.estilos_excluidos:
+                self.marcados.discard(item)
                 self.pintar_marca(item)
         self.estado.set(self.actualizar_resumen())
 
@@ -961,7 +1267,8 @@ class Gestor(tk.Tk):
         origen = Path(parametros[1])
         carpeta_sistema = sistema.carpeta
         titulo_sistema = sistema.nombre
-        copiar_windows = es_windows and carpeta_externa
+        # Los juegos de Windows de fuera de RetroBat se copian completos; solo se enlazan si ya están dentro.
+        copiar_windows = es_windows and fuera_de_retrobat(origen, raiz)
         destino = carpeta_sistema / parametros[3] if parametros[3] else carpeta_sistema
         if not es_windows and len({clave_juego(sistema, fila[2]) for _, fila in filas}) != len(filas):
             messagebox.showinfo("Juegos repetidos", "Marca una sola copia de cada juego repetido.", parent=self)
@@ -1010,7 +1317,7 @@ class Gestor(tk.Tk):
             total = sum(tamanos)
             procesado = 0
             informar(0, total, fase)
-            for (item, (candidatos, elegido, destino, _)), tamano in zip(filas, tamanos):
+            for (item, (candidatos, elegido, destino, estado_fila)), tamano in zip(filas, tamanos):
                 copiado = 0
 
                 def avanzar(bytes_copiados):
@@ -1019,6 +1326,15 @@ class Gestor(tk.Tk):
                     informar(procesado + min(copiado, tamano - 1), total, fase)
 
                 try:
+                    if es_windows and estado_fila == COPIAR_A_RETROBAT:
+                        por_copiar = juego_por_copiar(candidatos, destino, destinos_accesos_windows(carpeta_sistema),
+                                                      raiz)
+                        if por_copiar is None:
+                            raise ValueError("El acceso del juego cambió. Pulsa «Verificar» otra vez.")
+                        elegido = copiar_y_reemplazar_acceso(origen, por_copiar[0], biblioteca_windows,
+                                                             por_copiar[1], avanzar)
+                        resultados.append((item, elegido, "Importado", None))
+                        continue
                     if es_windows:
                         registrado, estado = estado_windows(
                             candidatos, destino, objetivos, nombres, origen, biblioteca_windows
@@ -1081,6 +1397,49 @@ class Gestor(tk.Tk):
 
         self.ejecutar(importar_filas, terminar, "Preparando la importación…", con_progreso=True)
 
+    def revisar_complementos(self):
+        """Instala FFmpeg en segundo plano si falta: lo descarga o, sin internet, usa la copia incluida."""
+        if gestor_complementos.ruta_ffmpeg() is not None and getattr(self, "_ffmpeg_revisado", False):
+            return
+        self._ffmpeg_revisado = True
+        faltaba = gestor_complementos.ruta_ffmpeg() is None
+        avance = {"texto": "", "fin": None}
+
+        def trabajar():
+            try:
+                avance["fin"] = ("ok", gestor_complementos.instalar_ffmpeg(
+                    informar=lambda texto: avance.__setitem__("texto", texto)))
+            except Exception as error:  # se informa en la barra de estado, sin cerrar el Gestor
+                avance["fin"] = ("error", str(error) or type(error).__name__)
+
+        def consultar():
+            if avance["fin"] is None:
+                if faltaba and avance["texto"] and not self.ocupado:
+                    self.estado.set(f"Complemento FFmpeg: {avance['texto']}")
+                self.after(500, consultar)
+                return
+            resultado, detalle = avance["fin"]
+            if resultado == "error":
+                self.estado.set(f"No se pudo instalar el complemento FFmpeg: {detalle}")
+            elif detalle != "instalado" and not self.ocupado:
+                origen = "descargado de internet" if detalle == "internet" else "instalado desde el Gestor (sin internet)"
+                self.estado.set(f"Complemento FFmpeg listo: {origen}.")
+
+        threading.Thread(target=trabajar, name="complemento-ffmpeg", daemon=True).start()
+        self.after(500, consultar)
+        if faltaba and self.boton_instalar_retrobat.instate(["disabled"]):
+            messagebox.showinfo(TITULO, (
+                "El Gestor necesita el complemento FFmpeg para convertir música m4a, aac, wma y opus a OGG." + chr(10) * 2 +
+                "Se está instalando en segundo plano: si hay internet se descarga y, si no, se instala la copia "
+                "que trae el Gestor. Puedes seguir usándolo mientras tanto."), parent=self)
+
+    def abrir_ruta(self, ruta):
+        """Abre un archivo o una carpeta local con el programa que Windows tenga asociado."""
+        try:
+            os.startfile(ruta)
+        except OSError as error:
+            messagebox.showerror(TITULO, f"No se pudo abrir {ruta}: {error}", parent=self)
+
     def informe(self, titulo, lineas, enlaces=()):
         ventana = tk.Toplevel(self)
         ventana.title(titulo)
@@ -1089,7 +1448,8 @@ class Gestor(tk.Tk):
             botones = ttk.Frame(ventana, padding=8)
             botones.pack(side="bottom", fill="x")
             for nombre, url in enlaces:
-                ttk.Button(botones, text=nombre, command=lambda destino=url: webbrowser.open(destino)).pack(
+                abrir = webbrowser.open if "://" in url else self.abrir_ruta
+                ttk.Button(botones, text=nombre, command=lambda destino=url, a=abrir: a(destino)).pack(
                     side="left", padx=(0, 6)
                 )
         texto = tk.Text(ventana, wrap="word", padx=12, pady=12)
@@ -1117,15 +1477,28 @@ class Gestor(tk.Tk):
         self.operar(revisar)
 
     def gestionar_duplicados(self, raiz, grupos):
+        from gestor_diagnostico_mame import diagnosticar
+        import gestor_duplicados_registro as registro_dup
+
+        raiz = raiz.resolve()
         ventana = tk.Toplevel(self)
+        if self.winfo_viewable():
+            ventana.transient(self)
         ventana.title("Gestionar duplicados de RetroBat")
         ventana.geometry("1220x660")
         ventana.minsize(780, 420)
         ttk.Label(
             ventana, padding=8, wraplength=1050,
-            text="Marca las copias que quieres conservar. En los grupos revisados, las copias sin marcar "
-                 "se retirarán al aplicar. Los grupos sin ninguna marca quedan intactos.",
+            text="Doble clic sobre la copia que quieres dejar: queda en RetroBat y las demás del grupo pasan a "
+                 "«Fuera del sistema» (se ocultan del menú, sus archivos siguen en el disco). Desde esa lista puedes "
+                 "volver a ingresarlas. Las decisiones se guardan dentro de este RetroBat, así siguen en cualquier PC.",
         ).pack(fill="x")
+        opciones_vista = ttk.Frame(ventana, padding=(8, 0, 8, 6))
+        opciones_vista.pack(fill="x")
+        vista = tk.StringVar(ventana, value="pendientes")
+        titulos_vista = {clave: tk.StringVar(ventana) for clave in ("pendientes", "decididos", "fuera")}
+        for clave, titulo in titulos_vista.items():
+            ttk.Radiobutton(opciones_vista, textvariable=titulo, value=clave, variable=vista).pack(side="left", padx=(0, 14))
         filtros = ttk.Frame(ventana, padding=(8, 0, 8, 6))
         filtros.pack(fill="x")
         filtro = tk.StringVar(ventana)
@@ -1133,7 +1506,8 @@ class Gestor(tk.Tk):
         ttk.Entry(filtros, textvariable=filtro, width=45).pack(side="left")
         resumen = tk.StringVar(ventana)
         ttk.Label(filtros, textvariable=resumen).pack(side="right")
-        marcadas = set()
+        fase_duplicados = tk.StringVar(ventana)
+        ttk.Label(ventana, textvariable=fase_duplicados, padding=(8, 2)).pack(side="bottom", fill="x")
         acciones = ttk.Frame(ventana, padding=8)
         acciones.pack(side="bottom", fill="x")
         cuerpo = ttk.Frame(ventana, padding=(8, 0, 8, 0))
@@ -1141,10 +1515,10 @@ class Gestor(tk.Tk):
         cuerpo.rowconfigure(0, weight=1)
         cuerpo.columnconfigure(0, weight=1)
         tabla = ttk.Treeview(cuerpo, show="tree headings", selectmode="browse",
-                             columns=("conservar", "sistema", "tamano", "decision", "ruta", "destino"))
+                             columns=("conservar", "arranque", "sistema", "tamano", "decision", "motivo", "ruta", "destino"))
         for campo, titulo, ancho in (("#0", "Juego / versión", 295), ("conservar", "Conservar", 86),
-                                     ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
-                                     ("decision", "Decisión", 105), ("ruta", "Entrada de RetroBat", 430),
+                                     ("arranque", "Última prueba", 154), ("sistema", "Sistema", 115), ("tamano", "Tamaño", 94),
+                                     ("decision", "Decisión", 150), ("motivo", "Motivo", 345), ("ruta", "Entrada de RetroBat", 430),
                                      ("destino", "Archivo o destino", 430)):
             tabla.heading(campo, text=titulo)
             tabla.column(campo, width=ancho, minwidth=70, stretch=False,
@@ -1159,52 +1533,163 @@ class Gestor(tk.Tk):
         tabla.tag_configure("conservar", foreground="#17643D")
         tabla.tag_configure("retirar", foreground="#854021")
         por_fila, por_grupo = {}, {}
+        recomendaciones = {}
+        tabla.tag_configure("no retirar", foreground="#a31424")
+        tabla.tag_configure("fuera del sistema", foreground="#6B6B6B")
+        rutas_protegidas = {
+            entrada.ruta for grupo in grupos if any(e.sistema.es_mame for e in grupo.entradas)
+            for entrada in grupo.entradas
+        }
+        clave_preferencia = "duplicados_conservar"
+        instalacion = raiz.as_posix().casefold()
 
-        def actualizar_decisiones():
-            conservar, retirar = plan_duplicados(grupos, marcadas)
+        def clave_entrada(ruta):
+            return ruta.relative_to(raiz).as_posix().casefold()
+
+        def preferencias_duplicados():
+            datos = gestor_cargar_estilos.leer_preferencias(self.preferencias)
+            actuales = datos.get(clave_preferencia)
+            actuales = dict(actuales) if isinstance(actuales, dict) else {}
+            anteriores = datos.get("duplicados_mame_conservar")
+            anteriores = anteriores if isinstance(anteriores, dict) else {}
+            guardadas = actuales.get(instalacion, anteriores.get(instalacion))
+            claves = {ruta for ruta in guardadas if isinstance(ruta, str)} if isinstance(guardadas, list) else set()
+            return actuales, claves
+
+        _, claves_locales = preferencias_duplicados()
+        registro = registro_dup.leer_registro(raiz)
+        if claves_locales - registro["conservar"] - registro["fuera"]:
+            # Marcas de versiones anteriores, guardadas solo en este PC: pasan al registro del disco.
+            try:
+                registro_dup.guardar_registro(raiz, registro["conservar"] | (claves_locales - registro["fuera"]),
+                                              registro["fuera"], "marcas traídas de este PC",
+                                              claves_locales - registro["conservar"] - registro["fuera"])
+                registro = registro_dup.leer_registro(raiz)
+            except OSError:
+                registro["conservar"] |= claves_locales - registro["fuera"]
+        marcadas = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in registro["conservar"]}
+        fuera = {e.ruta for grupo in grupos for e in grupo.entradas if clave_entrada(e.ruta) in registro["fuera"]}
+        # Lo que ya se ocultó con una versión anterior del Gestor también cuenta como fuera del sistema.
+        fuera |= registro_dup.ocultas_en_catalogos(grupos) - marcadas
+
+        def seleccion_grupo(grupo):
+            return frozenset(e.ruta for e in grupo.entradas if e.ruta in marcadas)
+
+        def decidido(grupo):
+            return bool(seleccion_grupo(grupo)) or any(e.ruta in fuera for e in grupo.entradas)
+
+        def guardar_marcas(grupo, nuevas):
+            seleccion_anterior = seleccion_grupo(grupo)
+            decidido_antes = decidido(grupo)
+            actual = registro_dup.leer_registro(raiz)
+            claves = actual["conservar"]
+            claves.difference_update(clave_entrada(ruta) for ruta in seleccion_anterior - nuevas)
+            claves.update(clave_entrada(ruta) for ruta in nuevas - seleccion_anterior)
+            try:
+                registro_dup.guardar_registro(raiz, claves, actual["fuera"])
+                preferencias, locales = preferencias_duplicados()
+                if instalacion in preferencias:
+                    # El registro del disco reemplaza a las marcas que antes quedaban solo en este PC.
+                    del preferencias[instalacion]
+                    gestor_cargar_estilos.actualizar_preferencias(self.preferencias, {clave_preferencia: preferencias})
+            except OSError as error:
+                messagebox.showerror("Guardar versiones", f"No se pudo guardar la elección.\n\n{error}", parent=ventana)
+                return
+            marcadas.difference_update(seleccion_anterior)
+            marcadas.update(nuevas)
+            if decidido_antes == decidido(grupo):
+                actualizar_decisiones()
+            else:
+                fase_duplicados.set("Elección guardada en Decididos." if nuevas else "Grupo devuelto a Pendientes.")
+                cargar_lista()
+
+        def actualizar_decisiones(*_):
+            grupo_activo = grupo_seleccionado()
+            _, retirar = plan_duplicados([grupo_activo], marcadas) if grupo_activo else ([], [])
+            motivo_proteccion = motivo_retiro_duplicados(grupo_activo.entradas) if grupo_activo else None
             pendientes = {entrada.ruta for entrada in retirar}
             for item, entrada in por_fila.items():
                 marcada = entrada.ruta in marcadas
                 decision = "Conservar" if marcada else "Retirar" if entrada.ruta in pendientes else "Por decidir"
+                motivo = ""
+                grupo = por_grupo[tabla.parent(item)]
+                if entrada.ruta in rutas_protegidas:
+                    prueba = diagnostico_entrada(self.diagnosticos_mame, entrada)
+                    estado = prueba["estado"] if prueba else "sin_probar"
+                    decision = "Conservar" if marcada else "Protegida"
+                    tabla.set(item, "arranque", {
+                        "arranca": "Arranque comprobado", "falla": "Falla al iniciar",
+                        "verificado": "Auditoría correcta", "sin_probar": "Sin probar",
+                    }.get(estado, "Sin probar"))
+                    motivo = prueba["motivo"] if prueba else ""
+                    if grupo in recomendaciones:
+                        elegidas, resultado = recomendaciones[grupo]
+                        decision_revision, motivo_revision = resultado[entrada.ruta]
+                        if decision_revision == "No retirar" or seleccion_grupo(grupo) == elegidas:
+                            decision = decision_revision
+                            motivo = " · ".join(filter(None, (motivo_revision, motivo)))
+                elif grupo == grupo_activo and motivo_proteccion:
+                    decision = "No retirar"
+                    motivo = motivo_proteccion
+                if entrada.ruta in fuera:
+                    decision = "Fuera del sistema"
+                    motivo = "Oculta por selección. Usa «Volver a ingresar» para recuperarla."
+                tabla.set(item, "motivo", motivo)
                 tabla.set(item, "conservar", "☑" if marcada else "☐")
                 tabla.set(item, "decision", decision)
                 tabla.item(item, tags=(decision.casefold(),))
-            detalle = f"{len(grupos)} grupos · {len(marcadas)} marcadas · {len(retirar)} por retirar"
-            if len(por_grupo) != len(grupos):
-                detalle += f" · {len(por_grupo)} visibles"
-            resumen.set(detalle)
-            aplicar.configure(state="normal" if retirar else "disabled")
+            habilitar_prueba()
 
         def cargar_lista(*_):
             consulta = clave_titulo(filtro.get())
+            actual = grupo_seleccionado()
+            padres_anteriores = list(por_grupo.values())
+            indice_anterior = padres_anteriores.index(actual) if actual in padres_anteriores else 0
+            modo = vista.get()
+            decididos = {grupo for grupo in grupos if decidido(grupo)}
+            con_fuera = [grupo for grupo in grupos if any(e.ruta in fuera for e in grupo.entradas)]
+            titulos_vista["pendientes"].set(f"Pendientes ({len(grupos) - len(decididos)})")
+            titulos_vista["decididos"].set(f"Decididos ({len(decididos)})")
+            titulos_vista["fuera"].set(f"Fuera del sistema por selección ({sum(1 for g in grupos for e in g.entradas if e.ruta in fuera)})")
             tabla.delete(*tabla.get_children())
             por_fila.clear()
             por_grupo.clear()
             for grupo in grupos:
+                if modo == "fuera":
+                    if grupo not in con_fuera:
+                        continue
+                elif (grupo in decididos) != (modo == "decididos"):
+                    continue
                 coincidencias = (grupo.nombre, *(entrada.ruta.stem for entrada in grupo.entradas),
                                  *(entrada.sistema.nombre for entrada in grupo.entradas))
                 if consulta and not any(consulta in clave_titulo(nombre) for nombre in coincidencias):
                     continue
                 padre = tabla.insert("", "end", text=grupo.nombre, open=True, tags=("grupo",),
-                                     values=("", "", "", "", grupo.evidencia, f"{len(grupo.entradas)} copias"))
+                                     values=("", "", "", "", "", grupo.evidencia, f"{len(grupo.entradas)} copias", ""))
                 por_grupo[padre] = grupo
                 for entrada in grupo.entradas:
+                    if modo == "fuera" and entrada.ruta not in fuera:
+                        continue
                     item = tabla.insert(padre, "end", text=entrada.ruta.name, values=(
-                        "", entrada.sistema.nombre, tamano_visible(entrada.bytes), "", str(entrada.ruta),
+                        "", "", entrada.sistema.nombre, tamano_visible(entrada.bytes), "", "", str(entrada.ruta),
                         str(entrada.archivo) if entrada.archivo else "Destino no encontrado",
                     ))
                     por_fila[item] = entrada
+            if por_grupo and actual is not None:
+                padres = list(por_grupo)
+                fila = next((id_fila for id_fila in padres if por_grupo[id_fila] == actual),
+                            padres[min(indice_anterior, len(padres) - 1)])
+                tabla.selection_set(fila)
+                tabla.focus(fila)
+                tabla.see(fila)
             actualizar_decisiones()
 
         def alternar(item):
             if self.ocupado or item not in por_fila:
                 return
             ruta = por_fila[item].ruta
-            if ruta in marcadas:
-                marcadas.remove(ruta)
-            else:
-                marcadas.add(ruta)
-            actualizar_decisiones()
+            grupo = por_grupo[tabla.parent(item)]
+            guardar_marcas(grupo, seleccion_grupo(grupo) ^ {ruta})
 
         def marcar_casilla(evento):
             item = tabla.identify_row(evento.y)
@@ -1219,28 +1704,182 @@ class Gestor(tk.Tk):
             alternar(tabla.focus())
             return "break"
 
+        def dejar_solo_esta(evento):
+            item = tabla.identify_row(evento.y)
+            if self.ocupado or item not in por_fila or tabla.identify_column(evento.x) == "#1":
+                return
+            entrada = por_fila[item]
+            if vista.get() == "fuera":
+                volver_a_ingresar([entrada])
+                return "break"
+            grupo = por_grupo[tabla.parent(item)]
+            if entrada.ruta not in fuera and seleccion_grupo(grupo) == {entrada.ruta} and all(
+                    e.ruta in fuera for e in grupo.entradas if e.ruta != entrada.ruta):
+                return "break"
+
+            def terminar(_):
+                rutas_grupo = {e.ruta for e in grupo.entradas}
+                marcadas.difference_update(rutas_grupo)
+                marcadas.add(entrada.ruta)
+                fuera.difference_update(rutas_grupo)
+                fuera.update(rutas_grupo - {entrada.ruta})
+                if ventana.winfo_exists():
+                    cargar_lista()
+                    fase_duplicados.set(
+                        f"«{grupo.nombre}»: queda {entrada.sistema.nombre} ({entrada.ruta.name}). "
+                        f"{len(rutas_grupo) - 1} copia(s) pasaron a «Fuera del sistema». Abre RetroBat de nuevo para verlo.")
+
+            ejecutar_en_ventana(lambda: registro_dup.sacar_del_sistema(raiz, grupo, {entrada.ruta}), terminar,
+                                f"Dejando {entrada.ruta.name} de {entrada.sistema.nombre} en RetroBat…")
+            return "break"
+
+        def volver_a_ingresar(entradas=None):
+            if self.ocupado:
+                return
+            if entradas is None:
+                item = tabla.focus()
+                if item in por_fila:
+                    entradas = [por_fila[item]] if por_fila[item].ruta in fuera else []
+                else:
+                    grupo = por_grupo.get(item)
+                    entradas = [e for e in grupo.entradas if e.ruta in fuera] if grupo else []
+            entradas = [e for e in entradas if e.ruta in fuera]
+            if not entradas:
+                return
+
+            def terminar(_):
+                fuera.difference_update(e.ruta for e in entradas)
+                marcadas.update(e.ruta for e in entradas)
+                if ventana.winfo_exists():
+                    cargar_lista()
+                    fase_duplicados.set(f"{len(entradas)} copia(s) volvieron a RetroBat. Abre RetroBat de nuevo para verlas.")
+
+            ejecutar_en_ventana(lambda: registro_dup.reingresar(raiz, entradas), terminar,
+                                "Volviendo a ingresar copias en RetroBat…")
+
         def marcar_sistema():
             item = tabla.focus()
             if not self.ocupado and item in por_fila:
                 sistema = por_fila[item].sistema
                 grupo = por_grupo[tabla.parent(item)]
-                marcadas.update(entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema)
-                actualizar_decisiones()
+                rutas = {entrada.ruta for entrada in grupo.entradas if entrada.sistema == sistema}
+                guardar_marcas(grupo, seleccion_grupo(grupo) | rutas)
 
-        def aplicar_lote():
+        def grupo_seleccionado():
+            item = next(iter(tabla.selection()), "")
+            return por_grupo.get(tabla.parent(item) if item in por_fila else item)
+
+        def habilitar_prueba(*_):
+            grupo = grupo_seleccionado()
+            disponible = grupo and any(e.sistema.es_mame for e in grupo.entradas)
+            arcade_activo = disponible and not self.ocupado
+            item = tabla.focus()
+            hay_fuera = (por_fila[item].ruta in fuera if item in por_fila
+                         else bool(grupo) and any(e.ruta in fuera for e in grupo.entradas))
+            reingresar_boton.configure(state="normal" if hay_fuera and not self.ocupado else "disabled")
+            probar.configure(state="normal" if arcade_activo else "disabled")
+            revisar.configure(state="normal" if arcade_activo else "disabled")
+            pendiente = seleccion_grupo(grupo) if disponible else plan_duplicados([grupo], marcadas)[1] if grupo else []
+            aplicar.configure(state="normal" if pendiente and not self.ocupado else "disabled")
+            cantidad = f"{len(por_grupo)} de {len(grupos)} grupos" if len(por_grupo) != len(grupos) else f"{len(grupos)} grupos"
+            estado = f"{len(pendiente)} marcadas en {grupo.nombre}" if disponible else f"{len(pendiente)} por retirar"
+            resumen.set(f"{cantidad} · {estado}")
+
+        def ejecutar_en_ventana(tarea, terminar, mensaje, *, con_progreso=False):
+            def mostrar(fase):
+                if ventana.winfo_exists():
+                    fase_duplicados.set(fase)
+                    habilitar_prueba()
+
+            def listo(resultado):
+                if ventana.winfo_exists():
+                    mostrar("Listo")
+                    terminar(resultado)
+
+            self.ejecutar(tarea, listo, mensaje, con_progreso=con_progreso, padre_dialogos=ventana,
+                          mostrar_fase=mostrar, al_fallar=lambda: mostrar("La operación falló."))
+
+        def revisar_grupo():
+            grupo = grupo_seleccionado()
+            if self.ocupado or not grupo:
+                return
+            elegidas = seleccion_grupo(grupo)
+
+            def terminar(resultado):
+                if ventana.winfo_exists():
+                    recomendaciones[grupo] = (elegidas, resultado)
+                    actualizar_decisiones()
+
+            diagnosticos = dict(self.diagnosticos_mame)
+            ejecutar_en_ventana(lambda informar: recomendar_duplicados_arcade(
+                raiz, grupo, elegidas, informar, diagnosticos=diagnosticos),
+                          terminar, "Revisando dependencias del grupo…", con_progreso=True)
+
+        def probar_grupo():
+            grupo = grupo_seleccionado()
+            if self.ocupado or not grupo:
+                return
+            copias = [e for e in grupo.entradas if e.sistema.es_mame]
+
+            def tarea(informar):
+                resultados = []
+                for indice, entrada in enumerate(copias):
+                    informar(indice, len(copias), f"Probando {entrada.ruta.name} ({indice + 1} de {len(copias)})…")
+                    try:
+                        marca = marca_archivo(entrada.ruta)
+                        if marca != entrada.marca:
+                            raise ValueError("La copia cambió. Actualiza la búsqueda de duplicados.")
+                        resultado = diagnosticar(raiz, entrada.ruta, probar=True)
+                    except (OSError, ValueError) as error:
+                        marca = entrada.marca
+                        resultado = {"ruta": str(entrada.ruta), "estado": "sin_probar", "motivo": str(error)}
+                    resultados.append((entrada.ruta, marca, resultado))
+                return resultados
+
+            def terminar(resultados):
+                for ruta, marca, resultado in resultados:
+                    registrar_diagnostico(self.diagnosticos_mame, ruta, marca, resultado)
+                if ventana.winfo_exists():
+                    actualizar_decisiones()
+
+            ejecutar_en_ventana(tarea, terminar, "Probando el arranque del grupo…", con_progreso=True)
+
+        def aplicar_grupo():
             if self.ocupado:
                 return
-            conservar, retirar = plan_duplicados(grupos, marcadas)
+            grupo = grupo_seleccionado()
+            if grupo is None:
+                return
+            if any(e.sistema.es_mame for e in grupo.entradas):
+                visibles = seleccion_grupo(grupo)
+                if not visibles:
+                    return
+                nombres = "\n".join(f"• {e.sistema.nombre}: {e.ruta.name}" for e in grupo.entradas if e.ruta in visibles)
+                if messagebox.askyesno("Aplicar selección en RetroBat",
+                                      f"Quedarán visibles en el menú:\n{nombres}\n\n"
+                                      "Las demás copias del grupo se ocultarán. Sus archivos quedarán en el disco.",
+                                      parent=ventana):
+                    def terminar_visibles(_):
+                        rutas_grupo = {e.ruta for e in grupo.entradas}
+                        fuera.difference_update(rutas_grupo)
+                        fuera.update(rutas_grupo - visibles)
+                        if ventana.winfo_exists():
+                            cargar_lista()
+                            fase_duplicados.set("Selección aplicada. Vuelve a abrir RetroBat para verla.")
+
+                    ejecutar_en_ventana(lambda: registro_dup.sacar_del_sistema(raiz, grupo, visibles),
+                                        terminar_visibles, "Guardando las versiones visibles…")
+                return
+            conservar, retirar = plan_duplicados([grupo], marcadas)
             if not retirar:
                 return
             rutas = {entrada.ruta for entrada in retirar}
-            afectados = sum(any(entrada.ruta in rutas for entrada in grupo.entradas) for grupo in grupos)
             retirar_texto = "\n".join(f"• {x.sistema.nombre}: {x.ruta}" for x in retirar[:8])
             if len(retirar) > 8:
                 retirar_texto += f"\n… y {len(retirar) - 8} más."
             if not messagebox.askyesno(
                 "Retirar copias con respaldo",
-                f"Se aplicarán las decisiones de {afectados} grupos y se conservarán {len(conservar)} copias.\n\n"
+                f"Se aplicará la selección de «{grupo.nombre}» y se conservarán {len(conservar)} copias.\n\n"
                 f"Se retirarán {len(retirar)} entradas:\n{retirar_texto}\n\n"
                 "Las entradas se guardarán en un respaldo. En Windows solo se retira el acceso directo.",
                 parent=ventana,
@@ -1259,9 +1898,10 @@ class Gestor(tk.Tk):
                     cargar_lista()
                 messagebox.showinfo("Respaldo creado",
                                     f"{len(retirar)} copias retiradas de RetroBat.\n\nRespaldo: {respaldo}",
-                                    parent=self)
+                                    parent=ventana)
 
-            self.ejecutar(lambda: retirar_entradas(raiz, conservar, retirar), terminar, "Retirando copias con respaldo…")
+            ejecutar_en_ventana(lambda: retirar_entradas(raiz, conservar, retirar), terminar,
+                                "Retirando copias con respaldo…")
 
         def restaurar():
             if self.ocupado:
@@ -1283,13 +1923,22 @@ class Gestor(tk.Tk):
 
             self.ejecutar(lambda: restaurar_respaldo(raiz, Path(carpeta)), terminar, "Restaurando archivos…")
 
-        aplicar = ttk.Button(acciones, text="Aplicar selección…", command=aplicar_lote)
+        aplicar = ttk.Button(acciones, text="Aplicar selección…", command=aplicar_grupo)
         aplicar.pack(side="left", padx=(0, 6))
+        probar = ttk.Button(acciones, text="Probar grupo MAME", command=probar_grupo, state="disabled")
+        probar.pack(side="left", padx=(0, 6))
+        revisar = ttk.Button(acciones, text="Revisar dependencias", command=revisar_grupo, state="disabled")
+        revisar.pack(side="left", padx=(0, 6))
+        tabla.bind("<<TreeviewSelect>>", actualizar_decisiones)
         ttk.Button(acciones, text="Marcar este sistema en el grupo", command=marcar_sistema).pack(side="left")
+        reingresar_boton = ttk.Button(acciones, text="Volver a ingresar", command=volver_a_ingresar, state="disabled")
+        reingresar_boton.pack(side="left", padx=(6, 0))
         ttk.Button(acciones, text="Restaurar respaldo…", command=restaurar).pack(side="right")
         tabla.bind("<Button-1>", marcar_casilla)
         tabla.bind("<space>", marcar_con_teclado)
+        tabla.bind("<Double-1>", dejar_solo_esta)
         filtro.trace_add("write", cargar_lista)
+        vista.trace_add("write", cargar_lista)
         cargar_lista()
 
     def iniciar_panel_biblioteca(self, panel, *, solo_bios=False):
@@ -1357,6 +2006,7 @@ class Gestor(tk.Tk):
 
         def seleccionar(_=None):
             elegidos = [por_fila[item] for item in tabla.selection() if item in por_fila]
+            boton_restaurar.state(["!disabled" if elegidos and not self.ocupado else "disabled"])
             boton_borrar.state(["!disabled" if elegidos and not self.ocupado else "disabled"])
             boton_vaciar.state(["!disabled" if por_fila and not self.ocupado else "disabled"])
             boton_actualizar.state(["disabled" if self.ocupado else "!disabled"])
@@ -1366,7 +2016,8 @@ class Gestor(tk.Tk):
             elif elegidos:
                 texto = f"{len(elegidos)} respaldos seleccionados · {tamano(elegidos)}"
             else:
-                texto = "Usa Ctrl o Mayús para seleccionar varios respaldos." if por_fila else ""
+                texto = ("Elige un respaldo y pulsa «Restaurar seleccionados…» para devolverlo a la biblioteca. "
+                         "Usa Ctrl o Mayús para seleccionar varios.") if por_fila else ""
             detalle.configure(state="normal")
             detalle.delete("1.0", "end")
             detalle.insert("1.0", texto)
@@ -1434,8 +2085,48 @@ class Gestor(tk.Tk):
             self.ejecutar(lambda: eliminar_respaldos(raiz, elegidos), terminado, mensaje.get())
             seleccionar()
 
+        def restaurar():
+            if self.ocupado:
+                return
+            elegidos = [por_fila[fila] for fila in tabla.selection() if fila in por_fila]
+            if not elegidos:
+                return
+            contenido = "\n".join(f"• {', '.join(respaldo.rutas) or respaldo.carpeta.name}" for respaldo in elegidos[:6])
+            if len(elegidos) > 6:
+                contenido += f"\n• y {len(elegidos) - 6} más"
+            if not messagebox.askyesno(
+                "Restaurar respaldos", f"¿Devolver a la biblioteca {len(elegidos)} respaldos?\n\n{contenido}\n\n"
+                "Los archivos vuelven a su carpeta original. No se reemplaza nada que ya exista.",
+                parent=ventana,
+            ) or self.ocupado:
+                return
+
+            def terminado(resultado):
+                restaurados, errores = resultado
+                informe = f"{restaurados} de {len(elegidos)} respaldos restaurados en la biblioteca."
+                self.estado.set(informe)
+                if restaurados:
+                    self.cargar_categorias()
+                    self.panel_biblioteca.limpiar()
+                    self.limpiar_paneles_biblioteca()
+                    if self.pestañas.select() == str(self.panel_biblioteca):
+                        self.panel_biblioteca.actualizar()
+                if ventana.winfo_exists():
+                    if errores:
+                        detalles = "\n".join(errores[:4])
+                        if len(errores) > 4:
+                            detalles += f"\nY {len(errores) - 4} errores más."
+                        messagebox.showwarning("Restaurar respaldos", f"{informe}\n\n{detalles}", parent=ventana)
+                    cargar(informe)
+
+            mensaje.set("Restaurando respaldos…")
+            self.ejecutar(lambda: restaurar_respaldos(raiz, elegidos), terminado, mensaje.get())
+            seleccionar()
+
         boton_actualizar = ttk.Button(acciones, text="Actualizar", command=cargar)
         boton_actualizar.pack(side="left")
+        boton_restaurar = ttk.Button(acciones, text="Restaurar seleccionados…", command=restaurar)
+        boton_restaurar.pack(side="left", padx=(8, 0))
         boton_borrar = ttk.Button(acciones, text="Eliminar seleccionados…", command=borrar)
         boton_borrar.pack(side="left", padx=8)
         boton_vaciar = ttk.Button(acciones, text="Vaciar respaldos…", command=lambda: borrar(todos=True))
@@ -1448,8 +2139,26 @@ class Gestor(tk.Tk):
         for widget in self.panel_bios.contenido.winfo_children():
             widget.destroy()
 
+    def actualizar_despues_de_migrar(self, destino):
+        if not self.raiz.get() or Path(self.raiz.get()).resolve() != destino:
+            return
+        self.panel_biblioteca.limpiar()
+        self.limpiar_paneles_biblioteca()
+        seleccion = self.pestañas.select()
+        if seleccion == str(self.panel_biblioteca):
+            self.panel_biblioteca.actualizar()
+        elif seleccion == str(self.panel_bios):
+            self.ver_biblioteca(self.panel_bios, solo_bios=True)
+
     def preparar_juego(self):
         self.pestañas.select(self.panel_biblioteca)
+
+    def app_raiz_cambio(self, raiz_panel):
+        """True si el panel todavía no leyó la instalación elegida en Inicio."""
+        try:
+            return bool(self.raiz.get()) and raiz_panel != Path(self.raiz.get()).resolve()
+        except OSError:
+            return False
 
     def cambio_pestana(self, evento):
         pestañas = evento.widget
@@ -1459,6 +2168,9 @@ class Gestor(tk.Tk):
         if seleccion == str(self.panel_biblioteca):
             if self.panel_biblioteca.raiz is None and self.sistemas:
                 self.panel_biblioteca.actualizar()
+        elif seleccion == str(self.panel_probados):
+            if self.app_raiz_cambio(self.panel_probados.raiz):
+                self.panel_probados.actualizar()
         elif seleccion == str(self.panel_cargar):
             # Vuelve a comprobar: el emulador o el firmware pudieron instalarse en otra pestaña.
             if self.sistema.get():
@@ -1472,6 +2184,9 @@ class Gestor(tk.Tk):
             self.seccion_teknoparrot.actualizar()
             if self.panel_emuladores.raiz is None:
                 self.panel_emuladores.actualizar()
+        elif seleccion == str(self.panel_ajustes):
+            self.panel_temas.actualizar()
+            self.panel_medios.actualizar()
         elif self.sistemas and seleccion == str(self.panel_bios):
             self.ver_biblioteca(self.panel_bios, solo_bios=True)
 
@@ -1498,7 +2213,7 @@ class Gestor(tk.Tk):
         botones = ttk.Frame(ventana, padding=8)
         botones.pack(side="bottom", fill="x")
         tabla = ttk.Treeview(ventana, columns=("juegos", "bios"), show="tree headings", selectmode="browse")
-        tabla.heading("#0", text="Sistema" if solo_bios else "Sistema / categoría / juego")
+        tabla.heading("#0", text="Sistema" if solo_bios else "Sistema / carpeta / juego")
         tabla.heading("juegos", text="Juegos")
         tabla.heading("bios", text="Estado de BIOS")
         tabla.column("#0", width=330)
@@ -1816,106 +2531,6 @@ class Gestor(tk.Tk):
         if agregar:
             ventana.after_idle(importar_local)
 
-    def intro(self):
-        def instalar(raiz):
-            archivo = filedialog.askopenfilename(title="Video de intro", filetypes=[("Video MP4", "*.mp4")],
-                                                 initialdir=RECURSOS / "arranque" / "splash")
-            if not archivo:
-                return
-            archivo = Path(archivo)
-            if archivo.suffix.lower() != ".mp4":
-                raise ValueError("Selecciona un video MP4.")
-            destino = raiz / "emulationstation" / ".emulationstation" / "video" / archivo.name
-            if not messagebox.askyesno("Intro", "¿Copiar el video y activarlo en retrobat.ini?", parent=self):
-                return
-
-            def aplicar(informar):
-                if destino.exists():
-                    if not filecmp.cmp(archivo, destino, shallow=False):
-                        raise FileExistsError(f"Ya existe otro video con ese nombre: {destino}")
-                else:
-                    copiar_con_progreso(archivo, destino, informar, "Copiando el video de inicio…")
-                informar(0, None, "Actualizando retrobat.ini…")
-                editar_ini(raiz, "SplashScreen", {"EnableIntro": "1", "RandomVideo": "0",
-                                                "FilePath": "default", "FileName": archivo.name})
-            self.ejecutar(aplicar, lambda _: self.estado.set(f"Intro configurada: {archivo.name}"), con_progreso=True)
-        self.operar(instalar)
-
-    def importar_musica(self):
-        def elegir(raiz):
-            elegidas = filedialog.askopenfilenames(
-                title="Elige la música para el menú de RetroBat",
-                filetypes=[("Música", "*.mp3 *.ogg *.wav *.flac")], parent=self)
-            if not elegidas:
-                return
-            destino = raiz / "emulationstation" / ".emulationstation" / "music"
-
-            def instalar(informar):
-                copiadas, existentes, errores = 0, 0, []
-                for ruta in map(Path, elegidas):
-                    salida = destino / ruta.name
-                    if ruta.suffix.lower() not in {".mp3", ".ogg", ".wav", ".flac"}:
-                        errores.append(f"{ruta.name}: formato no admitido.")
-                        continue
-                    try:
-                        copiar_con_progreso(ruta, salida, informar, f"Copiando {ruta.name}…")
-                    except FileExistsError:
-                        if salida.is_file():
-                            existentes += 1
-                        else:
-                            errores.append(f"{ruta.name}: el destino ya está ocupado.")
-                    except (OSError, ValueError) as error:
-                        errores.append(f"{ruta.name}: {error}")
-                    else:
-                        copiadas += 1
-                return copiadas, existentes, errores
-
-            def terminar(resultado):
-                copiadas, existentes, errores = resultado
-                self.estado.set(f"Música: {copiadas} copiadas · {existentes} nombres existentes · {len(errores)} errores.")
-                if errores:
-                    self.informe("Archivos de música pendientes", errores)
-
-            self.ejecutar(instalar, terminar, "Importando música…", con_progreso=True)
-        self.operar(elegir)
-
-    def eliminar_tema(self):
-        def elegir(raiz):
-            temas = raiz.resolve() / "emulationstation" / ".emulationstation" / "themes"
-            if not temas.is_dir():
-                raise ValueError("No hay una carpeta de temas en esta instalación.")
-            elegida = filedialog.askdirectory(title="Selecciona el tema instalado que quieres eliminar",
-                                              initialdir=temas, parent=self)
-            if not elegida:
-                return
-            tema = Path(elegida)
-            if tema.parent != temas or tema.resolve() != tema:
-                raise ValueError("Selecciona una carpeta de tema instalada directamente dentro de themes.")
-            marca = marca_archivo(tema)
-            if not messagebox.askyesno(
-                "Eliminar tema", f"¿Retirar {tema.name} de RetroBat?\n\n{tema}\n\n"
-                "Se moverá a un respaldo. Si está activo, elige otro tema en RetroBat.", parent=self,
-            ):
-                return
-
-            def retirar():
-                if tema.resolve() != tema or marca_archivo(tema) != marca:
-                    raise ValueError("La carpeta del tema cambió. Selecciónala de nuevo.")
-                respaldos = raiz / "user" / "tecnotics-gestor" / "temas-retirados"
-                respaldos.mkdir(parents=True, exist_ok=True)
-                carpeta = Path(tempfile.mkdtemp(dir=respaldos))
-                destino = carpeta / tema.name
-                try:
-                    tema.rename(destino)
-                except OSError:
-                    carpeta.rmdir()
-                    raise
-                return destino
-
-            self.ejecutar(retirar, lambda destino: self.estado.set(f"Tema retirado. Respaldo: {destino}"),
-                          "Retirando el tema…")
-        self.operar(elegir)
-
     def importar_tema(self):
         def elegir(raiz):
             carpeta = filedialog.askdirectory(
@@ -1963,6 +2578,7 @@ class Gestor(tk.Tk):
 
                 def terminar(_):
                     mensaje = f"Tema instalado: {origen.name}. Selecciónalo en RetroBat."
+                    self.panel_temas.actualizar()
                     self.estado.set(mensaje)
                     if ventana.winfo_exists():
                         progreso.configure(textvariable="", text=mensaje)
@@ -1988,9 +2604,13 @@ class Gestor(tk.Tk):
             nombre = simpledialog.askstring("Crear tema", "Nombre de carpeta del nuevo tema", parent=self)
             if nombre:
                 destino = raiz / "emulationstation" / ".emulationstation" / "themes" / nombre_seguro(nombre)
+                def terminar(_):
+                    self.panel_temas.actualizar()
+                    self.estado.set(f"Tema creado: {nombre}. Selecciónalo en RetroBat.")
+
                 self.ejecutar(
                     lambda informar: copiar_con_progreso(plantilla, destino, informar, "Copiando el tema…"),
-                    lambda _: self.estado.set(f"Tema creado: {nombre}. Selecciónalo en RetroBat."),
+                    terminar,
                     con_progreso=True,
                 )
         self.operar(crear)
@@ -2003,6 +2623,127 @@ class Gestor(tk.Tk):
             if archivo:
                 subprocess.Popen(["notepad.exe", archivo])
         self.operar(editar)
+
+    def iniciar_pantalla_juegos(self, secciones):
+        import gestor_pantalla_juegos
+
+        panel = ttk.Frame(secciones, padding=16)
+        secciones.add(panel, text="Pantalla de juegos")
+        ttk.Label(panel, text="Cómo se ven los juegos en todos los sistemas").pack(anchor="w")
+        ttk.Label(
+            panel, wraplength=640, justify="left",
+            text="El marco decorativo es el dibujo que RetroBat pone alrededor del juego (la máquina, el panel de "
+                 "controles). Estirar la imagen hace que el juego ocupe toda la pantalla; los juegos antiguos, "
+                 "pensados para pantallas cuadradas, se verán más anchos. Los juegos ya abren siempre a pantalla "
+                 "completa. Si quitas la pausa, el juego sigue corriendo aunque otra ventana (por ejemplo una "
+                 "carpeta abierta) pase delante; así no queda en negro y en pausa. Los juegos de TeknoParrot "
+                 "vienen casi todos en ventana; marca la última casilla para abrirlos a pantalla completa. "
+                 "Cierra RetroBat antes de guardar.",
+        ).pack(anchor="w", pady=(8, 12))
+        marco = tk.BooleanVar(value=True)
+        estirar = tk.BooleanVar(value=False)
+        pausar = tk.BooleanVar(value=True)
+        teknoparrot = tk.BooleanVar(value=False)
+        ttk.Checkbutton(panel, text="Mostrar el marco decorativo alrededor de los juegos",
+                        variable=marco).pack(anchor="w")
+        ttk.Checkbutton(panel, text="Estirar la imagen para llenar toda la pantalla",
+                        variable=estirar).pack(anchor="w", pady=(4, 0))
+        ttk.Checkbutton(panel, text="Pausar el juego cuando otra ventana pasa delante",
+                        variable=pausar).pack(anchor="w", pady=(4, 0))
+        ttk.Checkbutton(panel, text="Abrir los juegos de TeknoParrot a pantalla completa",
+                        variable=teknoparrot).pack(anchor="w", pady=(4, 12))
+        botones = ttk.Frame(panel)
+        botones.pack(anchor="w")
+        estado = tk.StringVar()
+        ttk.Label(panel, textvariable=estado, wraplength=640, justify="left").pack(anchor="w", pady=(12, 0))
+
+        def leer(*_):
+            try:
+                actual = gestor_pantalla_juegos.leer_estado(self.raiz_retrobat().resolve())
+            except (OSError, ValueError, ParseError) as error:
+                estado.set(str(error))
+                return
+            marco.set(actual["marco"])
+            estirar.set(actual["estirar"])
+            pausar.set(actual["pausar"])
+            teknoparrot.set(actual["teknoparrot_completa"])
+            estado.set("Ahora: " + ("con marco" if actual["marco"] else "sin marco") + " · " +
+                       ("imagen estirada a toda la pantalla" if actual["estirar"]
+                        else "imagen con su forma original") + " · " +
+                       ("se pausa si otra ventana pasa delante." if actual["pausar"]
+                        else "no se pausa aunque otra ventana pase delante.") + " · " +
+                       ("TeknoParrot a pantalla completa." if actual["teknoparrot_completa"]
+                        else "TeknoParrot como venga cada juego."))
+
+        def guardar():
+            def aplicar(raiz):
+                self.ejecutar(lambda: gestor_pantalla_juegos.aplicar(raiz.resolve(), marco=marco.get(),
+                                                                     estirar=estirar.get(),
+                                                                     pausar=pausar.get(),
+                                                                     teknoparrot_completa=teknoparrot.get()),
+                              lambda _: (leer(), estado.set(estado.get() + " Guardado para todos los sistemas.")),
+                              "Guardando la pantalla de los juegos…")
+            self.operar(aplicar)
+
+        ttk.Button(botones, text="Guardar para todos los sistemas", command=guardar).pack(side="left")
+        ttk.Button(botones, text="Volver a leer", command=leer).pack(side="left", padx=8)
+        panel.bind("<Map>", leer)
+
+    def iniciar_complementos_windows(self, secciones):
+        panel = ttk.Frame(secciones, padding=16)
+        secciones.add(panel, text="Complementos de Windows")
+        ttk.Label(panel, text="Preparar Windows para juegos").pack(anchor="w")
+        ttk.Label(
+            panel, wraplength=600, justify="left",
+            text="Instala Visual C++ de 32 y 64 bits, DirectX clásico, .NET Framework 3.5 y 4.8, XNA, OpenAL y DirectPlay. "
+                 "Se requiere internet y permiso de administrador. Algunos juegos tienen requisitos propios.",
+        ).pack(anchor="w", pady=(8, 12))
+        estado = tk.StringVar()
+        boton = ttk.Button(panel, text="Instalar complementos…")
+        boton.pack(anchor="w")
+        ttk.Label(panel, textvariable=estado, wraplength=600).pack(anchor="w", pady=(12, 0))
+
+        def instalar():
+            if not messagebox.askyesno(
+                "Complementos de Windows",
+                "¿Instalar los complementos en este equipo? Windows pedirá permiso de administrador.",
+                parent=self,
+            ):
+                return
+            boton.state(["disabled"])
+            estado.set("Instalación en curso. El progreso aparecerá en una ventana de Windows.")
+            resultado = queue.SimpleQueue()
+
+            def trabajar():
+                try:
+                    resultado.put(gestor_juegos_windows.instalar())
+                except (OSError, ValueError) as error:
+                    resultado.put(str(error))
+
+            def revisar():
+                try:
+                    codigo = resultado.get_nowait()
+                except queue.Empty:
+                    self.after(200, revisar)
+                    return
+                boton.state(["!disabled"])
+                avisos = {
+                    0: "Complementos listos.",
+                    gestor_juegos_windows.REINICIAR: "Complementos listos. Reinicia Windows para aplicar los cambios.",
+                    gestor_juegos_windows.CON_ERRORES: "Quedaron complementos pendientes. Puedes volver a intentar.",
+                    gestor_juegos_windows.CANCELADO: "Se canceló el permiso de administrador.",
+                    21: "Ya hay una instalación de complementos en curso.",
+                }
+                estado.set(avisos.get(codigo, f"No se pudo completar la instalación ({codigo})."))
+
+            threading.Thread(target=trabajar, daemon=True).start()
+            self.after(200, revisar)
+
+        boton.configure(command=instalar)
+        if not gestor_juegos_windows.windows_compatible():
+            boton.state(["disabled"])
+            estado.set("Disponible en Windows 10 y 11 de 64 bits (x64).")
+
 
     def configurar(self):
         def abrir(raiz):
@@ -2071,6 +2812,16 @@ class Gestor(tk.Tk):
         self.operar(abrir)
 
 
+def evitar_aviso_barra_juegos(app):
+    """Sin la Barra de juegos de Xbox, Windows interrumpe los juegos con un aviso de ms-gamingoverlay."""
+    import gestor_barra_juegos
+    try:
+        if gestor_barra_juegos.evitar_aviso():
+            app.estado.set("Se desactivó el aviso de la Barra de juegos de Xbox en este equipo.")
+    except OSError:
+        pass
+
+
 if __name__ == "__main__":
     if os.name != "nt":
         raise SystemExit("El gestor se ejecuta en Windows.")
@@ -2092,16 +2843,46 @@ if __name__ == "__main__":
             app = Gestor()
             app.update()
             titulos = tuple(app.pestañas.tab(pagina, "text") for pagina in app.pestañas.tabs())
-            if titulos != ("Inicio", "Biblioteca", "Cargar sistemas", "BIOS", "Emuladores", "Firmware", "Mandos",
-                           "Configurar RetroBat"):
+            if titulos != ("Inicio", "Biblioteca", "Juegos probados", "Cargar sistemas", "Migrar RetroBat", "BIOS", "Emuladores", "Firmware",
+                           "Mandos",
+                           "Configurar RetroBat", "Modo arcade"):
                 raise RuntimeError(f"Pestañas inesperadas: {titulos}")
+            if not (Path(__file__).resolve().parent / "modo_arcade/ModoArcade.exe").is_file():
+                raise RuntimeError("El portable no incluye Modo arcade.")
             from gestor_firmware import catalogo_incluido
             if "psvita" not in catalogo_incluido():
                 raise RuntimeError("El portable no incluye el catálogo de firmware.")
             from gestor_emuladores import rutas_incluidas
             if "pcsx2" not in rutas_incluidas():
                 raise RuntimeError("El portable no incluye las rutas de los emuladores.")
-            for panel in (app.panel_biblioteca, app.panel_cargar, app.panel_mandos):
+            # Música a OGG: libsndfile incluido y FFmpeg instalado desde la copia del portable (sin red).
+            import numpy
+            import soundfile
+            from urllib.error import URLError
+            from gestor_medios import convertir_a_ogg
+
+            def sin_internet(*_):
+                raise URLError("prueba sin internet")
+
+            with tempfile.TemporaryDirectory() as prueba_audio:
+                prueba_audio = Path(prueba_audio)
+                if gestor_complementos.instalar_ffmpeg(prueba_audio, abrir=sin_internet) != "incluido":
+                    raise RuntimeError("No se instaló la copia de FFmpeg incluida.")
+                ffmpeg = gestor_complementos.ruta_ffmpeg(prueba_audio)
+                onda = numpy.sin(numpy.arange(44100) * 0.06).repeat(2).reshape(-1, 2) * 0.2
+                soundfile.write(prueba_audio / "tono.mp3", onda, 44100, format="MP3")
+                soundfile.write(prueba_audio / "tono.wav", onda, 44100)
+                subprocess.run([str(ffmpeg), "-loglevel", "error", "-i", str(prueba_audio / "tono.wav"),
+                                str(prueba_audio / "tono.m4a")], check=True,
+                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                for origen in ("tono.mp3", "tono.m4a"):
+                    salida = prueba_audio / f"{origen}.ogg"
+                    convertir_a_ogg(prueba_audio / origen, salida, lambda *_: None,
+                                    (prueba_audio / origen).stat().st_size, ffmpeg)
+                    if soundfile.info(salida).subtype != "VORBIS":
+                        raise RuntimeError(f"No se convirtió {origen} a OGG.")
+            for panel in (app.panel_biblioteca, app.panel_cargar, app.panel_migracion,
+                          app.panel_mandos, app.panel_ajustes):
                 app.pestañas.select(panel)
                 app.update_idletasks()
             app.pestañas.select(app.panel_firmware)
@@ -2146,4 +2927,9 @@ if __name__ == "__main__":
             informe.write_text(traceback.format_exc(), encoding="utf-8")
             raise SystemExit(1) from None
     else:
-        Gestor().mainloop()
+        app = Gestor()
+        app.after(1000, lambda: evitar_aviso_barra_juegos(app))
+        app.after(1200, app.revisar_complementos)
+        if getattr(sys, "frozen", False):
+            app.after(750, app.buscar_actualizacion_gestor)
+        app.mainloop()
