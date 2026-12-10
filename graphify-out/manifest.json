@@ -120,9 +120,9 @@
     "semantic_hash": "2afd0ab86c300c0161bc72e5e29457e7"
   },
   "docs/BITACORA.md": {
-    "mtime": 1796830009.045601,
-    "seen": 1796830011.1046078,
-    "ast_hash": "e2732b59ec2d339512d138383de44613",
+    "mtime": 1796840461.0397296,
+    "seen": 1796840464.3332846,
+    "ast_hash": "320529e8a5405ab8a843dd2ead5fa057",
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": "ea3089ef79469d7800d6c07af8709cd9"
   },
   "docs/ESTADO.md": {
-    "mtime": 1796825711.3976066,
-    "seen": 1796825715.951846,
-    "ast_hash": "6698b47ec9caba9d8059ece27ea60681",
+    "mtime": 1796840359.9071765,
+    "seen": 1796840373.5530436,
+    "ast_hash": "09451e0d16c6ce3d1fa1eb4ff7fdb13c",
     "semantic_hash": ""
   },
   "docs/PROYECTO.md": {
@@ -603,6 +603,12 @@
     "mtime": 1796821398.4406762,
     "seen": 1796825715.9519897,
     "ast_hash": "20e10e961dc1a65c60b5fb26827dd8d4",
+    "semantic_hash": ""
+  },
+  "docs/memoria/2026-12-09-1520-codex.md": {
+    "mtime": 1796840444.7910402,
+    "seen": 1796840464.3333364,
+    "ast_hash": "c709482e934531b8c3cf48828986ab18",
     "semantic_hash": ""
   }
 }
