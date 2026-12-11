@@ -12,26 +12,36 @@
   "ai-seo": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/ai-seo",
-    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
   },
   "seo-audit": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/seo-audit",
-    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
   },
   "social": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/social",
-    "commit": "b985a4d730746020a35e0cc5b40b41ce09b296d4"
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
   },
   "ad-creative": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/ad-creative",
-    "commit": "911ac974ec2f6891e99622f6fa4b5233fde86878"
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
   },
   "copywriting": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/copywriting",
     "commit": "911ac974ec2f6891e99622f6fa4b5233fde86878"
+  },
+  "content-strategy": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/content-strategy",
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
+  },
+  "cro": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/cro",
+    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
   }
 }
