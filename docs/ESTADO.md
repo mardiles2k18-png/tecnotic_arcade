@@ -1,11 +1,11 @@
 # Estado actual
 
 **Turno:** libre
-**Última actualización:** 2026-12-10
+**Última actualización:** 2026-12-13
 
 ## En qué estamos
 
-- **Gestor 93 (10-12):** pestaña «Juegos probados». Con «Tomar referencia de otro RetroBat…» se elige el RetroBat donde los juegos funcionaban (el recuperado: 403 jugables) y luego muestra, por categoría o sistema, cuáles siguen jugables, cuáles faltan o están por probar y cuáles son nuevos. Incluye la 92. **Falta:** que Mauricio tome la referencia en el RetroBat nuevo. [Portable 93](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-93-3061963)
+- **Gestor 93 (10-12):** pestaña «Juegos probados». Con «Tomar referencia de otro RetroBat…» se elige el RetroBat donde los juegos funcionaban (el recuperado: 403 jugables) y luego muestra, por categoría o sistema, cuáles siguen jugables, cuáles faltan o están por probar y cuáles son nuevos. Incluye la 92. El 13-12 se verificó la huella SHA-256 de `dist/Gestor-Arcade-Tecnoticis-93.exe` y se dejó el acceso `Gestor Arcade Tecnoticis 93.lnk` en el Escritorio (sin accesos anteriores). **Falta:** que Mauricio tome la referencia en el RetroBat nuevo. [Portable 93](https://github.com/mardiles2k18-png/tecnotic_arcade/releases/tag/retrobat-manager-preview-93-3061963)
 
 - **Disco perdido (10-12):** RetroBat recuperado en `D:\Videos Intro y musica\RetroBat 2026`. Repuestos los ajustes, 6 fichas de juegos y 19 perfiles de TeknoParrot. **Falta:** reponer 111 ZIP dañados, Model 2 (30) y ZiNc (38) desde `colecciones 2026`; que Mauricio pruebe RetroBat. Detalle: `docs/informes/2026-12-10-revision-retrobat-recuperado.md`.
 

@@ -9,6 +9,12 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-13 — Gemini · Acceso directo del Gestor 93 en el Escritorio
+- Hecho: se comprobó que la última publicación en GitHub y en `dist/` es el **Gestor Arcade Tecnoticis 93** (`dist/Gestor-Arcade-Tecnoticis-93.exe`, SHA-256 verificado contra `Gestor-Arcade-Tecnoticis-93.exe.sha256.txt`) y se creó el acceso directo `C:\Users\Tecnotics\Desktop\Gestor Arcade Tecnoticis 93.lnk` apuntando a ese ejecutable (no había accesos anteriores del Gestor en el Escritorio ni en el Escritorio público).
+- Verificado: comprobación de destino existente, carpeta de trabajo (`dist/`) y ausencia de accesos anteriores en el Escritorio. No se abrió el ejecutable portable porque requiere elevación de administrador.
+- Pendiente: las pruebas de Mauricio pendientes desde la sesión del 10-12 (tomar referencia en el RetroBat nuevo, reponer ZIP dañados y Model 2/ZiNc).
+- Cierre: turno libre.
+
 ## 2026-12-10 — Claude · Gestor 93: pestaña «Juegos probados»
 - Pedido de Mauricio: va a armar un RetroBat nuevo con el Gestor y quiere ver los juegos que antes funcionaban, para saber al agregar una categoría si ya tiene los mismos jugables o más.
 - Hecho: `retrobat/gestor_probados.py` + `gestor_probados_ui.py`, pestaña «Juegos probados» después de Biblioteca. «Tomar referencia de otro RetroBat…» lee la carpeta antigua (juegos visibles, también en subcarpetas; resultados de `diagnostico-arcade.json`, aunque el archivo haya cambiado; copias ocultas del mismo juego; categorías de las colecciones y recalculadas con el clasificador del Gestor) y la guarda en `user/tecnotics-gestor/referencia-juegos.json` del RetroBat actual. Compara por categoría o sistema: sigue jugable, por probar, falta, ya no arranca o jugable nuevo, con resumen e informe CSV. Arcade se reconoce por el nombre del ZIP en cualquier sistema; consolas por título sin región dentro del sistema.
