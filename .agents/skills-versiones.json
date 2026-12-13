@@ -43,5 +43,45 @@
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/cro",
     "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
+  },
+  "brainstorming": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/brainstorming",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "executing-plans": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/executing-plans",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "finishing-a-development-branch": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/finishing-a-development-branch",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "requesting-code-review": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/requesting-code-review",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "subagent-driven-development": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/subagent-driven-development",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "systematic-debugging": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/systematic-debugging",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "using-git-worktrees": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/using-git-worktrees",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "writing-plans": {
+    "url": "https://github.com/obra/superpowers",
+    "ruta": "skills/writing-plans",
+    "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
   }
 }

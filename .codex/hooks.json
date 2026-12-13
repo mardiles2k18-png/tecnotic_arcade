@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "C:/Users/Tecnotics/.local/bin/graphify.EXE hook-check"
+            "command": "C:/Users/Tecnotics/AppData/Roaming/Python/Python312/Scripts/graphify.EXE hook-check"
           }
         ]
       }

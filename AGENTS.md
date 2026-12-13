@@ -101,10 +101,14 @@ el que pida el usuario ("como diseñador...").
 | Programador y analista | `programador-analista` | test-driven-development, systematic-debugging, verification-before-completion, requesting/receiving-code-review, security-review | código, pruebas, `docs/DECISIONES.md` |
 | Diseñador gráfico | `disenador-grafico` | marca-tecnotics, disenos-canva, frontend-design, theme-factory | `docs/diseno/` |
 | Investigador | `investigador` | deep-research | `docs/investigacion/` |
+| Estadístico aplicado (opcional) | `estadistico-aplicado` | statistical-analysis, statistical-power, statsmodels o r-analyst | fichas de indicadores y cálculos reproducibles |
 
 Además de esta base, el proyecto puede tener **paquetes** según su tecnología
 (Escritorio .NET, Web, Datos, GitHub Actions, Documentación, Arte, Crear
-skills, Trabajo en paralelo) y skills agregadas a mano. Lo elegido está en
+skills, Trabajo en paralelo) y skills agregadas a mano. Para proyectos de
+clientes, selecciona Estadística aplicada, Análisis con R, Visualización de
+datos, Gráficos con OpenChart o Diseño de producto según el trabajo. El diseño
+se basa en la identidad de cada cliente. Lo elegido está en
 `.agents/equipo.json` y el detalle en `.agents/skills/FUENTES.md`. Usa esas
 skills cuando la tarea lo pida. El paquete opcional **Estudio** reúne skills
 de marketing, SEO, calidad web y Cloudflare. La base incluye
@@ -112,13 +116,30 @@ de marketing, SEO, calidad web y Cloudflare. La base incluye
 para revisar y mejorar el código y `performance-profiler` para medir
 el rendimiento antes y después de optimizarlo.
 
-**Elegir IA:** al recibir cada pedido nuevo, usa `elegir-ia` y di en una
-línea qué IA, modelo y esfuerzo conviene, para no gastar créditos de más. Si
-conviene otra IA, ofrécela; el usuario decide.
+<!-- politica-ficha-de-reparto:inicio -->
+## Ficha de reparto antes de trabajar
 
-**Canva:** las piezas gráficas para publicar (afiches, presentaciones,
-redes, portadas) se derivan a Canva con `disenos-canva`. Lo exportado queda
-en `docs/diseno/piezas/`.
+**Ficha de reparto (obligatoria, acordada el 2026-12-11):** antes de hacer
+cualquier trabajo (editar, instalar, descargar, correr comandos o delegar),
+muestra al usuario una ficha corta y espera su «sí». Solo quedan fuera las
+respuestas a preguntas y la lectura de archivos para responderlas. La ficha dice:
+
+- **Pedido**, en una línea.
+- **Lo hace**: qué IA, modelo y nivel según `elegir-ia`, incluida la IA local
+  (nivel 0, sin costo). Si hay varias partes, usa una tabla con una fila por parte.
+- **Agentes**: Creative Studio, Tecnotics Platform o Tecnotics Security, o «ninguno».
+- **Supervisa** y **tiempo estimado**.
+- Cierra con «¿De acuerdo?».
+
+Si el usuario dice «hazlo tú» o «sin ficha», se respeta solo para ese pedido.
+Si conviene otra IA, ofrécela; el usuario decide.
+<!-- politica-ficha-de-reparto:fin -->
+
+**Diseño y Canva:** todo lo visual (pantallas, páginas, íconos, logos,
+afiches, presentaciones, videos) se pide a **Creative Studio** con un
+encargo (ver «Agentes del equipo»); Canva se usa desde allí. Solo en el
+propio Creative Studio se usa `disenos-canva` directamente; lo exportado
+queda en `docs/diseno/piezas/`.
 
 Si el chat se alarga o vas a dejar el trabajo a mitad de sesión, usa
 `memoria-de-chat`: deja una nota en `docs/memoria/` para que el siguiente chat
@@ -136,7 +157,7 @@ This project has a knowledge graph at graphify-out/ with god nodes, community st
 When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
 
 Rules:
-- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- When graphify-out/graph.json exists, use the graph before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. For a precise structural lookup, run a terse `file:line` command — `graphify def NAME`, `graphify callers NAME` / `graphify callees NAME` (add `--depth 3` for callers of callers), `graphify chain FROM TO`, `graphify importers FILE`, `graphify tests NAME`, or `graphify outline FILE`; `callers` already cross-checks with rg, so do not grep again to confirm. Use `graphify query "<question>"` for a broad question about how a feature spans files. Read raw files only for the lines these commands point to. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
 - Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.

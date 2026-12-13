@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Tecnotics PC Display</title>
+  <desc>Monitor con métricas</desc>
+  <rect x="28" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="28" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="57" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="57" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="86" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="86" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="11" y="11" width="106" height="106" rx="17" fill="#111418"/>
+  <rect x="18" y="18" width="92" height="92" rx="12" fill="#6EC6D8"/>
+  <rect x="27" y="27" width="74" height="74" rx="7" fill="#111418"/>
+  <rect x="30" y="37" width="68" height="48" rx="6" fill="#6EC6D8"/>
+  <rect x="55" y="78" width="18" height="17" rx="2" fill="#6EC6D8"/>
+  <rect x="44" y="91" width="40" height="8" rx="3" fill="#6EC6D8"/>
+  <polygon points="35,61 48,61 55,48 65,65 74,54 92,54 92,62 78,62 65,76 55,61 52,69 35,69" fill="#111418"/>
+</svg>

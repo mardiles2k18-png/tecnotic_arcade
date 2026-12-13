@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Tecnotics Media Organizer</title>
+  <desc>Colección de videos</desc>
+  <rect x="28" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="28" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="57" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="57" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="86" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="86" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="11" y="11" width="106" height="106" rx="17" fill="#111418"/>
+  <rect x="18" y="18" width="92" height="92" rx="12" fill="#6EC6D8"/>
+  <rect x="27" y="27" width="74" height="74" rx="7" fill="#111418"/>
+  <rect x="43" y="33" width="54" height="13" rx="3" fill="#6EC6D8"/>
+  <rect x="36" y="51" width="61" height="11" rx="3" fill="#6EC6D8"/>
+  <rect x="29" y="68" width="68" height="29" rx="4" fill="#6EC6D8"/>
+  <polygon points="57,73 57,93 74,83" fill="#111418"/>
+</svg>

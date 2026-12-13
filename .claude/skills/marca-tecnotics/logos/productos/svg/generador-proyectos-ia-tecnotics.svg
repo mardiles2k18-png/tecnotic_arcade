@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Generador de Proyectos IA Tecnotics</title>
+  <desc>Carpeta con red de nodos</desc>
+  <rect x="28" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="28" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="28" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="57" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="57" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="57" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="86" y="1" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="86" y="106" width="15" height="21" rx="0" fill="#F18E19"/>
+  <rect x="1" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="106" y="86" width="21" height="15" rx="0" fill="#F18E19"/>
+  <rect x="11" y="11" width="106" height="106" rx="17" fill="#111418"/>
+  <rect x="18" y="18" width="92" height="92" rx="12" fill="#6EC6D8"/>
+  <rect x="27" y="27" width="74" height="74" rx="7" fill="#111418"/>
+  <polygon points="30,50 36,43 54,43 62,51 98,51 98,91 30,91" fill="#6EC6D8"/>
+  <polygon points="46,61 65,69 82,61 86,68 65,79 45,68" fill="#111418"/>
+  <circle cx="46" cy="64" r="8" fill="#111418"/>
+  <circle cx="65" cy="76" r="8" fill="#111418"/>
+  <circle cx="84" cy="64" r="8" fill="#111418"/>
+</svg>

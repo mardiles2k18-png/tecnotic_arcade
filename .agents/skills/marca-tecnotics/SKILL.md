@@ -23,6 +23,14 @@ Copia al proyecto solo los archivos que uses, en su carpeta de recursos
 (por ejemplo `assets/`, `public/images/` o `Resources/`), y anota en
 `docs/diseno/GUIA.md` del proyecto de dónde vienen.
 
+## Íconos de productos
+
+La familia aprobada por Mauricio está en `logos/productos/`: ocho SVG, PNG e ICO.
+Consulta `logos/productos/LEEME.md` para elegir el archivo de cada herramienta.
+Usa el ícono del producto en ventanas, ejecutables y accesos; conserva los logos
+generales para la identidad corporativa. No modifiques los dibujos: pide los
+cambios a Creative Studio.
+
 ## Colores
 
 | Token | HEX | Para qué |
