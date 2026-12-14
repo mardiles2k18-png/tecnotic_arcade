@@ -130,7 +130,7 @@ def duracion_mp4(ruta):
 
 # Lectura de retrobat.ini (puede venir en UTF-16 o UTF-8).
 
-def _leer_ini(raiz):
+def _leer_ini(raiz, seccion_buscada=SECCION):
     ini = Path(raiz) / "retrobat.ini"
     try:
         datos = ini.read_bytes()
@@ -151,7 +151,7 @@ def _leer_ini(raiz):
     except configparser.Error:
         return {}
     for seccion in lector.sections():
-        if seccion.casefold() == SECCION.casefold():
+        if seccion.casefold() == seccion_buscada.casefold():
             return {clave.casefold(): valor.strip() for clave, valor in lector[seccion].items()}
     return {}
 

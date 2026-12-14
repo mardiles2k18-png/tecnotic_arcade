@@ -2627,65 +2627,101 @@ class Gestor(tk.Tk):
     def iniciar_pantalla_juegos(self, secciones):
         import gestor_pantalla_juegos
 
+        import gestor_arcade_bloqueo
+
         panel = ttk.Frame(secciones, padding=16)
         secciones.add(panel, text="Pantalla de juegos")
-        ttk.Label(panel, text="Cómo se ven los juegos en todos los sistemas").pack(anchor="w")
-        ttk.Label(
-            panel, wraplength=640, justify="left",
-            text="El marco decorativo es el dibujo que RetroBat pone alrededor del juego (la máquina, el panel de "
-                 "controles). Estirar la imagen hace que el juego ocupe toda la pantalla; los juegos antiguos, "
-                 "pensados para pantallas cuadradas, se verán más anchos. Los juegos ya abren siempre a pantalla "
-                 "completa. Si quitas la pausa, el juego sigue corriendo aunque otra ventana (por ejemplo una "
-                 "carpeta abierta) pase delante; así no queda en negro y en pausa. Los juegos de TeknoParrot "
-                 "vienen casi todos en ventana; marca la última casilla para abrirlos a pantalla completa. "
-                 "Cierra RetroBat antes de guardar.",
-        ).pack(anchor="w", pady=(8, 12))
+        ttk.Label(panel, text="Cómo se ven y se comportan los juegos (vale para todos los sistemas). "
+                              "Cierra RetroBat antes de guardar.", wraplength=640, justify="left").pack(anchor="w")
         marco = tk.BooleanVar(value=True)
         estirar = tk.BooleanVar(value=False)
-        pausar = tk.BooleanVar(value=True)
         teknoparrot = tk.BooleanVar(value=False)
-        ttk.Checkbutton(panel, text="Mostrar el marco decorativo alrededor de los juegos",
-                        variable=marco).pack(anchor="w")
-        ttk.Checkbutton(panel, text="Estirar la imagen para llenar toda la pantalla",
-                        variable=estirar).pack(anchor="w", pady=(4, 0))
-        ttk.Checkbutton(panel, text="Pausar el juego cuando otra ventana pasa delante",
-                        variable=pausar).pack(anchor="w", pady=(4, 0))
-        ttk.Checkbutton(panel, text="Abrir los juegos de TeknoParrot a pantalla completa",
-                        variable=teknoparrot).pack(anchor="w", pady=(4, 12))
+        windows = tk.BooleanVar(value=False)
+        adelante = tk.BooleanVar(value=False)
+        restringido = tk.BooleanVar(value=False)
+
+        # Dos columnas: en pantallas de 720 de alto todo queda a la vista, con el botón Guardar.
+        columnas = ttk.Frame(panel)
+        columnas.pack(fill="x")
+        columnas.columnconfigure((0, 1), weight=1, uniform="pantalla")
+        izquierda, derecha = ttk.Frame(columnas), ttk.Frame(columnas)
+        izquierda.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
+        derecha.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
+
+        def grupo(titulo, columna=izquierda):
+            caja = ttk.LabelFrame(columna, text=titulo, padding=(10, 4))
+            caja.pack(fill="x", pady=(8, 0))
+            return caja
+
+        def opcion(caja, texto, variable, ayuda):
+            ttk.Checkbutton(caja, text=texto, variable=variable).pack(anchor="w", pady=(3, 0))
+            ttk.Label(caja, text=ayuda, wraplength=420, justify="left",
+                      foreground="#555555").pack(anchor="w", padx=(22, 0))
+
+        caja = grupo("Imagen")
+        opcion(caja, "Mostrar el marco decorativo", marco,
+               "El dibujo que rodea al juego (la máquina, el panel de controles).")
+        opcion(caja, "Estirar la imagen a toda la pantalla", estirar,
+               "Quita las franjas negras; los juegos antiguos se verán más anchos.")
+        caja = grupo("Pantalla completa")
+        opcion(caja, "Juegos de TeknoParrot a pantalla completa", teknoparrot,
+               "Casi todos vienen de fábrica en ventana.")
+        opcion(caja, "Juegos de Windows a pantalla completa", windows,
+               "Si un juego de PC abre en ventana, se le quita el borde y se estira a toda la pantalla.")
+        caja = grupo("Máquina arcade", derecha)
+        opcion(caja, "Mantener el juego siempre adelante", adelante,
+               "El juego nunca se pausa ni queda tapado: si otra ventana, aviso o la barra de Windows "
+               "se pone delante, el juego vuelve al frente solo.")
+        opcion(caja, "Menú restringido: solo elegir y jugar", restringido,
+               "El menú de RetroBat deja solo lo básico para lanzar juegos (sin ajustes). Durante el juego, "
+               "las combinaciones de botones ya no abren el menú del emulador ni el centro de control. "
+               "Para salir del juego sigue funcionando Hotkey + Start. Para volver al menú completo, quita "
+               "esta casilla aquí.")
         botones = ttk.Frame(panel)
-        botones.pack(anchor="w")
+        botones.pack(anchor="w", pady=(10, 0))
         estado = tk.StringVar()
-        ttk.Label(panel, textvariable=estado, wraplength=640, justify="left").pack(anchor="w", pady=(12, 0))
+        ttk.Label(panel, textvariable=estado, wraplength=900, justify="left").pack(anchor="w", pady=(8, 0))
 
         def leer(*_):
             try:
-                actual = gestor_pantalla_juegos.leer_estado(self.raiz_retrobat().resolve())
+                raiz = self.raiz_retrobat().resolve()
+                actual = gestor_pantalla_juegos.leer_estado(raiz)
+                arcade = gestor_arcade_bloqueo.leer_estado(raiz)
             except (OSError, ValueError, ParseError) as error:
                 estado.set(str(error))
                 return
             marco.set(actual["marco"])
             estirar.set(actual["estirar"])
-            pausar.set(actual["pausar"])
             teknoparrot.set(actual["teknoparrot_completa"])
-            estado.set("Ahora: " + ("con marco" if actual["marco"] else "sin marco") + " · " +
-                       ("imagen estirada a toda la pantalla" if actual["estirar"]
-                        else "imagen con su forma original") + " · " +
-                       ("se pausa si otra ventana pasa delante." if actual["pausar"]
-                        else "no se pausa aunque otra ventana pase delante.") + " · " +
-                       ("TeknoParrot a pantalla completa." if actual["teknoparrot_completa"]
-                        else "TeknoParrot como venga cada juego."))
+            windows.set(arcade["windows_completa"])
+            adelante.set(arcade["al_frente"])
+            restringido.set(arcade["menu_restringido"])
+            partes = ["con marco" if actual["marco"] else "sin marco",
+                      "imagen estirada" if actual["estirar"] else "imagen con su forma original",
+                      "juego siempre adelante" if arcade["al_frente"] else "el juego puede quedar tapado",
+                      "menú restringido" if arcade["menu_restringido"] else "menú completo"]
+            texto = "Ahora: " + " · ".join(partes) + "."
+            if arcade["mame_independiente"]:
+                texto += (" Atención: MAME está configurado con el emulador MAME independiente. En ese caso "
+                          "Hotkey + Botón 1 sigue abriendo el menú de MAME, porque RetroBat no permite quitarlo. "
+                          "Con MAME de RetroArch (lo normal) sí queda bloqueado.")
+            estado.set(texto)
 
         def guardar():
             def aplicar(raiz):
-                self.ejecutar(lambda: gestor_pantalla_juegos.aplicar(raiz.resolve(), marco=marco.get(),
-                                                                     estirar=estirar.get(),
-                                                                     pausar=pausar.get(),
-                                                                     teknoparrot_completa=teknoparrot.get()),
-                              lambda _: (leer(), estado.set(estado.get() + " Guardado para todos los sistemas.")),
+                def trabajo():
+                    raiz_real = raiz.resolve()
+                    gestor_pantalla_juegos.aplicar(raiz_real, marco=marco.get(), estirar=estirar.get(),
+                                                   teknoparrot_completa=teknoparrot.get())
+                    gestor_arcade_bloqueo.aplicar(raiz_real, al_frente=adelante.get(),
+                                                  windows_completa=windows.get(),
+                                                  menu_restringido=restringido.get())
+                self.ejecutar(trabajo,
+                              lambda _: (leer(), estado.set(estado.get() + " Guardado. Se nota al abrir RetroBat.")),
                               "Guardando la pantalla de los juegos…")
             self.operar(aplicar)
 
-        ttk.Button(botones, text="Guardar para todos los sistemas", command=guardar).pack(side="left")
+        ttk.Button(botones, text="Guardar", command=guardar).pack(side="left")
         ttk.Button(botones, text="Volver a leer", command=leer).pack(side="left", padx=8)
         panel.bind("<Map>", leer)
 
