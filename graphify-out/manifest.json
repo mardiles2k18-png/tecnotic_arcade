@@ -90,9 +90,9 @@
     "semantic_hash": "1f66502783f42a7a7f563d824d83d8d6"
   },
   "AGENTS.md": {
-    "mtime": 1796917765.7943897,
-    "seen": 1796917826.7215,
-    "ast_hash": "53c5db066ff1a960a55ba72efb253c3f",
+    "mtime": 1797268292.0406005,
+    "seen": 1797268294.4454029,
+    "ast_hash": "f554854a6dcbbc8e4845539608bd4f26",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
@@ -102,10 +102,10 @@
     "semantic_hash": "12740157bcbc2c02d64a1040c595285a"
   },
   "CLAUDE.md": {
-    "mtime": 1795615414.3375654,
-    "seen": 1796825715.9518309,
-    "ast_hash": "4b9885e077a99d5a8fd6259b40aa3931",
-    "semantic_hash": "4b9885e077a99d5a8fd6259b40aa3931"
+    "mtime": 1797246839.7081954,
+    "seen": 1797268294.445407,
+    "ast_hash": "a0583bfa4e56875ce1b1fc4a94c09558",
+    "semantic_hash": ""
   },
   "README.md": {
     "mtime": 1795615413.073463,
@@ -120,9 +120,9 @@
     "semantic_hash": "2afd0ab86c300c0161bc72e5e29457e7"
   },
   "docs/BITACORA.md": {
-    "mtime": 1796906436.052753,
-    "seen": 1796906441.770276,
-    "ast_hash": "92aa58227075508ead8947c7a4814f9b",
+    "mtime": 1797246839.7081954,
+    "seen": 1797268294.4454236,
+    "ast_hash": "12a4ca3e47c140876977bcc63eda8d86",
     "semantic_hash": ""
   },
   "docs/DECISIONES.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": "ea3089ef79469d7800d6c07af8709cd9"
   },
   "docs/ESTADO.md": {
-    "mtime": 1796905731.5802388,
-    "seen": 1796905733.3953538,
-    "ast_hash": "99ee07cd310eb8c2d8107327dc240e92",
+    "mtime": 1797246839.7081954,
+    "seen": 1797268294.4454272,
+    "ast_hash": "2f02ba54e661c381b262784087159b12",
     "semantic_hash": ""
   },
   "docs/PROYECTO.md": {
@@ -621,6 +621,12 @@
     "mtime": 1796904324.682432,
     "seen": 1796904328.1922023,
     "ast_hash": "6856a2d93c7211e461b116cc7b100b53",
+    "semantic_hash": ""
+  },
+  ".mcp.json": {
+    "mtime": 1797268292.0416014,
+    "seen": 1797268294.4453547,
+    "ast_hash": "2766a5426b75dc828a7ccb6315ceaa88",
     "semantic_hash": ""
   }
 }

@@ -2,7 +2,7 @@
   "cloudflare": {
     "url": "https://github.com/cloudflare/skills",
     "ruta": "skills/cloudflare",
-    "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939"
+    "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913"
   },
   "authoring-github-workflows": {
     "url": "https://github.com/managedcode/dotnet-skills",
@@ -83,5 +83,10 @@
     "url": "https://github.com/obra/superpowers",
     "ruta": "skills/writing-plans",
     "commit": "522986dabe61efd8bee711a6ffe30df679cf6195"
+  },
+  "wrangler": {
+    "url": "https://github.com/cloudflare/skills",
+    "ruta": "skills/wrangler",
+    "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913"
   }
 }
