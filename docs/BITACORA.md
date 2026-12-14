@@ -15,7 +15,7 @@ Lo más reciente va arriba. Formato:
 - Fuentes revisadas: código de RetroBat emulatorLauncher (`Libretro.Controllers.cs`, `Mame64.Controllers.cs`, `Program.cs`, `Hotkeys.cs`), `system/resources/inputmapping/controller_hotkeys.yml` y la wiki `retrobat.ini`.
 - Verificado: 5 pruebas nuevas, suite 363 sin fallos (4 omitidas); el ayudante se probó en este PC con un juego falso: lo dejó en 1280×720 sin borde y devolvió el juego al frente al taparlo otra ventana. Captura de la pestaña revisada en pantalla 1280×720. No hay RetroBat en este PC (D: no conectado): falta probar con RetroBat real.
 - Límite: con MAME independiente (mame64) RetroBat reescribe en cada partida Hotkey + Botón 1 = menú de MAME y no deja quitarlo; el Gestor lo avisa. Con MAME de RetroArch (lo normal) queda bloqueado. Juegos de Steam/Epic no los ve el ayudante (no son hijos de RetroBat).
-- Código en `claude/gestor-94` (f717814), publicado con un avance directo a `codex/gestor-arcade-33`.
+- Código en `claude/gestor-94` (f717814), publicado con un avance directo a `codex/gestor-arcade-33`. GitHub compiló y pasó la autoprueba del portable; huella SHA-256 comprobada, portable en `dist/` y acceso «Gestor Arcade Tecnoticis 94» en el Escritorio (retirado el de la 93). Encargo de revisión de seguridad dejado en `tecnotics-security/docs/encargos/2026-12-14-gestor-arcade-94.md` (sin subir a ese repositorio).
 - Pendiente: que Mauricio active las tres casillas con RetroBat cerrado y pruebe un juego de MAME, uno de Windows y uno de TeknoParrot.
 - Cierre: turno libre.
 
