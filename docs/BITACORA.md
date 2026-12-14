@@ -9,6 +9,16 @@ Lo más reciente va arriba. Formato:
 - Notas para el otro agente: ...
 ```
 
+## 2026-12-14 — Claude · Gestor 94: pantalla de juegos ordenada y opciones de máquina arcade
+- Pedido de Mauricio: la pantalla «Configurar RetroBat → Pantalla de juegos» no se entendía; quería que el juego siempre quede adelante, pantalla completa también para juegos de Windows y un menú restringido que no deje abrir el emulador con combinaciones de botones (le pasa con MAME).
+- Hecho: `retrobat/gestor_arcade_bloqueo.py` y la pestaña rehecha en dos columnas (Imagen · Pantalla completa · Máquina arcade). La casilla «Pausar…» se reemplazó por «Mantener el juego siempre adelante»: `global.nopauseonlostfocus=1`, `[RetroBat] DisableWindowsInterface=2` y el ayudante `user/tecnotics-gestor/juego-al-frente.ps1` que RetroBat abre con un `AppLauncherN` libre. «Juegos de Windows a pantalla completa» usa el mismo ayudante (quita el borde y estira la ventana; RetroBat no tiene esa opción). «Menú restringido»: `[EmulationStation] InterfaceMode=1`, `global.disable_controlcenter=1`, `DisableWindowsInterface=3` y `user/inputmapping/controller_hotkeys.yml` + `retroarch_controller_hotkeys.yml` con solo Hotkey + Start (salir). Al quitarlo se devuelven los archivos de atajos que hubiera.
+- Fuentes revisadas: código de RetroBat emulatorLauncher (`Libretro.Controllers.cs`, `Mame64.Controllers.cs`, `Program.cs`, `Hotkeys.cs`), `system/resources/inputmapping/controller_hotkeys.yml` y la wiki `retrobat.ini`.
+- Verificado: 5 pruebas nuevas, suite 363 sin fallos (4 omitidas); el ayudante se probó en este PC con un juego falso: lo dejó en 1280×720 sin borde y devolvió el juego al frente al taparlo otra ventana. Captura de la pestaña revisada en pantalla 1280×720. No hay RetroBat en este PC (D: no conectado): falta probar con RetroBat real.
+- Límite: con MAME independiente (mame64) RetroBat reescribe en cada partida Hotkey + Botón 1 = menú de MAME y no deja quitarlo; el Gestor lo avisa. Con MAME de RetroArch (lo normal) queda bloqueado. Juegos de Steam/Epic no los ve el ayudante (no son hijos de RetroBat).
+- Código en `claude/gestor-94` (f717814), publicado con un avance directo a `codex/gestor-arcade-33`.
+- Pendiente: que Mauricio active las tres casillas con RetroBat cerrado y pruebe un juego de MAME, uno de Windows y uno de TeknoParrot.
+- Cierre: turno libre.
+
 ## 2026-12-13 — Gemini · Acceso directo del Gestor 93 en el Escritorio
 - Hecho: se comprobó que la última publicación en GitHub y en `dist/` es el **Gestor Arcade Tecnoticis 93** (`dist/Gestor-Arcade-Tecnoticis-93.exe`, SHA-256 verificado contra `Gestor-Arcade-Tecnoticis-93.exe.sha256.txt`) y se creó el acceso directo `C:\Users\Tecnotics\Desktop\Gestor Arcade Tecnoticis 93.lnk` apuntando a ese ejecutable (no había accesos anteriores del Gestor en el Escritorio ni en el Escritorio público).
 - Verificado: comprobación de destino existente, carpeta de trabajo (`dist/`) y ausencia de accesos anteriores en el Escritorio. No se abrió el ejecutable portable porque requiere elevación de administrador.
