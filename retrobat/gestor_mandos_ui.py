@@ -3,9 +3,15 @@
 from pathlib import Path
 import tkinter as tk
 from tkinter import messagebox, ttk
+import xml.etree.ElementTree as ET
 
 from controller_studio import VistaMando
 import gestor_mandos as gm
+from gestor_captura_mando import configurar_mando
+from gestor_categorias import retrobat_abierto
+from gestor_perfiles_mando import guardar_perfil
+from gestor_movimiento_mando import SISTEMAS_DIGITALES, aplicar_palanca_izquierda
+from gestor_emuladores import LY
 from gestor_mandos_lectura import abrir_lector
 from gestor_mandos_windows import detectar_mandos
 from gestor_preparar import ajustes_retrobat, entradas_sistema, seleccion_sistema
@@ -54,9 +60,10 @@ class PanelMandos(ttk.Frame):
         self.tabla_mandos.pack(fill="both", expand=True)
         self.tabla_mandos.bind("<<TreeviewSelect>>", self.elegir_mando)
         ttk.Label(izquierda, wraplength=470, justify="left", text=(
-            "Elige un mando y pulsa sus botones: se iluminan en el dibujo. Si un mando no está configurado en "
-            "RetroBat, asígnale los botones desde el menú de RetroBat (CONTROLLER SETTINGS). Ese mapa es el que "
-            "RetroBat copia a la mayoría de los emuladores al abrir un juego.")).pack(anchor="w", pady=(8, 0))
+            "Conecta el mando y pulsa Configurar mando para guardar sus botones y palancas en RetroBat. "
+            "Puedes probar las entradas eligiendo el mando en la lista.")).pack(anchor="w", pady=(8, 0))
+        ttk.Button(izquierda, text="Configurar mando…",
+                   command=lambda: self.app.operar(self.configurar_perfil)).pack(anchor="w", pady=5)
         vivo = ttk.LabelFrame(conectados, text="Prueba en vivo", padding=8)
         vivo.grid(row=0, column=1, sticky="nsew")
         vivo.columnconfigure(0, weight=1)
@@ -109,8 +116,13 @@ class PanelMandos(ttk.Frame):
         acciones.pack(fill="x")
         ttk.Button(acciones, text=gm.AUTOMATICO, command=lambda: self.fijar(False)).pack(side="left")
         ttk.Button(acciones, text=gm.MANUAL + "…", command=lambda: self.fijar(True)).pack(side="left", padx=6)
+        ttk.Button(acciones, text="Aplicar palanca izquierda…",
+                   command=lambda: self.app.operar(self.aplicar_movimiento)).pack(side="left")
 
-        # 4. TeknoParrot
+        # 4. Sega Model 2
+        self.iniciar_model2(secciones)
+
+        # 5. TeknoParrot
         teknoparrot = ttk.Frame(secciones, padding=10)
         secciones.add(teknoparrot, text="TeknoParrot")
         ttk.Label(teknoparrot, wraplength=880, justify="left", text=(
@@ -119,6 +131,57 @@ class PanelMandos(ttk.Frame):
             "marcas, evita que RetroBat reemplace ese mapeo al abrir el juego.")).pack(anchor="w")
         ttk.Button(teknoparrot, text="Editor de mandos por juego de TeknoParrot…",
                    command=lambda: app.panel_teknoparrot.mandos_automaticos()).pack(anchor="w", pady=10)
+
+    def iniciar_model2(self, secciones):
+        import gestor_mandos_model2 as model2
+
+        panel = ttk.Frame(secciones, padding=10)
+        secciones.add(panel, text="Sega Model 2")
+        ttk.Label(panel, wraplength=880, justify="left", text=(
+            "Si en Sega Model 2 (Daytona USA, Virtua Fighter 2, Virtua Cop…) el juego abre pero el mando no "
+            "responde, aplica este ajuste. Usa los controles ya preparados por RetroBat para cada juego, con el "
+            "mando del Jugador 1 y del Jugador 2 en su lugar. Cierra RetroBat antes de aplicarlo.")).pack(anchor="w")
+        palanca = tk.BooleanVar(value=True)
+        ttk.Label(panel, text="En los juegos de pelea, moverse con:").pack(anchor="w", pady=(12, 4))
+        ttk.Radiobutton(panel, text="La palanca izquierda", variable=palanca, value=True).pack(anchor="w")
+        ttk.Radiobutton(panel, text="La cruceta", variable=palanca, value=False).pack(anchor="w")
+        estado = tk.StringVar()
+        botones = ttk.Frame(panel)
+        botones.pack(anchor="w", pady=(12, 0))
+        ttk.Label(panel, textvariable=estado, wraplength=880, justify="left").pack(anchor="w", pady=(12, 0))
+
+        def leer(*_):
+            try:
+                actual = model2.leer_estado(self.app.raiz_retrobat().resolve())
+            except (OSError, ValueError, ET.ParseError) as error:
+                estado.set(str(error))
+                return
+            if not actual["disponible"]:
+                estado.set("Esta instalación no tiene el emulador de Sega Model 2.")
+                return
+            palanca.set(actual["palanca"] if actual["activo"] else True)
+            estado.set(("Ahora: controles preparados de RetroBat, moviéndose con "
+                        + ("la palanca izquierda." if actual["palanca"] else "la cruceta."))
+                       if actual["activo"] else
+                       "Ahora: RetroBat arma los controles solo. Si el mando no responde, aplica el ajuste.")
+
+        def aplicar(raiz):
+            def terminar(resultado):
+                cambiados, respaldo = resultado
+                leer()
+                lineas = ["Mandos de Sega Model 2 listos: cada juego usa los controles preparados por RetroBat."]
+                if cambiados:
+                    lineas.append("Ahora se mueven con la palanca izquierda: " + ", ".join(cambiados) + ".")
+                if respaldo:
+                    lineas.append(f"Respaldo: {respaldo}")
+                self.app.informe("Mandos de Sega Model 2", lineas)
+
+            self.app.ejecutar(lambda: model2.aplicar(raiz.resolve(), palanca=palanca.get()), terminar,
+                              "Aplicando los mandos de Sega Model 2…")
+
+        ttk.Button(botones, text="Aplicar a Sega Model 2", command=lambda: self.app.operar(aplicar)).pack(side="left")
+        ttk.Button(botones, text="Volver a leer", command=leer).pack(side="left", padx=8)
+        panel.bind("<Map>", leer)
 
     # ------------------------------------------------------------------ datos
     def limpiar(self):
@@ -268,6 +331,69 @@ class PanelMandos(ttk.Frame):
         super().destroy()
 
     # ------------------------------------------------------------------ guardar
+    def configurar_perfil(self, raiz):
+        if retrobat_abierto():
+            raise ValueError("Cierra RetroBat para configurar el mando.")
+        self.detener_lectura()
+        nodo = configurar_mando(self, raiz)
+        if nodo is None:
+            return
+
+        def guardar():
+            if retrobat_abierto():
+                raise ValueError("Cierra RetroBat antes de guardar el perfil.")
+            return guardar_perfil(raiz, nodo)
+
+        def terminar(respaldo):
+            lineas = [f"Perfil guardado para {nodo.get('deviceName')}.",
+                      "Para usar la palanca en juegos de cruceta, abre Configuración por sistema "
+                      "y pulsa Aplicar palanca izquierda."]
+            if respaldo:
+                lineas.append(f"Respaldo: {respaldo}")
+            self.app.informe("Configuración de mando", lineas)
+            self.actualizar()
+
+        self.app.ejecutar(guardar, terminar, "Guardando perfil del mando…")
+
+    def aplicar_movimiento(self, raiz):
+        if self.raiz != raiz.resolve() or not self.filas_sistemas:
+            raise ValueError("Pulsa Actualizar para cargar los sistemas de esta instalación.")
+        sistemas = []
+        otros = []
+        ajustes = ajustes_retrobat(raiz)
+        for sistema in self.filas_sistemas.values():
+            identificador = sistema.identificador
+            seleccion = seleccion_sistema(raiz, identificador, ajustes)
+            emulador = seleccion.emulador.casefold() if seleccion else ""
+            mame_independiente = identificador == "mame" and emulador in ("mame", "mame64")
+            if identificador in SISTEMAS_DIGITALES and (emulador in LY or mame_independiente):
+                sistemas.append(identificador)
+            else:
+                otros.append(sistema.nombre)
+        if not messagebox.askyesno("Movimiento del personaje",
+                                   "¿Activar la palanca izquierda como cruceta en los sistemas digitales "
+                                   "compatibles de esta biblioteca? El ajuste se aplica a los mandos configurados. "
+                                   "Se respetan las excepciones por juego.", parent=self):
+            return
+
+        def guardar():
+            if retrobat_abierto():
+                raise ValueError("Cierra RetroBat antes de aplicar el movimiento.")
+            return aplicar_palanca_izquierda(raiz, sistemas)
+
+        def terminar(resultado):
+            cambiados, respaldo = resultado
+            lineas = ["Sistemas actualizados: " + ", ".join(cambiados) if cambiados else
+                      "No hubo cambios en los sistemas compatibles."]
+            if respaldo:
+                lineas.append(f"Respaldo: {respaldo}")
+            if otros:
+                lineas.append("Con movimiento nativo o ajuste propio del emulador: " + ", ".join(otros))
+            self.app.informe("Movimiento del personaje", lineas)
+            self.actualizar()
+
+        self.app.ejecutar(guardar, terminar, "Aplicando palanca izquierda…")
+
     def guardar_orden(self):
         por_etiqueta = {m.etiqueta: m for m in self.retrobat}
         asignaciones = {n: por_etiqueta[s.get()] for n, s in self.selectores.items() if s.get() in por_etiqueta}

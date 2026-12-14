@@ -452,7 +452,7 @@ def biblioteca_instalada(raiz, sistemas, informar):
                       if not nombre.startswith(".") and Path(nombre).suffix.lower() in sistema.extensiones]
             if juegos:
                 ruta = directorio.relative_to(sistema.carpeta).parts
-                categoria = ruta[0] if ruta else "Sin categoría"
+                categoria = ruta[0] if ruta else "Sin carpeta"
                 categorias.setdefault(categoria, []).extend(juegos)
         if not categorias:
             continue

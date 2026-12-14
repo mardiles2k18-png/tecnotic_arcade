@@ -242,6 +242,107 @@ Escritura de `es_settings.cfg`: con `gestor_teknoparrot_pantalla.leer_ajustes`,
 
 ## 5. Estado de avance
 
+**Gestor 89.** Mandos → «Sega Model 2». Caso real: con un 8BitDo Ultimate 2C (XInput, que Windows también lista en DirectInput) la configuración automática de RetroBat (`Model2.Controllers.cs`) escribía el mando número 2 en `CFG/<juego>.input` y el juego no respondía. «Aplicar a Sega Model 2» pone `model2.m2_joystick_autoconfig = template`, así RetroBat copia en cada juego la plantilla de `emulators/m2emulator/templatescfg/xinput` (jugador 1 = mando 1, jugador 2 = mando 2). Con «palanca izquierda», en las plantillas donde los dos jugadores usan la cruceta (`02 03 00 01`; hoy vf2, fvipers, doa, lastbrnx, schamp) se cambia por la palanca (`06 07 04 05`). Las plantillas originales quedan en `user/tecnotics-gestor/model2-plantillas-originales` y «La cruceta» las restaura. Si RetroBat se actualiza y reemplaza las plantillas, basta volver a aplicar.
+
+**Gestor 91.** Emuladores → TeknoParrot → «Juegos y ajustes…» (`gestor_teknoparrot_juegos_ui.py`, lógica en `gestor_teknoparrot_biblioteca.py`). Lista los juegos de `roms/teknoparrot` con el perfil y el ejecutable que RetroBat va a usar (mismas reglas que `FindGameProfile`/`FindExecutable` de `TeknoParrot.generator.cs`), la pantalla efectiva (`tp_fsmode` general o por juego, si no `Windowed`/`DisplayMode` del perfil) y el último resultado de prueba. Acciones: pantalla completa o ventana por juego (`teknoparrot["<carpeta>"].tp_fsmode`), cambiar ejecutable (`GamePath`), cambiar cualquier `FieldInformation` del perfil, «Corregir rutas» (el `GamePath` guardado con otra letra de disco se reescribe al mismo archivo dentro de la carpeta; caso real: el disco de todos los días pasó de E: a D: y RetroBat 8.4 no encontraba `game.exe`), probar y ocultar en el menú los que no arrancan. Respaldos en `user/tecnotics-gestor/respaldos-mandos/teknoparrot-juego-*`. Prueba: lanza `emulatorLauncher -system teknoparrot`, sigue a los procesos hijos y a los que corren desde la carpeta del juego, y da «Jugable» si una ventana de al menos 300×200 sigue abierta 8 s; lee los errores de `emulatorLauncher.log`. Si la ventana aparece y se cierra enseguida queda «Sin confirmar» (no se oculta), porque en D: Battle Fantasia, Gryzor, KOF 98 UM, SF III 3rd Strike, BlazBlue CS2 y Chaos Breaker se cerraron así en la prueba. Resultado en D:: 13 jugables, 2 no arrancan (Blade Arcus, Street Fighter Zero 3), 6 sin confirmar.
+
+**Gestor 90.** Configurar RetroBat → Pantalla de juegos: casilla «Abrir los juegos de TeknoParrot a pantalla completa» (`gestor_pantalla_juegos.aplicar(..., teknoparrot_completa=)`). Marcada fija `teknoparrot.tp_fsmode = 1` y quita los `tp_fsmode` por juego; desmarcada lo quita y cada juego vuelve a su modo de fábrica. Motivo: `TeknoParrot.generator.cs` deja en ventana los perfiles que vienen «Windowed» si no hay `tp_fsmode`. Probado en E: con los 21 juegos: los que arrancan quedan a pantalla completa (varios en modo exclusivo a su propia resolución).
+
+**Gestor 88.** «Pantalla de juegos» suma la casilla «Pausar el juego cuando otra ventana pasa delante» (`global.nopauseonlostfocus` = `1` la quita; se borran los `*.nopauseonlostfocus` por sistema o juego). RetroBat la traduce en cada juego a `pause_nonactive` de RetroArch, que reescribe siempre; por eso editar `retroarch.cfg` no basta. Caso real: una carpeta del Explorador abierta dejaba cada juego en negro y en pausa.
+
+**Gestor 87.** Diagnóstico arcade tiene «Menú de RetroBat, todos los sistemas: Ocultar los que no arrancan / Volver a mostrarlos». Con las pruebas guardadas en `user/tecnotics-gestor/diagnostico-arcade.json`, marca `<hidden>true</hidden>` en el `gamelist.xml` de cada sistema para los «No arranca» (incluidos los «Necesario para un jugable») y deja `ShowHiddenGames=false`. Los archivos no se mueven. Lo que ocultó queda en `user/tecnotics-gestor/ocultos-no-arrancan.json`; si un juego pasa a jugable, vuelve al menú al usar el botón otra vez, y «Volver a mostrarlos» no toca lo ocultado por duplicados. Exige RetroBat cerrado.
+
+**Gestor 86.** Diagnóstico arcade separa los que no arrancan solos pero cuyas piezas usa una versión jugable de la lista (por ejemplo `1944.zip`, que necesita `1944d.zip`): aparecen como «Necesario para un jugable», con el nombre de esa versión, y «Apartar los que no arrancan…» ya no los ofrece. Al apartar, si el principal y todas sus versiones fallan, salen juntos (antes el principal se quedaba porque una versión que también se apartaba lo usaba).
+
+**Gestor 85.** Biblioteca → «Colección arcade…» compara cada sistema arcade con su lista oficial: cuántos juegos oficiales jugables existen, cuáles tienes y cuáles faltan, con categoría (catver.ini), año, fabricante y el archivo que hay que buscar. Un juego agrupa su versión principal y sus clones; no cuentan copias no oficiales, hacks, prototipos ni lo que no es un juego de salón. La placa sale del `sourcefile` de la lista de MAME (cps1/cps2/cps3/neogeo/naomi/dc_atomiswave); FinalBurn Neo usa su DAT. El estado «emulación incompleta» de MAME solo se aplica al sistema MAME, porque NAOMI y Atomiswave se juegan con Flycast. Muestra también los archivos que no están en la lista (por ejemplo, de otra placa). «Guardar informe…» deja un TXT y un CSV en `user/tecnotics-gestor/informes`.
+
+**Gestor 84.** Configurar RetroBat tiene la sub-pestaña «Pantalla de juegos» con dos casillas que valen para todos los sistemas: «Mostrar el marco decorativo» (`global.bezel`, `none` lo quita) y «Estirar la imagen para llenar toda la pantalla» (`global.ratio` = `full`). Al guardar se quitan las elecciones por sistema o por juego (`*.bezel`, `*.ratio` y, al estirar, `*.integerscale`), que mandarían sobre el ajuste global. Exige RetroBat cerrado y deja respaldo de `es_settings.cfg` en `user/tecnotics-gestor/respaldos-ajustes`.
+
+**Gestor 83.** Con FinalBurn Neo, un archivo con nombre desconocido ya no cuenta como jugable: el núcleo muestra «Romset is unknown» en una pantalla blanca y sigue corriendo, así que ahora se exige que el registro diga «Romset name» y «Driver successfully started». Para esos archivos, el Gestor revisa el contenido del ZIP: si coincide con un juego del catálogo propone su nombre corto y «Corregir nombre del archivo…» lo renombra conservando la ficha. Si el ZIP trae una imagen de CD (por ejemplo el CD de instalación de CPS-3), lo explica y sugiere la versión arcade que hay que buscar. Las pruebas guardadas por la 82 se repiten.
+
+**Gestor 82.** Diagnóstico arcade prueba de verdad si cada juego abre, en todos los sistemas arcade (MAME, FinalBurn Neo, CPS-1/2/3, Neo Geo, NAOMI, Atomiswave), con el emulador y núcleo que RetroBat usa para ese sistema. Los estados son «Jugable», «No arranca» y «Sin comprobar», y cada uno tiene su propia vista con el número de juegos. «Apartar los que no arrancan…» mueve esos juegos a `roms/Sin funcionar/<sistema>` y escribe ahí `Juegos que no arrancan.txt` con el nombre del juego, el archivo y el motivo. No mueve los que otros juegos usan como piezas. Los resultados de las pruebas se guardan en `user/tecnotics-gestor/diagnostico-arcade.json` y lo apartado en `user/tecnotics-gestor/sin-funcionar.json`, dentro del propio RetroBat.
+
+**Gestor 81.** En la ventana de duplicados, doble clic sobre una copia la deja en RetroBat y oculta del menú las demás del grupo, sin mover sus archivos. Esas copias aparecen en «Fuera del sistema por selección», con el botón «Volver a ingresar». Las decisiones se guardan en `user/tecnotics-gestor/duplicados.json` dentro de la propia instalación, con rutas relativas e historial, así siguen al cambiar de PC o de letra de disco. Al ocultar, el Gestor fija `ShowHiddenGames=false`. Las marcas guardadas solo en un PC con versiones anteriores pasan al registro al abrir la ventana, y lo ya oculto en los gamelist cuenta como fuera del sistema.
+
+**Gestor 80.** El botón «Apartar juegos sin funcionar» está disponible en la lista de Diagnóstico arcade. Revisa solo las filas seleccionadas y pide confirmación mostrando los juegos antes de moverlos. En el resultado de la reparación, la barra inferior conserva espacio para los botones al abrir o reducir la ventana.
+
+**Gestor 79.** Después de reparar piezas, «Apartar juegos sin funcionar» mueve los ZIP que siguen incompletos a `roms/Sin funcionar/<sistema>` y guarda un CSV con nombre, piezas faltantes y rutas. Conserva la estructura de subcarpetas. Deja en su lugar las ROM que pueden aportar piezas a otros juegos instalados o tienen discos asociados. El informe y las ROM ya apartadas se mantienen al repetir el proceso.
+
+**Gestor 78.** La ventana de duplicados abre en «Pendientes». Al marcar una copia, todo su grupo pasa a «Decididos», donde se pueden cambiar las marcas o aplicar la selección. Quitar todas las marcas devuelve el grupo a «Pendientes». Se recuerdan las decisiones por instalación, incluidas las de MAME guardadas en versiones anteriores. Marcar una copia solo guarda la elección.
+
+**Gestor 77.** «Aplicar selección» afecta solo al grupo seleccionado. Los discos con descriptores y las carpetas de juegos quedan protegidos en el retiro de duplicados. Se excluyen del inventario de duplicados los metadatos AppleDouble confirmados por su cabecera. Las pruebas cubren dos grupos marcados, el par CUE/ISO de Saturn y una carpeta de TeknoParrot que contiene el archivo marcado.
+
+**Gestor 76.** «Aplicar selección» deja visibles las versiones marcadas del grupo activo con MAME y oculta las demás en el catálogo de RetroBat. Las ROMs quedan disponibles como dependencias. Marcar todas y aplicar vuelve a mostrarlas. El progreso y los errores aparecen en la ventana de duplicados. Se verificó la operación y su reversión con un grupo mixto de MAME y CPS-I.
+
+**Duplicados de MAME (07-12-2026).** La casilla «Conservar» acepta elecciones manuales en grupos mixtos, como 1941 de MAME y CPS-I. El Gestor recuerda la elección por instalación y muestra el resultado de arranque aparte. Las otras copias del grupo conservan la protección contra el retiro por lote, ya que pueden incluir archivos que necesita otro juego. La prueba de la ventana verifica que la elección se recupera al volver a abrirla.
+
+«Revisar dependencias» consulta el catálogo de cada emulador. Marca en rojo BIOS, dispositivos compartidos y copias que pueden aportar archivos a otro juego instalado en su carpeta. Recomienda retirar una copia únicamente si es idéntica a la elegida del mismo sistema, tiene el mismo nombre, no se detectan dependencias locales ni discos asociados y la elegida tiene arranque comprobado. Los demás casos quedan en revisión. Esta comprobación no mueve archivos.
+
+**Gestor 63.** En Mandos → Mandos conectados, «Configurar mando» captura botones, cruceta
+y palancas con la biblioteca SDL2 de EmulationStation. El perfil queda en `es_input.cfg`
+con el nombre e identificador del mando. En Configuración por sistema, «Aplicar palanca
+izquierda» activa el movimiento digital para la biblioteca compatible con RetroArch y
+MAME independiente. Se conservan las asignaciones manuales y los ajustes por juego.
+Para validar en el arcade, comprobar las diagonales en Metal Slug, la sensibilidad en
+un juego analógico y la recuperación de ambos perfiles al reconectar dos mandos distintos.
+
+### Gestor Arcade Tecnoticis 60 · Diagnóstico MAME
+
+En Biblioteca se revisan archivos ZIP y 7z por carpeta y se prueba el arranque en el motor instalado. Repetidos y Categorías usan esa evidencia al indicar qué copia conservar. La reparación local recuperó la BIOS necesaria para Aero Fighters 3 y se comprobó su arranque durante diez segundos. [Investigación y alcance](investigacion/2026-12-04-diagnostico-mame.md)
+
+### Gestor Arcade Tecnoticis 58 · Instalar RetroBat desde Inicio
+
+- Al abrir el portable, el Gestor comprueba primero si hay una actualización propia. Si sigue abierto y no detecta RetroBat en la carpeta guardada, en la habitual o en el registro de Windows, ofrece descargar el instalador estable oficial. La acción también queda disponible en **Inicio → Instalar RetroBat…**.
+- Muestra el tamaño antes de descargar y verifica el SHA-256 antes de abrir el instalador. La ventana oficial permite elegir la carpeta, revisar la licencia y completar la instalación. Al terminar, el Gestor detecta RetroBat y guarda su ruta.
+- Se prueban la selección del instalador, la verificación de integridad y la detección posterior con una instalación simulada.
+
+### Gestor Arcade Tecnoticis 57 · Complementos para juegos de Windows
+
+- En **Configurar RetroBat → Complementos de Windows**, el botón **Instalar complementos…** prepara este PC con una sola aprobación de administrador.
+- Instala Visual C++ x86 y x64 (2005, 2008, 2010, 2012, 2013 y v14), DirectX de junio de 2010, .NET Framework 3.5 y 4.8, XNA 4.0 y OpenAL, y activa DirectPlay. Requiere internet y muestra el resultado de cada componente, incluido un reinicio pendiente.
+- Se verificó la integración del menú y el comando de instalación sin modificar Windows. Queda pendiente la instalación completa en un arcade de prueba.
+
+### Gestor Arcade Tecnoticis 43 · Respaldo incremental
+
+- En **Migrar RetroBat**, el destino puede ser otra instalación o una carpeta de respaldo, incluso nueva.
+- La tabla muestra los juegos del origen, del destino y los que faltan por sistema. Los discos y pistas de juegos incompletos se pueden completar desde el origen.
+- Marca los sistemas con faltantes o elige juegos. Después pulsa **Revisar migración** y confirma **Copiar solo los faltantes**. Para un sistema entero se incluyen los medios y videos de carga pendientes. La opción **Incluir todas las BIOS faltantes** cubre también las BIOS compartidas de la carpeta `bios`.
+
+### Gestor Arcade Tecnoticis 41 · Migrar RetroBat
+
+- La pestaña **Migrar RetroBat** compara una instalación de origen con el destino, que inicialmente coincide con la instalación de Inicio. Muestra sistemas nuevos, iguales, con diferencias y exclusivos del destino.
+- Selecciona sistemas completos o juegos individuales. La copia incluye las ROMs elegidas, las BIOS identificadas en el catálogo de RetroBat y las fichas y archivos multimedia disponibles.
+- Los juegos idénticos pueden aportar fichas o medios que falten. Si dos archivos de juego ocupan la misma ubicación con contenido distinto, se conserva el destino salvo que se elija expresamente reemplazarlo. Se guarda un respaldo al reemplazar.
+- Antes de copiar, revisa la selección, el espacio y los avisos. Los sistemas que esa instalación de destino aún no reconoce requieren configurarse en RetroBat. Los recursos que apuntan fuera de la instalación requieren revisión.
+- Validación en el arcade pendiente.
+
+### Gestor Arcade Tecnoticis 40
+
+- **Configurar RetroBat → Temas** lista los temas de la instalación y señala el seleccionado en RetroBat.
+- **Exportar ZIP…** guarda una copia del tema con sus recursos. **Importar ZIP…** instala la adaptación como un tema separado si se le da un nombre diferente. El ZIP debe contener la carpeta del tema o su contenido con `theme.xml` en la raíz.
+- **Eliminar…** retira el tema de la lista y guarda un respaldo en `user/tecnotics-gestor/temas-retirados`. Para retirar el tema activo, primero selecciona otro desde RetroBat.
+
+### Gestor Arcade Tecnoticis 39
+
+- Se retira la búsqueda integrada de fichas y medios de Biblioteca. Las fichas e imágenes que ya existen se conservan. Para descargar más contenido, usa el scraper integrado en RetroBat.
+
+### Gestor Arcade Tecnoticis 35
+
+- El editor de TeknoParrot muestra los juegos con asignaciones XInput o DirectInput guardadas en **Configurados**. El selector **Sin configurar** solo ofrece los pendientes. El botón **Editar configuración guardada** carga el perfil seleccionado. Guardar actualiza los dos listados inmediatamente.
+
+
+### Gestor Arcade Tecnoticis 34
+
+- En Mandos → TeknoParrot, **Movimiento del jugador** aplica palanca izquierda (joycon) o cruceta a las cuatro direcciones del jugador seleccionado. **Guardar controles** confirma el cambio y crea un respaldo. La prueba gráfica verifica que las acciones ajenas al movimiento y el otro jugador se conservan. La asignación simultánea de ambas entradas queda pendiente de validar con TeknoParrot.
+
+
+### Gestor Arcade Tecnoticis 33
+
+- La versión 33 incorpora el mando renovado y una pestaña **Modo arcade**. El portable incluye los controles de arranque, PIN, bienvenida y restauración en una ventana auxiliar. El Gestor le pasa la instalación de RetroBat seleccionada.
+- La comprobación de actualizaciones consulta las publicaciones públicas de GitHub, compara la numeración y verifica el SHA-256 del portable antes de reemplazarlo. Conserva el ejecutable anterior junto al actualizado con extensión `.anterior`.
+- Quedan por validar el cambio efectivo del arranque de Windows, el PIN y la restauración en el equipo dedicado, así como una actualización real con la siguiente publicación numerada.
+
+
 | Parte | Implementado | Pruebas automáticas | Probado por Mauricio |
 |---|---|---|---|
 | Documentación (este archivo) | 24-11-2026 | — | — |
