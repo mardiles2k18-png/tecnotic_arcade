@@ -174,7 +174,7 @@ Gemini participa mediante Google Antigravity con las mismas reglas de turno y me
 <!-- agentes:inicio -->
 ## Agentes del equipo
 
-<!-- agentes:version 3 -->
+<!-- agentes:version 4 -->
 
 Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos a los que se les **derivan** tareas. Este proyecto no las hace por su cuenta: da la instrucción y el agente entrega el resultado.
 
@@ -186,7 +186,7 @@ Además de Claude, Codex y Gemini, el equipo tiene **agentes**: otros proyectos 
 <!-- agente:simon -->
 - **Simon** (`Simon_plus`), asistente personal de Mauricio. Se le deriva coordinar entre proyectos y avisar a Mauricio. Simon también deja encargos en este proyecto.
 <!-- agente:tecnotics-security -->
-- **Tecnotics Security** (`tecnotics-security`), agente de seguridad del equipo. Se le deriva revisar vulnerabilidades del código, las dependencias, las claves expuestas y las páginas web, antes de publicar y cada semana. Este proyecto no hace pruebas de ataque por su cuenta: pide la revisión y Tecnotics Security entrega un informe confidencial con lo encontrado y cómo corregirlo.
+- **Tecnotics Security** (`tecnotics-security`), agente de seguridad del equipo. Se le deriva revisar vulnerabilidades del código, las dependencias, las claves expuestas y las páginas web, cuando Mauricio lo pide o al finalizar el proyecto. Este proyecto no hace pruebas de ataque por su cuenta: pide la revisión y Tecnotics Security entrega un informe confidencial con lo encontrado y cómo corregirlo.
   En el pedido indica: qué revisar (repositorio o dirección de la copia de prueba), la autorización escrita del dueño si el sitio no es de Tecnotics, para cuándo y qué cambió desde la última revisión.
 
 **Cómo derivar una tarea:** deja un archivo en `docs/encargos/` del proyecto del agente (`<fecha>-<tema>.md`) con: Qué se pide · Para qué · Qué se entrega · Material · Límites · Respuesta del proyecto · Estado (nuevo). Luego avisa a Mauricio en una línea para que lo apruebe. No publiques en el repositorio de otro proyecto sin su OK.
@@ -206,13 +206,15 @@ Cada proyecto tiene una sola ficha, una carpeta principal y un único repositori
 <!-- politica-revision-security:inicio -->
 ## Revisión por Tecnotics Security
 
-Antes de publicar y para las revisiones semanales, deriva la revisión de
-seguridad a Tecnotics Security (`tecnotics-security`), dejando un encargo
-en `docs/encargos/` de ese proyecto. Indica el repositorio o la copia de
-prueba, qué cambió y el plazo. Para sitios de clientes, incluye autorización
-escrita del dueño. No ejecutes pruebas de ataque por cuenta propia. Los
-informes son confidenciales; el proyecto afectado corrige y el agente vuelve
-a verificar. La periodicidad requiere configurar y autorizar su ejecución.
+Tecnotics Security (`tecnotics-security`) revisa un proyecto solo en dos
+casos: cuando Mauricio lo pide o al finalizar el proyecto, antes de su
+entrega final (acordado el 2026-12-14). No hay revisiones semanales ni
+automáticas. Para pedirla, deja un encargo en `docs/encargos/` de ese
+proyecto. Indica el repositorio o la copia de prueba, qué cambió y el plazo.
+Para sitios de clientes, incluye autorización escrita del dueño. No ejecutes
+pruebas de ataque por cuenta propia. Los informes son confidenciales; el
+proyecto afectado corrige y el agente vuelve a verificar.
+
 <!-- politica-revision-security:fin -->
 
 <!-- politica-supervision-reasignacion:inicio -->
