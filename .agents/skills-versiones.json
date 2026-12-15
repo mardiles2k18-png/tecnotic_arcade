@@ -12,7 +12,7 @@
   "ai-seo": {
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/ai-seo",
-    "commit": "0e8a5183e8c9837db26a5645cdb536912c548ceb"
+    "commit": "913b9028f33948979784d5fe012f604d42eb9b7c"
   },
   "seo-audit": {
     "url": "https://github.com/coreyhaines31/marketingskills",
@@ -88,5 +88,10 @@
     "url": "https://github.com/cloudflare/skills",
     "ruta": "skills/wrangler",
     "commit": "26a7b484ceb2a820a38febe110d190e8cefc7913"
+  },
+  "copy-editing": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/copy-editing",
+    "commit": "913b9028f33948979784d5fe012f604d42eb9b7c"
   }
 }
