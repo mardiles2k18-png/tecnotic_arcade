@@ -2,7 +2,7 @@
   "cloudflare": {
     "url": "https://github.com/cloudflare/skills",
     "ruta": "skills/cloudflare",
-    "commit": "8ebf273daf72906e3f9b2cef5ec3c3e3e3fe7d96"
+    "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad"
   },
   "authoring-github-workflows": {
     "url": "https://github.com/managedcode/dotnet-skills",
