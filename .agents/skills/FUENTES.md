@@ -40,7 +40,7 @@ Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentaci√
 | `site-architecture` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/site-architecture | MIT |
 | `cro` | jefe-de-proyecto | Estudio | https://github.com/coreyhaines31/marketingskills/tree/0e8a5183e8c9/skills/cro | MIT |
 | `seo-audit` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/0e8a5183e8c9/skills/seo-audit | MIT |
-| `schema` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/2bf95edb4ebd/skills/schema | MIT |
+| `schema` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/47035bbd89c1/skills/schema | MIT |
 | `ai-seo` | programador-analista | Estudio | https://github.com/coreyhaines31/marketingskills/tree/913b9028f339/skills/ai-seo | MIT |
 | `web-quality-audit` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/web-quality-audit | MIT |
 | `performance` | programador-analista | Estudio | https://github.com/addyosmani/web-quality-skills/tree/afa8da942115/skills/performance | MIT |

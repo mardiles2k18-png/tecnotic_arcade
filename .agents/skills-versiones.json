@@ -93,5 +93,10 @@
     "url": "https://github.com/coreyhaines31/marketingskills",
     "ruta": "skills/copy-editing",
     "commit": "913b9028f33948979784d5fe012f604d42eb9b7c"
+  },
+  "schema": {
+    "url": "https://github.com/coreyhaines31/marketingskills",
+    "ruta": "skills/schema",
+    "commit": "47035bbd89c1b472dc54c011189d234d68e9c234"
   }
 }
