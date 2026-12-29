@@ -1,5 +1,6 @@
 {
   "paquetes": [
+    "watch",
     "github-actions",
     "documentacion",
     "arte",

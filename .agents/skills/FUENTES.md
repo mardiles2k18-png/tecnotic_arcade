@@ -1,10 +1,11 @@
 # Origen de las skills
 
 Las skills de Base sin fuente externa y las identificadas como «propia» son de Generador de Proyectos IA Tecnotics.
-Paquetes elegidos (en `.agents/equipo.json`): Base, GitHub Actions, Documentación, Arte, Trabajo en paralelo, Estudio.
+Paquetes elegidos (en `.agents/equipo.json`): Base, Watch, GitHub Actions, Documentación, Arte, Trabajo en paralelo, Estudio.
 
 | Skill | Rol | Paquete | Origen | Licencia |
 |---|---|---|---|---|
+| `watch` | investigador | Watch | https://github.com/bradautomates/claude-video/tree/03ceb42f7fa2/skills/watch | MIT |
 | `review-and-refactor` | programador-analista | Base | https://github.com/github/awesome-copilot/tree/93fc8b9ee3ef/skills/review-and-refactor | MIT |
 | `performance-profiler` | programador-analista | Base | https://github.com/JayRHa/agent-skills/tree/f9a456bf34c2/performance-profiler | MIT |
 | `brainstorming` | jefe-de-proyecto | Base | https://github.com/obra/superpowers/tree/522986dabe61/skills/brainstorming | MIT |
