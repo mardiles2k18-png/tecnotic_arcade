@@ -302,3 +302,11 @@ las tres líneas de memoria, consulta los ocho avances con
 las pruebas o el paso siguiente, conserva la revisión completa de inicio.
 El Gestor muestra este mismo historial en Distribuir mejoras sin llamar a IA.
 <!-- politica-registro-avances:fin -->
+
+## Brave es el navegador de trabajo
+
+Mauricio usa Brave en todos sus PC, no Chrome (acordado el 2026-12-29). Las
+extensiones y funciones hechas para Chrome se instalan y se prueban en Brave.
+No le pidas abrir Chrome ni digas que falta una extensión sin revisar Brave.
+Si una herramienta busca Chrome, indícale la ruta de `brave.exe`. Si algo no
+funciona en Brave, explica qué prueba hiciste y qué falló.
